@@ -1,0 +1,12 @@
+*.zip
+pg-data/**
+odoo-web-data/**
+*.xlsx
+.env
+*.pyc
+students.csv
+students.csv.fail
+*~lock.*
+odoo_csv_import/connection.conf
+data/*
+
