@@ -28,8 +28,8 @@
                         <t t-foreach="courses" t-as="course">
                             <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                                 <div class="card h-100">
-                                    <img t-attf-src="/web/image?model=slide.channel&amp;id={{course.id}}&amp;field=image_1920" class="card-img-top" alt="Imagen del curso"/>
-                                    <div class="card-body">
+                                      <img t-attf-src="/web/image?model=slide.channel&amp;id={{course.id}}&amp;field=image_1920" class="course-image" style="height: 150px !important; object-fit: cover !important; width: 100%;"/>                                    
+                                      <div class="card-body">
                                         <h5 class="card-title">
                                             <a t-attf-href="/slides/{{ slug(course) }}">
                                                 <t t-esc="course.name"/>
@@ -44,7 +44,7 @@
                                             </t>
                                         </div>
                                         <p class="card-text text-muted">
-                                            <t t-esc="course.description"/>
+                                            <t t-esc="course.description[:75]"/>
                                         </p>
                                         <a t-attf-href="/slides/{{ slug(course) }}" class="btn btn-primary mt-2">Más información</a>
                                     </div>

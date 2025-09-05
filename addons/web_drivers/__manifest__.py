@@ -18,7 +18,7 @@
     'depends': ['base','website'],
     # always loaded
     'data': [
-        'views/templates.xml'
+        'views/templates.xml',
     ],
     'demo': [
     ],
