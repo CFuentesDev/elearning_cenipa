@@ -26,3 +26,12 @@ class AuthSignupHomeVat(AuthSignupHome):
         if 'vat' in qcontext:
             values['vat'] = qcontext.get('vat')
         return values
+
+
+    @http.route('/web/signup', type='http', auth='public', website=True, sitemap=False)
+    def web_auth_signup(self, *args, **kw):
+        qcontext = self.get_auth_signup_qcontext()
+        res = super(AuthSignupHomeVat, self).web_auth_signup()
+        user = request.env['res.users'].sudo().search([("login", "=", qcontext.get("login"))])
+        user.sudo().write({'vat': kw.get('vat') })
+        return res
