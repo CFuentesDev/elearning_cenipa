@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-# Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import http
-
+from odoo.addons.auth_signup.controllers.main import AuthSignupHome
+from odoo.http import request
 class MyController(http.Controller):
     @http.route('/inicio', auth='public', website=True)
     def elearning_courses(self, **kw):
         # Buscar los cursos publicados
         published_courses = http.request.env['slide.channel'].sudo().search([('is_published', '=', True)])
-        
+
         # Buscar todas las categorías disponibles
         course_categories = http.request.env['slide.channel.tag'].sudo().search([])
 
@@ -17,3 +17,12 @@ class MyController(http.Controller):
             'courses': published_courses,
             'categories': course_categories,
         })
+
+
+class AuthSignupHomeVat(AuthSignupHome):
+
+    def _prepare_signup_values(self, qcontext):
+        values = super(AuthSignupHomeVat, self)._prepare_signup_values(qcontext)
+        if 'vat' in qcontext:
+            values['vat'] = qcontext.get('vat')
+        return values
