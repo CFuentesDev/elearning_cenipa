@@ -18,6 +18,7 @@
     'depends': ['base','website'],
     # always loaded
     'data': [
+        'security/ir.model.access.csv',
         'views/templates.xml',
         'data/res.country.state.csv',
         'data/res.country.municipality.csv',
