@@ -19,6 +19,9 @@
     # always loaded
     'data': [
         'views/templates.xml',
+        'data/res.country.state.csv',
+        'data/res.country.municipality.csv',
+        'data/res.country.parish.csv',
     ],
     'demo': [
     ],
