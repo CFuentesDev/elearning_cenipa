@@ -51,9 +51,59 @@ class AuthSignupHomeVat(AuthSignupHome):
 
 
     @http.route('/web/signup', type='http', auth='public', website=True, sitemap=False)
+
     def web_auth_signup(self, *args, **kw):
         qcontext = self.get_auth_signup_qcontext()
         res = super(AuthSignupHomeVat, self).web_auth_signup()
+        res.qcontext.update({
+            'edu_sel': [
+        ('no_education', 'Sin escolaridad'),
+        ('pre_school', 'Educación Pre Escolar'),
+        ('primary_education', 'Educación Básica (Primaria)'),
+        ('general_secondary', 'Educación Media General (1ero a 3er año de Bachillerato)'),
+        ('diversified_secondary', 'Educación Diversificada (4to a 6to año)'),
+        ('undergraduate', 'Educación Universitaria Pregrado (TSU, Licenciado o Ingeniero)'),
+        ('postgraduate', 'Educación Universitaria Postgrado (Especialización Técnica, Especialización, Maestría o Doctorado)')
+        ],
+            'work_state': [
+        ('public_employee', 'Empleado Institución Pública'),
+        ('private_employee', 'Empleado Institución Privada'),
+        ('self_employed', 'Trabajo Independiente'),
+        ('unemployed', 'Desempleado')
+        ],
+            'ocupation_sel': [
+        ('student', 'Estudiante'),
+        ('teacher', 'Docente'),
+        ('scientific_researcher', 'Investigador Científico'),
+        ('fisherman', 'Pescador'),
+        ('aquaculturist', 'Acuicultor'),
+        ('public_servant', 'Servidor Público'),
+        ('freelance_professional', 'Profesional Libre Ejercicio'),
+        ('other', 'Otro')
+        ],
+        'entity_sel': [
+        ('mpppa', 'MPPPA'),
+        ('insopesca', 'INSOPESCA'),
+        ('corpesca', 'CORPESCA'),
+        ('fonpesca', 'FONPESCA'),
+        ('cenipa', 'CENIPA'),
+        ('pescalba', 'PESCALBA'),
+        ('juventud_pesquera', 'Juventud Pesquera'),
+        ('conppa', 'CONPPA'),
+        ('cooperativa', 'Cooperativa'),
+        ('movimiento_estudiantil', 'Movimiento Estudiantil'),
+        ('consejo_comunal', 'Consejo Comunal')
+        ],
+        'referal_sel': [
+        ('social_network', 'Redes Sociales del MPPPA y entes adscritos'),
+        ('telecom', 'Medios de comunicación (radio, prensa, web)'),
+        ('chat_apps', 'Canales informativos de Whatsapp, Telegram, otros')
+        ],
+        'custom_sex': [
+        ('male', 'Masculino'),
+        ('female', 'Femenino')
+        ]
+        })
         user = request.env['res.users'].sudo().search([("login", "=", qcontext.get("login"))])
         user.sudo().write({'vat': kw.get('vat'),
                            'custom_sex': kw.get('custom_sex'),
@@ -62,6 +112,7 @@ class AuthSignupHomeVat(AuthSignupHome):
                            'custom_state_id': kw.get('custom_state_id'),
                            'custom_municipality_id': kw.get('custom_municipality_id'),
                            'custom_parish_id': kw.get('custom_parish_id'),
+                           'phone': kw.get('phone'),
                            'edu_sel': kw.get('edu_sel'),
                            'work_state': kw.get('work_state'),
                            'ocupation_sel': kw.get('ocupation_sel'),
