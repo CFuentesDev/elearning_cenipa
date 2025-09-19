@@ -2,6 +2,7 @@
 
 from odoo import http
 from odoo.addons.auth_signup.controllers.main import AuthSignupHome
+from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
 
 
@@ -59,83 +60,84 @@ class AuthSignupHomeVat(AuthSignupHome):
     def web_auth_signup(self, *args, **kw):
         qcontext = self.get_auth_signup_qcontext()
         res = super(AuthSignupHomeVat, self).web_auth_signup()
-        custom_country_id = [
-            (country.id, country.name)
-            for country in http.request.env["res.country"].sudo().search([])
-        ]
-        custom_state_id = [
-            (country.id, country.name)
-            for country in http.request.env["res.country.state"].sudo().search([])
-        ]
-        custom_municipality_id = [
-            (country.id, country.name)
-            for country in http.request.env["res.country.municipality"].sudo().search([])
-        ]
-        custom_parish_id = [
-            (country.id, country.name)
-            for country in http.request.env["res.country.parish"].sudo().search([])
-        ]
-        res.qcontext.update(
-            {
-                "custom_country_id": custom_country_id,
-                "custom_state_id": custom_state_id,
-                "custom_municipality_id": custom_municipality_id,
-                "custom_parish_id": custom_parish_id,
-                "edu_sel": [
-                    ("no_education", "Sin escolaridad"),
-                    ("pre_school", "Educación Pre Escolar"),
-                    ("primary_education", "Educación Básica (Primaria)"),
-                    (
-                        "general_secondary",
-                        "Educación Media General (1ero a 3er año de Bachillerato)",
-                    ),
-                    ("diversified_secondary", "Educación Diversificada (4to a 6to año)"),
-                    (
-                        "undergraduate",
-                        "Educación Universitaria Pregrado (TSU, Licenciado o Ingeniero)",
-                    ),
-                    (
-                        "postgraduate",
-                        "Educación Universitaria Postgrado (Especialización Técnica, Especialización, Maestría o Doctorado)",
-                    ),
-                ],
-                "work_state": [
-                    ("public_employee", "Empleado Institución Pública"),
-                    ("private_employee", "Empleado Institución Privada"),
-                    ("self_employed", "Trabajo Independiente"),
-                    ("unemployed", "Desempleado"),
-                ],
-                "ocupation_sel": [
-                    ("student", "Estudiante"),
-                    ("teacher", "Docente"),
-                    ("scientific_researcher", "Investigador Científico"),
-                    ("fisherman", "Pescador"),
-                    ("aquaculturist", "Acuicultor"),
-                    ("public_servant", "Servidor Público"),
-                    ("freelance_professional", "Profesional Libre Ejercicio"),
-                    ("other", "Otro"),
-                ],
-                "entity_sel": [
-                    ("mpppa", "MPPPA"),
-                    ("insopesca", "INSOPESCA"),
-                    ("corpesca", "CORPESCA"),
-                    ("fonpesca", "FONPESCA"),
-                    ("cenipa", "CENIPA"),
-                    ("pescalba", "PESCALBA"),
-                    ("juventud_pesquera", "Juventud Pesquera"),
-                    ("conppa", "CONPPA"),
-                    ("cooperativa", "Cooperativa"),
-                    ("movimiento_estudiantil", "Movimiento Estudiantil"),
-                    ("consejo_comunal", "Consejo Comunal"),
-                ],
-                "referal_sel": [
-                    ("social_network", "Redes Sociales del MPPPA y entes adscritos"),
-                    ("telecom", "Medios de comunicación (radio, prensa, web)"),
-                    ("chat_apps", "Canales informativos de Whatsapp, Telegram, otros"),
-                ],
-                "custom_sex": [("male", "Masculino"), ("female", "Femenino")],
-            }
-        )
+        if request.httprequest.method == "GET" and hasattr(res, "qcontext"):
+            custom_country_id = [
+                (country.id, country.name)
+                for country in http.request.env["res.country"].sudo().search([])
+            ]
+            custom_state_id = [
+                (country.id, country.name)
+                for country in http.request.env["res.country.state"].sudo().search([])
+            ]
+            custom_municipality_id = [
+                (country.id, country.name)
+                for country in http.request.env["res.country.municipality"].sudo().search([])
+            ]
+            custom_parish_id = [
+                (country.id, country.name)
+                for country in http.request.env["res.country.parish"].sudo().search([])
+            ]
+            res.qcontext.update(
+                {
+                    "custom_country_id": custom_country_id,
+                    "custom_state_id": custom_state_id,
+                    "custom_municipality_id": custom_municipality_id,
+                    "custom_parish_id": custom_parish_id,
+                    "edu_sel": [
+                        ("no_education", "Sin escolaridad"),
+                        ("pre_school", "Educación Pre Escolar"),
+                        ("primary_education", "Educación Básica (Primaria)"),
+                        (
+                            "general_secondary",
+                            "Educación Media General (1ero a 3er año de Bachillerato)",
+                        ),
+                        ("diversified_secondary", "Educación Diversificada (4to a 6to año)"),
+                        (
+                            "undergraduate",
+                            "Educación Universitaria Pregrado (TSU, Licenciado o Ingeniero)",
+                        ),
+                        (
+                            "postgraduate",
+                            "Educación Universitaria Postgrado (Especialización Técnica, Especialización, Maestría o Doctorado)",
+                        ),
+                    ],
+                    "work_state": [
+                        ("public_employee", "Empleado Institución Pública"),
+                        ("private_employee", "Empleado Institución Privada"),
+                        ("self_employed", "Trabajo Independiente"),
+                        ("unemployed", "Desempleado"),
+                    ],
+                    "ocupation_sel": [
+                        ("student", "Estudiante"),
+                        ("teacher", "Docente"),
+                        ("scientific_researcher", "Investigador Científico"),
+                        ("fisherman", "Pescador"),
+                        ("aquaculturist", "Acuicultor"),
+                        ("public_servant", "Servidor Público"),
+                        ("freelance_professional", "Profesional Libre Ejercicio"),
+                        ("other", "Otro"),
+                    ],
+                    "entity_sel": [
+                        ("mpppa", "MPPPA"),
+                        ("insopesca", "INSOPESCA"),
+                        ("corpesca", "CORPESCA"),
+                        ("fonpesca", "FONPESCA"),
+                        ("cenipa", "CENIPA"),
+                        ("pescalba", "PESCALBA"),
+                        ("juventud_pesquera", "Juventud Pesquera"),
+                        ("conppa", "CONPPA"),
+                        ("cooperativa", "Cooperativa"),
+                        ("movimiento_estudiantil", "Movimiento Estudiantil"),
+                        ("consejo_comunal", "Consejo Comunal"),
+                    ],
+                    "referal_sel": [
+                        ("social_network", "Redes Sociales del MPPPA y entes adscritos"),
+                        ("telecom", "Medios de comunicación (radio, prensa, web)"),
+                        ("chat_apps", "Canales informativos de Whatsapp, Telegram, otros"),
+                    ],
+                    "custom_sex": [("male", "Masculino"), ("female", "Femenino")],
+                }
+            )
         user = request.env["res.users"].sudo().search([("login", "=", qcontext.get("login"))])
         user.sudo().write(
             {
@@ -155,3 +157,20 @@ class AuthSignupHomeVat(AuthSignupHome):
             }
         )
         return res
+
+
+class CustomMyAccount(CustomerPortal):
+    @http.route(["/my/account"], type="http", auth="user", website=True)
+    def account(self, redirect=None, **post):
+        response = super(CustomMyAccount, self).account(redirect=redirect, **post)
+        if request.httprequest.method == "GET" and hasattr(response, "qcontext"):
+            user = request.env.user
+            response.qcontext.update(
+                {
+                    "custom_country_id": user.custom_country_id,
+                    "custom_state_id": user.custom_state_id,
+                    "custom_municipality_id": user.custom_municipality_id,
+                    "custom_parish_id": user.custom_parish_id,
+                }
+            )
+        return response
