@@ -10,3 +10,4 @@ students.csv.fail
 odoo_csv_import/connection.conf
 data/*
 
+*.pyc
