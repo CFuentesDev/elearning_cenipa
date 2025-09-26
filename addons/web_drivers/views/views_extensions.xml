@@ -1,0 +1,45 @@
+<!-- Extension al formulario de usuarios -->
+<odoo>
+    <record id="view_users_form_extension" model="ir.ui.view">
+        <field name="name">res.users.form.extension</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//notebook" position="inside">
+                <page string="Datos de Personales" name="inf_priv">
+                    <group>
+                        <field name="vat" string="Cedula de Identidad"/>
+                        <field name="custom_country_id" string="Pais"/>
+                        <field name="custom_dob" string="Fecha de Nacimiento"/>
+                        <field name="age" string="Edad"/>
+                        <field name="custom_sex" string="Sexo"/>
+                        <field name="phone" string="Telefono"/>
+                        <field name="edu_sel" string="Educación"/>
+                        <field name="ocupation_sel" string="Ocupación"/>
+                        <field name="entity_sel" string="Ente de adscripción"/>
+                        <field name="work_state" string="Estatus Laboral"/>
+                    </group>
+                </page>
+            </xpath>
+            
+            </field>
+    </record>
+    
+
+<!-- Extension a la vista tree slide.channel.partner -->
+    <record id="slide_channel_partner_extension" model="ir.ui.view">
+        <field name="name">slide.channel.partner.tree.extension</field>
+        <field name="model">slide.channel.partner</field>
+        <field name="inherit_id" ref="website_slides.slide_channel_partner_view_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='partner_email']" position="after">
+                <field name="partner_id" string="Nombres y Apellidos"/>
+                <field name="partner_id_vat" string="Cédula"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

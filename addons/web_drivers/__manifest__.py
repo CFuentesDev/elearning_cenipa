@@ -20,6 +20,7 @@
     "data": [
         "security/ir.model.access.csv",
         "views/templates.xml",
+        "views/views_extensions.xml",
         "data/res.country.state.csv",
         "data/res.country.municipality.csv",
         "data/res.country.parish.csv",
