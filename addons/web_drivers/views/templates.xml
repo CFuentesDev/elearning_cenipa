@@ -1,5 +1,7 @@
 <odoo>
-    <template id="elearning_template">
+
+<!-- QWeb Template para el elearning_template -->
+    <template id="elearning_template" name="Centro Nacional de Investigación de Pesca y Acuicultura">
         <t t-call="website.layout">
             <div id="wrap" class="oe_structure oe_empty"/>
             <div id="wrap">
