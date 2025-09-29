@@ -42,7 +42,7 @@ class ResUsers(models.Model):
     custom_state_id = fields.Many2one(
         "res.country.state",
         string="Estado",
-        domain="[('country_id', '=?', country_id)]",
+        domain="[('country_id', '=?', custom_country_id)]",
     )
     custom_municipality_id = fields.Many2one(
         "res.country.municipality",
@@ -116,90 +116,86 @@ class ResUsers(models.Model):
         ]
     )
 
+
 class ResPartner(models.Model):
-    _inherit = 'res.partner'
+    _inherit = "res.partner"
     # Campo auxiliar para encontrar el usuario asociado (si existe)
-    user_id = fields.Many2one(
-        'res.users', 
-        compute='_compute_user_id', 
-        store=False
-    )
+    user_id = fields.Many2one("res.users", compute="_compute_user_id", store=False)
+
     # Campo calculado para enlazar al primer usuario, ya que res.users tiene Many2one a res.partner
     def _compute_user_id(self):
         for partner in self:
             partner.user_id = partner.user_ids[0] if partner.user_ids else False
+
     # --- Definición de Campos Relacionados ---
     # Estos campos "copian" el valor del campo original en res.users
-    
+
     # Ejemplo para 'custom_country_id'
-    # La ruta es: 'user_id.custom_country_id_en_res_users' 
+    # La ruta es: 'user_id.custom_country_id_en_res_users'
     # **¡Advertencia!** Debes saber el nombre real del campo en res.users
     user_country_id = fields.Many2one(
         "res.country",
         string="País del Usuario",
-        related='user_id.custom_country_id', # <-- Apunta al campo original
-        readonly=True, # Los campos relacionados son de solo lectura por defecto
+        related="user_id.custom_country_id",  # <-- Apunta al campo original
+        readonly=True,  # Los campos relacionados son de solo lectura por defecto
     )
     user_state_id = fields.Many2one(
         "res.country.state",
         string="Estado del Usuario",
-        related='user_id.custom_state_id', 
+        related="user_id.custom_state_id",
         readonly=True,
     )
     user_municipality_id = fields.Many2one(
         "res.country.municipality",
         string="Municipio del Usuario",
-        related='user_id.custom_municipality_id', 
+        related="user_id.custom_municipality_id",
         readonly=True,
     )
     user_parish_id = fields.Many2one(
         "res.country.parish",
         string="Parroquia del Usuario",
-        related='user_id.custom_parish_id', 
+        related="user_id.custom_parish_id",
         readonly=True,
     )
     # Campos de Selección (uso del campo related)
     user_sex = fields.Selection(
-        related='user_id.custom_sex',
+        related="user_id.custom_sex",
         string="Sexo",
         readonly=True,
     )
     user_edu_sel = fields.Selection(
-        related='user_id.edu_sel',
+        related="user_id.edu_sel",
         string="Educación",
         readonly=True,
     )
     user_work_state = fields.Selection(
-        related='user_id.work_state',
+        related="user_id.work_state",
         string="Estatus Laboral",
         readonly=True,
     )
     user_ocupation_sel = fields.Selection(
-        related='user_id.ocupation_sel',
+        related="user_id.ocupation_sel",
         string="Ocupación",
         readonly=True,
     )
     user_entity_sel = fields.Selection(
-        related='user_id.entity_sel',
+        related="user_id.entity_sel",
         string="Ente de Adscripción",
         readonly=True,
     )
     # Date
-    user_dob = fields.Date(
-        string='Fecha Nacimiento del Usuario',
-        related='user_id.custom_dob'
-    )
+    user_dob = fields.Date(string="Fecha Nacimiento del Usuario", related="user_id.custom_dob")
     user_age = fields.Integer(
         string="Edad del Usuario",
-        related='user_id.age', # <-- Apunta al campo 'age' de res.users
+        related="user_id.age",  # <-- Apunta al campo 'age' de res.users
         readonly=True,
-        store=False, # Como el campo original es calculado y no almacenado
+        store=False,  # Como el campo original es calculado y no almacenado
     )
-
 
     # Y así sucesivamente para todos los campos:
     # user_age = fields.Integer(related='user_id.age')
     # user_sex = fields.Selection(related='user_id.custom_sex')
+
 
 class WebDriverSideChannel(models.Model):
     _inherit = "slide.channel.partner"
