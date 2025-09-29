@@ -5,6 +5,8 @@ from odoo.addons.auth_signup.controllers.main import AuthSignupHome
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
 
+from datetime import date
+from datetime import datetime
 
 class MyController(http.Controller):
     @http.route("/inicio", auth="public", website=True)
@@ -163,14 +165,43 @@ class CustomMyAccount(CustomerPortal):
     @http.route(["/my/account"], type="http", auth="user", website=True)
     def account(self, redirect=None, **post):
         response = super(CustomMyAccount, self).account(redirect=redirect, **post)
-        if request.httprequest.method == "GET" and hasattr(response, "qcontext"):
-            user = request.env.user
-            response.qcontext.update(
-                {
-                    "custom_country_id": user.custom_country_id,
-                    "custom_state_id": user.custom_state_id,
-                    "custom_municipality_id": user.custom_municipality_id,
-                    "custom_parish_id": user.custom_parish_id,
-                }
-            )
+        if request.httprequest.method == "POST" and hasattr(response, "qcontext"):
+            user = response.qcontext['sales_user']
+            partner = response.qcontext['partner']
+            user_dict = {}
+            if response.qcontext.get("vat",False):
+                user_dict['vat'] = response.qcontext.get("vat",False)
+            if response.qcontext.get("user_sex",False):
+                user_dict['custom_sex'] = response.qcontext.get("user_sex",False)
+            if response.qcontext.get("user_dob",False):
+                user_dob_str = response.qcontext.get("user_dob", False)
+                user_dob_date = None
+                if user_dob_str:
+                    try:
+                        user_dob_date = datetime.strptime(user_dob_str, "%Y-%m-%d").date()
+                    except Exception as e:
+                        raise Exception(f"Invalid date format for user_dob: {user_dob_str}")
+                user_dict['custom_dob'] = user_dob_date
+            if response.qcontext.get("country_id",False):
+                user_dict['custom_country_id'] = response.qcontext.get("country_id",False)
+            if response.qcontext.get("state_id",False):
+                user_dict['custom_state_id'] = response.qcontext.get("state_id",False)
+            if response.qcontext.get("municipality_id",False):
+                user_dict['custom_municipality_id'] = response.qcontext.get("municipality_id",False)
+            if response.qcontext.get("parish_id",False):
+                user_dict['custom_parish_id'] = response.qcontext.get("parish_id",False)
+            if response.qcontext.get("phone",False):
+                user_dict['phone'] = response.qcontext.get("phone",False)
+            if response.qcontext.get("edu_sel",False):
+                user_dict['edu_sel'] = response.qcontext.get("edu_sel",False)
+            if response.qcontext.get("work_state",False):
+                user_dict['work_state'] = response.qcontext.get("work_state",False)
+            if response.qcontext.get("ocupation_sel",False):
+                user_dict['ocupation_sel'] = response.qcontext.get("ocupation_sel",False)
+            if response.qcontext.get("entity_sel",False):
+                user_dict['entity_sel'] = response.qcontext.get("entity_sel",False)
+            if response.qcontext.get("referal_sel",False):
+                user_dict['referal_sel'] = response.qcontext.get("referal_sel",False)
+            user.sudo().write(user_dict)
+
         return response

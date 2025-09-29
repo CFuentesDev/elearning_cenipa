@@ -8,7 +8,7 @@ services:
     ports:
       - "9069:8069"
       - "9072:8072"
-    entrypoint: "/usr/bin/odoo -c /etc/odoo/odoo.conf -r ${DB_USER} -w ${DB_PASSWORD}"
+    entrypoint: "/usr/bin/odoo -c /etc/odoo/odoo.conf -r ${DB_USER} -w ${DB_PASSWORD} --dev=all"
     env_file:
       - .env
     environment:
