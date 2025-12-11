@@ -1,0 +1,344 @@
+<odoo>
+        <!-- 1. This template inherits the main dispatcher to add our custom layout option -->
+        <template id="certification_report_view_inherit" inherit_id="survey.certification_report_view">
+            <!-- Atomically replace the block that sets layout_template and layout_color -->
+            <xpath expr="//t[@t-set='layout_template']/following-sibling::t[@t-set='layout_color']" position="replace"/>
+            <xpath expr="//t[@t-set='layout_template']" position="replace">
+                <t t-if="layout_values and layout_values[0] == 'custom' and layout_values[1] == '1'">
+                    <!-- If 'custom_1' is selected, set our template name directly -->
+                    <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_1_document'"/>
+                    <!-- Provide a safe default for layout_color to prevent rendering errors -->
+                    <t t-set="layout_color" t-value="''"/>
+                </t>
+                <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '2'">
+                    <!-- If 'custom_2' is selected, set our template name directly -->
+                    <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_2_document'"/>
+                    <t t-set="layout_color" t-value="''"/>
+                </t>
+                <t t-else="">
+                    <!-- Otherwise, let Odoo's original logic run -->
+                    <t t-set="layout_template" t-value="'survey.certification_report_view_%s' % (layout_values[0])"/>
+                    <t t-set="layout_color" t-value="layout_values[1]"/>
+                </t>
+            </xpath>
+        </template>
+
+        <!-- 2. This is the new, self-contained template for your custom certificate design -->
+<template id="report_certificate_custom_1_document">
+        <t t-call="web.html_container" t-options="{'force_background': True}">
+            <t t-set="body_classname" t-value="''"/>
+            <t t-foreach="docs" t-as="user_input">
+                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'en_US')"/>
+                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <!-- Page 1: Certificate -->
+                    <div class="o_survey_certificate_container custom_certificate_one">
+<!--                            <div style="color: red; font-size: 28px; font-weight: bold; background-color: yellow; 
+                                        border: 5px solid black; padding: 15px; margin-bottom: 20px;">
+                                ¡VALOR A DEPURAR! (layout_values[0]): <span t-esc="layout_values[0]"/>
+                             </div>
+-->
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content">
+                                
+                                <div class="certification-top" style="text-align: center; margin-top: 70px; color: black;"> 
+                                    <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 90px; top: 70px; max-height: 100px;" alt="Logo Left"/>
+                                    <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 90px; top: 70px; max-height: 100px;" alt="Logo Right"/>
+                                    <h3 style="font-weight: bold; margin-bottom: 20px; margin-top: 120px">El Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA)</h3>
+                                    <p style="font-size: 18px;">otorga el siguiente certificado de asistencia a:</p>
+                                </div>
+
+                                <div class="certification-content" style="text-align: center; margin-top: 50px; color: black;"> 
+                                    <div t-if="user_input.scoring_success">
+                                        <div style="font-family: 'Monotype Corsiva', cursive; font-size: 32px; margin-bottom: 10px;">
+                                            <span t-esc="user_input.partner_id.name or certified_name"/>
+                                        </div>
+                                        <div style="font-size: 20px; margin-bottom: 18px;">
+                                            <span t-esc="user_input.partner_id.vat or 'SIN CEDULA'"/>
+                                        </div>
+        
+                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5;">
+                                            Por su participación en el 2°. Ciclo de Seminario: Mares, Ríos y Algo Más, en su séptima ponencia titulada <b>Antropología de las comunidades Pesqueras. Creencias, tradición y cultura.</b>, realizado el día 14/05/24, con una duración de 2 horas académicas.
+                                        </div>
+                                    </div>
+                                    <div t-else="">
+                                        <p>Este participante no cumplio con el requisito mínimo para obtener el certificado.</p>
+                                    </div>
+                                </div>
+        
+                                <div class="certification-footer" style="text-align: center; margin-top: 20px; color: black;">
+                                    <div style="margin-bottom: 5px;">
+                                        <!-- Placeholder for signature image -->
+                                        <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt=""/>
+                                        <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt=""/>
+                                    </div>
+                                    <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
+                                    
+                                    <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
+                                    </div>
+                                    <div style="font-style: italic; font-size: 14px;">DIRECTOR EJECUTIVO</div>
+                                    <div style="font-style: italic; font-size: 14px;">CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                    <!-- Page 2: Additional Information -->
+                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <div class="o_survey_certificate_container custom_certificate_two">
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content page-two-content">
+                                <div class="header-content" style="display: flex; justify-content: center; align-items: center; position: relative; padding-top: 10px;">
+                                    <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 10px; top: 0px; max-height: 100px;" alt="Logo Left"/>
+                                    <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 10px; top: 0px; max-height: 100px;" alt="Logo Right"/>
+                                    <h1 style="font-weight: bold; font-size: 32px; margin: 0; width: 100%; text-align: center; margin-top: 70px;">Contenidos</h1>
+                                    <div class="logos" style="position: absolute; right: 0;">
+                                        </div>
+                                </div>
+                                <div class="content-overlay">
+                                    <div class="row">
+                                        <!-- Year 1 -->
+                                        <div class="col-6" style="padding-right: 15px;">
+                                            <p><strong>1° AÑO:</strong> Actividad pesquera y acuícolas en Venezuela contextualizada por regiones, para el desarrollo sectorial.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px; margin-bottom: 5px;">
+                                                <li>Ecosistemas acuáticos: Marinos, estuarios y continentales.</li>
+                                                <li>Historia de la pesquería y acuicultura en Venezuela</li>
+                                            </ul>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Pesca: Conceptos y tipos</li>
+                                                <li>Clasificación de la pesca</li>
+                                                <li>Pesca artesanal vs pesca industrial</li>
+                                                <li>Pesca industrial: Polivalente Costa afuera y Atunera</li>
+                                                <li>Acuicultura: Conceptos y tipos.</li>
+                                                <li>Situación actual de la pesca y acuicultura en Venezuela, por regiones</li>
+                                                <li>Gestión pesquera: Manejo de recursos, Recursos y usuarios de los recursos</li>
+                                                <li>Cambio climático y sostenibilidad</li>
+                                                <li>Contextualización por regiones: cultivo de especie en regiones.</li>
+                                            </ul>
+                                        </div>
+    
+                                        <!-- Year 2 -->
+                                        <div class="col-6" style="padding-left: 15px; border-left: 2px solid #003366;">
+                                            <p><strong>2° AÑO:</strong> Estudio de la Pesca y la acuicultura en Venezuela como actividad de desarrollo sustentable.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Biología de peces</li>
+                                                <li>Sistemas de cultivos</li>
+                                                <li>Según su tipo de agua: marina, salobre y de agua dulce</li>
+                                                <li>Según el ambiente: cerrado, abierto.</li>
+                                                <li>Según la densidad de cultivo: extensivo, semiintensivo, intensivo y hiperintensivo</li>
+                                                <li>Artes de pescas</li>
+                                                <li>Pasivas y activas</li>
+                                                <li>Pasivas: Redes, sedales y anzuelos, nasas y trampas</li>
+                                                <li>Activas: Lanzas y arpones, arrastres y dragas, chinchorros y redes de tiro, redes de cerco, otros (Luz y concentración).</li>
+                                                <li>Enfoque ecosistémico: monitoreo y evaluación.</li>
+                                                <li>Estudios de impacto ecológico de la pesca y la acuicultura en Venezuela.</li>
+                                                <li>Conversión alimenticia o FA con muestreos.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+    
+                                    <div class="row" style="margin-top: 20px;">
+                                        <!-- Year 3 -->
+                                        <div class="col-4" style="padding-right: 10px;">
+                                            <p><strong>3° AÑO:</strong> Aprovechamiento sostenible y sustentable de los recursos acuícolas en la pesca y acuicultura en Venezuela.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Definición de desarrollo sostenible y Desarrollo sustentable</li>
+                                                <li>Clasificación de los sistemas de cultivos.</li>
+                                                <li>Instalación de sistemas acuícolas (siembra, cosecha)</li>
+                                                <li>Métodos de pesca</li>
+                                                <li>Fabricación y confección de artes de pesca.</li>
+                                            </ul>
+                                        </div>
+    
+                                        <!-- Year 4 -->
+                                        <div class="col-4" style="padding-left: 10px; padding-right: 10px; border-left: 2px solid #003366;">
+                                            <p><strong>4° AÑO:</strong> La Pesca y acuicultura en Venezuela y el marco legal que la sustenta para la producción y protección del ambiente.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Ley de pesca y acuicultura</li>
+                                                <li>Leyes orgánicas, leyes penales, decretos de rango valor y fuerza y entes que las regulan.</li>
+                                                <li>Cooperación institucional en materia de aprovechamiento y protección de los recursos pesqueros y acuícolas</li>
+                                                <li>Vedas en Venezuela su importancia y aplicación</li>
+                                                <li>Las ABRAES y su importancia.</li>
+                                            </ul>
+                                        </div>
+    
+                                        <!-- Year 5 -->
+                                        <div class="col-4" style="padding-left: 10px; border-left: 2px solid #003366;">
+                                            <p><strong>5° AÑO:</strong> Maquinarias, equipos y materiales necesarios en las prácticas de campo para el desarrollo sustentable de la pesca y la acuicultura.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Maquinarias, equipos y materiales necesarios para la pesca.</li>
+                                                <li>Maquinarias, equipos y materiales necesarios para la acuicultura</li>
+                                                <li>Comercialización y procesamiento de los recursos hidrobiológicos</li>
+                                                <li>Aporte nutricional a la población de los recursos capturados y cultivados</li>
+                                                <li>Aporte económico del sector pesquero y acuícola.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- 3. This is the second custom template -->
+    <template id="report_certificate_custom_2_document">
+        <t t-call="web.html_container" t-options="{'force_background': True}">
+            <t t-set="body_classname" t-value="''"/>
+            <t t-foreach="docs" t-as="user_input">
+                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'en_US')"/>
+                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <!-- Page 1: Certificate -->
+                    <div class="o_survey_certificate_container">
+                    <div class="o_survey_certificate_container custom_certificate_two">
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content">
+<!--                                
+                            <div style="color: red; font-size: 28px; font-weight: bold; background-color: yellow; 
+                                        border: 5px solid black; padding: 15px; margin-bottom: 20px;">
+                                Aleluyaaaaaaaa! (layout_values[0]): <span t-esc="layout_values[0]"/>
+-->
+                            </div>
+                                <div class="certification-top" style="text-align: center; margin-top: 70px; color: black;"> 
+                                    <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 40px; top: 20px; max-height: 100px;" alt="Logo Left"/>
+                                    <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 40px; top: 20px; max-height: 100px;" alt="Logo Right"/>
+                                    <h3 style="font-weight: bold; margin-bottom: 20px;">El Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA)</h3>
+                                    <p style="font-size: 18px;">otorga el siguiente certificado de asistencia a:</p>
+                                </div>
+        
+                                <div class="certification-content" style="text-align: center; margin-top: 20px; color: black;"> 
+                                    <div t-if="user_input.scoring_success">
+                                        <div style="font-family: 'Monotype Corsiva', cursive; font-size: 32px; margin-bottom: 10px;">
+                                            <span t-esc="user_input.partner_id.name or certified_name"/>
+                                        </div>
+                                        <div style="font-size: 20px; margin-bottom: 18px;">
+                                            &lt;&lt;<span t-esc="user_input.partner_id.vat or 'CEDULA'"/>&gt;&gt;
+                                        </div>
+        
+                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5;">
+                                            Por su participación en el 2°. Ciclo de Seminario: Mares, Ríos y Algo Más, en su séptima ponencia titulada <b>Antropología de las comunidades Pesqueras. Creencias, tradición y cultura.</b>, realizado el día 14/05/24, con una duración de 2 horas académicas.
+                                        </div>
+                                    </div>
+                                    <div t-else="">
+                                        <p>Este participante no cumplio con el requisito mínimo para obtener el certificado.</p>
+                                    </div>
+                                </div>
+        
+                                <div class="certification-footer" style="text-align: center; margin-top: 20px; color: black;">
+                                    <div style="margin-bottom: 5px;">
+                                        <!-- Placeholder for signature image -->
+                                        <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt=""/>
+                                        <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt=""/>
+                                    </div>
+                                    <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
+                                    
+                                    <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
+                                    </div>
+                                    <div style="font-style: italic; font-size: 14px;">DIRECTOR EJECUTIVO</div>
+                                    <div style="font-style: italic; font-size: 14px;">CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                    <!-- Page 2: Additional Information -->
+                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <div class="o_survey_certificate_container custom_certificate_two">
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content page-two-content">
+                                <div class="header-content" style="display: flex; justify-content: center; align-items: center; position: relative; padding-top: 10px;">
+                                    <h1 style="font-weight: bold; font-size: 32px; margin: 0; width: 100%; text-align: center;">Contenidos</h1>
+                                    <div class="logos" style="position: absolute; right: 0;">
+                                        </div>
+                                </div>
+                                <div class="content-overlay">
+                                    <div class="row">
+                                        <!-- Year 1 -->
+                                        <div class="col-6" style="padding-right: 15px;">
+                                            <p><strong>1° AÑO:</strong> Actividad pesquera y acuícolas en Venezuela contextualizada por regiones, para el desarrollo sectorial.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px; margin-bottom: 5px;">
+                                                <li>Ecosistemas acuáticos: Marinos, estuarios y continentales.</li>
+                                                <li>Historia de la pesquería y acuicultura en Venezuela</li>
+                                            </ul>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Pesca: Conceptos y tipos</li>
+                                                <li>Clasificación de la pesca</li>
+                                                <li>Pesca artesanal vs pesca industrial</li>
+                                                <li>Pesca industrial: Polivalente Costa afuera y Atunera</li>
+                                                <li>Acuicultura: Conceptos y tipos.</li>
+                                                <li>Situación actual de la pesca y acuicultura en Venezuela, por regiones</li>
+                                                <li>Gestión pesquera: Manejo de recursos, Recursos y usuarios de los recursos</li>
+                                                <li>Cambio climático y sostenibilidad</li>
+                                                <li>Contextualización por regiones: cultivo de especie en regiones.</li>
+                                            </ul>
+                                        </div>
+    
+                                        <!-- Year 2 -->
+                                        <div class="col-6" style="padding-left: 15px; border-left: 2px solid #003366;">
+                                            <p><strong>2° AÑO:</strong> Estudio de la Pesca y la acuicultura en Venezuela como actividad de desarrollo sustentable.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Biología de peces</li>
+                                                <li>Sistemas de cultivos</li>
+                                                <li>Según su tipo de agua: marina, salobre y de agua dulce</li>
+                                                <li>Según el ambiente: cerrado, abierto.</li>
+                                                <li>Según la densidad de cultivo: extensivo, semiintensivo, intensivo y hiperintensivo</li>
+                                                <li>Artes de pescas</li>
+                                                <li>Pasivas y activas</li>
+                                                <li>Pasivas: Redes, sedales y anzuelos, nasas y trampas</li>
+                                                <li>Activas: Lanzas y arpones, arrastres y dragas, chinchorros y redes de tiro, redes de cerco, otros (Luz y concentración).</li>
+                                                <li>Enfoque ecosistémico: monitoreo y evaluación.</li>
+                                                <li>Estudios de impacto ecológico de la pesca y la acuicultura en Venezuela.</li>
+                                                <li>Conversión alimenticia o FA con muestreos.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+    
+                                    <div class="row" style="margin-top: 20px;">
+                                        <!-- Year 3 -->
+                                        <div class="col-4" style="padding-right: 10px;">
+                                            <p><strong>3° AÑO:</strong> Aprovechamiento sostenible y sustentable de los recursos acuícolas en la pesca y acuicultura en Venezuela.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Definición de desarrollo sostenible y Desarrollo sustentable</li>
+                                                <li>Clasificación de los sistemas de cultivos.</li>
+                                                <li>Instalación de sistemas acuícolas (siembra, cosecha)</li>
+                                                <li>Métodos de pesca</li>
+                                                <li>Fabricación y confección de artes de pesca.</li>
+                                            </ul>
+                                        </div>
+    
+                                        <!-- Year 4 -->
+                                        <div class="col-4" style="padding-left: 10px; padding-right: 10px; border-left: 2px solid #003366;">
+                                            <p><strong>4° AÑO:</strong> La Pesca y acuicultura en Venezuela y el marco legal que la sustenta para la producción y protección del ambiente.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Ley de pesca y acuicultura</li>
+                                                <li>Leyes orgánicas, leyes penales, decretos de rango valor y fuerza y entes que las regulan.</li>
+                                                <li>Cooperación institucional en materia de aprovechamiento y protección de los recursos pesqueros y acuícolas</li>
+                                                <li>Vedas en Venezuela su importancia y aplicación</li>
+                                                <li>Las ABRAES y su importancia.</li>
+                                            </ul>
+                                        </div>
+    
+                                        <!-- Year 5 -->
+                                        <div class="col-4" style="padding-left: 10px; border-left: 2px solid #003366;">
+                                            <p><strong>5° AÑO:</strong> Maquinarias, equipos y materiales necesarios en las prácticas de campo para el desarrollo sustentable de la pesca y la acuicultura.</p>
+                                            <ul style="list-style-type: disc; padding-left: 15px;">
+                                                <li>Maquinarias, equipos y materiales necesarios para la pesca.</li>
+                                                <li>Maquinarias, equipos y materiales necesarios para la acuicultura</li>
+                                                <li>Comercialización y procesamiento de los recursos hidrobiológicos</li>
+                                                <li>Aporte nutricional a la población de los recursos capturados y cultivados</li>
+                                                <li>Aporte económico del sector pesquero y acuícola.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

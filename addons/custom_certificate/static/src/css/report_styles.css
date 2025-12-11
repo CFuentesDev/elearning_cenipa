@@ -1,0 +1,72 @@
+html {
+    height: 100% !important;
+    margin: 0;
+    padding: 0;
+}
+
+.custom_certificate_one {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    height: 100% !important;
+    width: 100% !important;
+    margin: 0;
+    padding: 0;
+    background-image: url('/custom_certificate/static/src/img/fondo.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+}
+
+.custom_certificate_two {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    height: 100% !important;
+    width: 100% !important;
+    margin: 0;
+    padding: 0;
+    background-image: url('/custom_certificate/static/src/img/fondo_2.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+}
+
+.o_survey_certificate_content {
+    color: black;
+    padding: 50px 100px;
+    position: relative;
+    z-index: 10;
+    min-height: 90vh;
+    /* Asegura que el contenido sea lo suficientemente largo */
+}
+
+.certification-top {
+    margin-top: 150px;
+}
+
+/* ESTILO PARA EL SALTO DE */
+.page-two {
+    page-break-before: always;
+    padding: 50px 100px;
+    /* Esto evita que el contenido se pegue al borde superior de la segunda */
+}
+
+.page-two-content {
+    width: 100%;
+    display: block;
+}
+
+.content-overlay {
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #000;
+}
