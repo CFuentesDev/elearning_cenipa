@@ -130,8 +130,13 @@ class SlidePartner(models.Model):
         if vals.get('completed'):
             for record in self:
                 print(f"AutoCertification: SlidePartner write detected completion for slide {record.slide_id.id}", flush=True)
-                # Llamamos a la lógica de verificación en la slide
-                record.slide_id._attempt_auto_certification(record.partner_id)
+                # CAMBIO: Llamamos directamente a la función del canal para unificar la lógica y los logs
+                channel = record.channel_id
+                auto_slides = channel.slide_ids.filtered(
+                    lambda s: s.slide_type == 'certification' and getattr(s, 'is_auto_pass_certification', False)
+                )
+                for slide in auto_slides:
+                    channel._check_and_generate_auto_certification(slide, record.partner_id)
         return res
 
     @api.model
@@ -139,5 +144,11 @@ class SlidePartner(models.Model):
         record = super(SlidePartner, self).create(vals)
         if vals.get('completed'):
             print(f"AutoCertification: SlidePartner create detected completion for slide {record.slide_id.id}", flush=True)
-            record.slide_id._attempt_auto_certification(record.partner_id)
+            # CAMBIO: Llamamos directamente a la función del canal
+            channel = record.channel_id
+            auto_slides = channel.slide_ids.filtered(
+                lambda s: s.slide_type == 'certification' and getattr(s, 'is_auto_pass_certification', False)
+            )
+            for slide in auto_slides:
+                channel._check_and_generate_auto_certification(slide, record.partner_id)
         return record
