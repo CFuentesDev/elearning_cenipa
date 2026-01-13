@@ -13,7 +13,16 @@ class MyController(http.Controller):
     def elearning_courses(self, **kw):
         # Buscar los cursos publicados
         published_courses = (
-            http.request.env["slide.channel"].sudo().search([("is_published", "=", True)])
+            http.request.env["slide.channel"]
+            .sudo()
+            .search(
+                [
+                    ("is_published", "=", True),
+                    "|",
+                    ("website_id", "=", False),
+                    ("website_id", "=", http.request.website.id),
+                ]
+            )
         )
 
         # Buscar todas las categorías disponibles

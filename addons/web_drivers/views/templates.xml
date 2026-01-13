@@ -25,33 +25,35 @@
                         </div>
                     </div>
 
-                    <h3 class="mb-3">Cursos disponibles</h3>
+                    <h3 class="mb-3">Oferta Académica</h3>
                     <div class="row">
                         <t t-foreach="courses" t-as="course">
-                            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                                <div class="card h-100">
-                                    <img t-attf-src="/web/image?model=slide.channel&amp;id={{course.id}}&amp;field=image_1920" class="course-image" style="height: 150px !important; object-fit: cover !important; width: 100%;"/>                                    
-                                    <div class="card-body">
-                                        <h5 class="card-title">
-                                            <a t-attf-href="/slides/{{ slug(course) }}">
-                                                <t t-esc="course.name"/>
-                                            </a>
-                                        </h5>
-                                        <div class="d-flex flex-wrap mb-2">
-
-                                            <t t-foreach="course.tag_ids" t-as="tag">
-                                                <a t-attf-href="/slides/all/tag/{{ slug(tag) }}" class="badge bg-secondary m-1">
-                                                    <t t-esc="tag.name"/>
+                            <t t-if="course.is_published">
+                                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                                    <div class="card h-100">
+                                        <img t-attf-src="/web/image?model=slide.channel&amp;id={{course.id}}&amp;field=image_512" class="course-image" style="height: 150px !important; object-fit: cover !important; width: 100%;"/>                                    
+                                        <div class="card-body">
+                                            <h5 class="card-title">
+                                                <a t-attf-href="/slides/{{ slug(course) }}">
+                                                    <t t-esc="course.name"/>
                                                 </a>
-                                            </t>
+                                            </h5>
+                                            <div class="d-flex flex-wrap mb-2">
+
+                                                <t t-foreach="course.tag_ids" t-as="tag">
+                                                    <a t-attf-href="/slides/all/tag/{{ slug(tag) }}" class="badge bg-secondary m-1">
+                                                        <t t-esc="tag.name"/>
+                                                    </a>
+                                                </t>
+                                            </div>
+                                            <p class="card-text text-muted">
+                                                <t t-esc="(course.description or '')[:75]"/>
+                                            </p>
+                                            <a t-attf-href="/slides/{{ slug(course) }}" class="btn btn-primary mt-2">Más información</a>
                                         </div>
-                                        <p class="card-text text-muted">
-                                            <t t-esc="course.description[:75]"/>
-                                        </p>
-                                        <a t-attf-href="/slides/{{ slug(course) }}" class="btn btn-primary mt-2">Más información</a>
                                     </div>
                                 </div>
-                            </div>
+                            </t>
                         </t>
                     </div>
                 </div>
