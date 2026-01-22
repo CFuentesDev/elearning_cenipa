@@ -70,6 +70,14 @@ class ResUsers(models.Model):
         ]
     )
 
+    edu_status_sel = fields.Selection(
+        [
+            ("finished", "Culminado"),
+            ("unfinished", "No culminado"),
+        ],
+        string="Estatus Educacional"
+    )
+
     work_state = fields.Selection(
         [
             ("public_employee", "Empleado Institución Pública"),
@@ -166,6 +174,11 @@ class ResPartner(models.Model):
     user_edu_sel = fields.Selection(
         related="user_id.edu_sel",
         string="Educación",
+        readonly=True,
+    )
+    user_edu_status_sel = fields.Selection(
+        related="user_id.edu_status_sel",
+        string="Estatus Educacional",
         readonly=True,
     )
     user_work_state = fields.Selection(
