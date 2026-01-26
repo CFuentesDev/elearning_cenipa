@@ -27,9 +27,12 @@ class ResUsers(models.Model):
 
     @api.depends("custom_dob")
     def _compute_age(self):
+        today = fields.Date.today()
         for record in self:
             if record.custom_dob:
-                record.age = fields.Date.today().year - record.custom_dob.year
+                dob = record.custom_dob
+                # Calculate age based on year difference, subtracting 1 if birthday hasn't happened yet this year
+                record.age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
             else:
                 record.age = 0
 

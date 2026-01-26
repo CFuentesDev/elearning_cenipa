@@ -4,6 +4,7 @@ from odoo import http
 from odoo.addons.auth_signup.controllers.main import AuthSignupHome
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
+from odoo.exceptions import ValidationError
 
 from datetime import date
 from datetime import datetime
@@ -176,12 +177,30 @@ class CustomMyAccount(CustomerPortal):
         if request.httprequest.method == "POST":
             user = request.env.user
             user_dict = {}
+
+            # Validación de campos obligatorios
+            # Mapping: Label -> List of possible keys in 'post'
+            mandatory_checks = {
+                "Cédula/RIF": ["vat"],
+                "Sexo": ["custom_sex", "user_sex"],
+                "Fecha de nacimiento": ["custom_dob", "user_dob"],
+                "País": ["custom_country_id", "country_id", "user_country_id"],
+                "Estado": ["custom_state_id", "state_id", "user_state_id"],
+                "Nivel Educativo": ["edu_sel", "user_edu_sel"],
+                "Situación Laboral": ["work_state", "user_work_state"],
+                "Ocupación": ["ocupation_sel", "user_ocupation_sel"],
+                "Ente de Adscripción": ["entity_sel", "user_entity_sel"],
+            }
+
+            for label, keys in mandatory_checks.items():
+                # Check if ANY of the possible keys are present and truthy
+                if not any(post.get(key) for key in keys):
+                     raise ValidationError(f"El campo '{label}' es obligatorio.")
             
             # Lista de campos personalizados a extraer y remover de 'post'
             custom_fields = [
                 "vat", "custom_sex", "user_sex", "custom_dob", "user_dob", 
                 "custom_country_id", "country_id", "custom_state_id", "state_id", 
-                "custom_municipality_id", "municipality_id", "custom_parish_id", "parish_id",
                 "edu_sel", "user_edu_sel", "edu_status_sel", "user_edu_status_sel", # Added new field
                 "work_state", "user_work_state", 
                 "ocupation_sel", "user_ocupation_sel", 
@@ -199,10 +218,6 @@ class CustomMyAccount(CustomerPortal):
                 "country_id": "custom_country_id", # Fallback
                 "custom_state_id": "custom_state_id",
                 "state_id": "custom_state_id", # Fallback
-                "custom_municipality_id": "custom_municipality_id",
-                "municipality_id": "custom_municipality_id", # Fallback
-                "custom_parish_id": "custom_parish_id",
-                "parish_id": "custom_parish_id", # Fallback
                 "edu_sel": "edu_sel",
                 "user_edu_sel": "edu_sel",
                 "edu_status_sel": "edu_status_sel", # New mappings
@@ -246,6 +261,6 @@ class CustomMyAccount(CustomerPortal):
                         
             # Escribir en el usuario
             if user_dict:
-                user.sudo().write(user_dict)
+                user.sudo().with_context(no_vat_validation=True).write(user_dict)
 
         return super(CustomMyAccount, self).account(redirect=redirect, **post)
