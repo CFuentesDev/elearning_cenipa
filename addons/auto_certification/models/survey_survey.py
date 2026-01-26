@@ -9,6 +9,26 @@ class Survey(models.Model):
         ('auto_pass', 'Aprobación Automática')
     ], ondelete={'auto_pass': 'set default'})
 
+    @api.onchange('scoring_type')
+    def _onchange_scoring_type_auto_pass(self):
+        if self.scoring_type == 'auto_pass':
+            self.description = "<h1> Certificación Automatizada</h1> Se emitirá automáticamente al finalizar los contenidos."
+            self.description_done = "<h1> Certificación Automatizada</h1> Se emitirá automáticamente al finalizar los contenidos."
+            
+            # Check if suggestion question already exists
+            suggestion_exists = False
+            for question in self.question_and_page_ids:
+                if question.title == 'Sugerencia':
+                    suggestion_exists = True
+                    break
+            
+            if not suggestion_exists:
+                self.question_and_page_ids = [(0, 0, {
+                    'title': 'Sugerencia',
+                    'question_type': 'text_box',
+                    'constr_mandatory': True,
+                })]
+
 class Slide(models.Model):
     _inherit = 'slide.slide'
 
