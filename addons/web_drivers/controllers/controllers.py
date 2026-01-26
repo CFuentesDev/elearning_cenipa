@@ -261,6 +261,6 @@ class CustomMyAccount(CustomerPortal):
                         
             # Escribir en el usuario
             if user_dict:
-                user.sudo().with_context(no_vat_validation=True).write(user_dict)
+                user.sudo().write(user_dict)
 
         return super(CustomMyAccount, self).account(redirect=redirect, **post)

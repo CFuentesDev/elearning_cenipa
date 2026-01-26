@@ -212,6 +212,11 @@ class ResPartner(models.Model):
     # user_age = fields.Integer(related='user_id.age')
     # user_sex = fields.Selection(related='user_id.custom_sex')
 
+    @api.constrains('vat', 'country_id')
+    def check_vat(self):
+        # Overridden to disable VAT validation
+        pass
+
 
 class WebDriverSideChannel(models.Model):
     _inherit = "slide.channel.partner"
