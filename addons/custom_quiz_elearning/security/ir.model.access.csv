@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_slide_quiz_attempt_user,slide.quiz.attempt.user,model_slide_quiz_attempt,base.group_user,1,1,1,1
+access_slide_quiz_attempt_manager,slide.quiz.attempt.manager,model_slide_quiz_attempt,website_slides.group_website_slides_manager,1,1,1,1
+access_slide_quiz_attempt_public,slide.quiz.attempt.public,model_slide_quiz_attempt,base.group_public,1,1,1,0
+access_slide_quiz_attempt_portal,slide.quiz.attempt.portal,model_slide_quiz_attempt,base.group_portal,1,1,1,0

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_slide_slide_form_inherit_quiz_history" model="ir.ui.view">
+        <field name="name">slide.slide.form.inherit.quiz.history</field>
+        <field name="model">slide.slide</field>
+        <field name="inherit_id" ref="website_slides.view_slide_slide_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Historial de Intentos" attrs="{'invisible': [('slide_type', '!=', 'quiz')]}">
+                    <field name="slide_type" invisible="1"/>
+                    <field name="quiz_attempt_ids" readonly="1">
+                        <tree string="Intentos" create="false" edit="false">
+                            <field name="attempt_date"/>
+                            <field name="partner_id"/>
+                            <field name="attempt_number"/>
+                            <field name="question_id"/>
+                            <field name="is_correct" widget="boolean_toggle"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

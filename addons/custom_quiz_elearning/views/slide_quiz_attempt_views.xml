@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- VISTA TREE -->
+    <record id="slide_quiz_attempt_view_tree" model="ir.ui.view">
+        <field name="name">slide.quiz.attempt.tree</field>
+        <field name="model">slide.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <tree string="Intentos de Quiz" create="false" edit="false">
+                <field name="attempt_date"/>
+                <field name="channel_id"/>
+                <field name="slide_id"/>
+                <field name="question_id"/>
+                <field name="attempt_number"/>
+                <field name="partner_id"/>
+                <field name="is_correct" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- VISTA SEARCH -->
+    <record id="slide_quiz_attempt_view_search" model="ir.ui.view">
+        <field name="name">slide.quiz.attempt.search</field>
+        <field name="model">slide.quiz.attempt</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Intentos">
+                <field name="partner_id"/>
+                <field name="channel_id"/>
+                <field name="slide_id"/>
+                <field name="question_id"/>
+                <filter string="Correctos" name="correct" domain="[('is_correct', '=', True)]"/>
+                <filter string="Incorrectos" name="incorrect" domain="[('is_correct', '=', False)]"/>
+                <group expand="1" string="Agrupar Por">
+                    <filter string="Curso" name="groupby_channel" context="{'group_by': 'channel_id'}"/>
+                    <filter string="Estudiante" name="groupby_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Diapositiva" name="groupby_slide" context="{'group_by': 'slide_id'}"/>
+                    <filter string="Pregunta" name="groupby_question" context="{'group_by': 'question_id'}"/>
+                    <filter string="Intento" name="groupby_attempt" context="{'group_by': 'attempt_number'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACCIÓN -->
+    <record id="slide_quiz_attempt_action" model="ir.actions.act_window">
+        <field name="name">Intentos de Quiz</field>
+        <field name="res_model">slide.quiz.attempt</field>
+        <field name="view_mode">tree,pivot,graph</field>
+    </record>
+
+    <!-- MENÚ -->
+    <!-- Lo colocamos bajo el menú de Informes (Reporting) de eLearning si existe, o Configuración -->
+    <menuitem id="menu_slide_quiz_attempt"
+              parent="website_slides.website_slides_menu_report"
+              action="slide_quiz_attempt_action"
+              sequence="50"/>
+</odoo>
