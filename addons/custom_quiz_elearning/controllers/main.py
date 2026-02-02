@@ -18,12 +18,12 @@ class WebsiteSlidesCustom(WebsiteSlides):
             
             # Calcular el número de intento actual
             # Buscamos cuántos intentos previos existen para este usuario y diapositiva
-            previous_attempts_count = request.env['slide.quiz.attempt'].sudo().search_count([
+            previous_attempts_count = request.env['slide.quiz.attempt'].sudo().search([
                 ('slide_id', '=', int(slide_id)),
                 ('partner_id', '=', request.env.user.partner_id.id)
-            ])
-            # Si es una lista de respuestas (mismo intento), el número es el mismo para todas
-            current_attempt_number = previous_attempts_count
+            ], order='attempt_number desc', limit=1)
+            
+            current_attempt_number = (previous_attempts_count.attempt_number + 1) if previous_attempts_count else 1
 
             # Buscar el registro de progreso del usuario (slide.slide.partner)
             slide_partner = request.env['slide.slide.partner'].sudo().search([
