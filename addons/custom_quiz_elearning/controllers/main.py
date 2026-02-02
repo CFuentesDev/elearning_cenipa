@@ -23,7 +23,7 @@ class WebsiteSlidesCustom(WebsiteSlides):
                 ('partner_id', '=', request.env.user.partner_id.id)
             ])
             # Si es una lista de respuestas (mismo intento), el número es el mismo para todas
-            current_attempt_number = previous_attempts_count + 1
+            current_attempt_number = previous_attempts_count
 
             # Buscar el registro de progreso del usuario (slide.slide.partner)
             slide_partner = request.env['slide.slide.partner'].sudo().search([
