@@ -10,6 +10,7 @@
                 <field name="channel_id"/>
                 <field name="slide_id"/>
                 <field name="question_id"/>
+                <field name="text_value"/>
                 <field name="attempt_number"/>
                 <field name="partner_id"/>
                 <field name="is_correct" widget="boolean_toggle"/>
@@ -45,6 +46,7 @@
         <field name="name">Intentos de Quiz</field>
         <field name="res_model">slide.quiz.attempt</field>
         <field name="view_mode">tree,pivot,graph</field>
+        <field name="context">{'search_default_groupby_channel': 1, 'search_default_groupby_slide': 1, 'search_default_groupby_partner': 1}</field>
     </record>
 
     <!-- MENÚ -->

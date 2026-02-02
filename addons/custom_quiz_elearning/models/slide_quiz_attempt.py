@@ -11,6 +11,12 @@ class SlideQuizAttempt(models.Model):
     quiz_answer_id = fields.Many2one('slide.answer', string="Respuesta Seleccionada")
     is_correct = fields.Boolean(string="¿Correcto?", help="Indica si la respuesta fue la correcta", readonly=True)
     attempt_date = fields.Datetime(string="Fecha del Intento", default=fields.Datetime.now)
+    text_value = fields.Text(string="Respuesta Seleccionada", compute='_compute_text_value', store=True)
+    
+    @api.depends('quiz_answer_id')
+    def _compute_text_value(self):
+        for record in self:
+            record.text_value = record.quiz_answer_id.text_value
     
     # Nuevos Campos Solicitados
     channel_id = fields.Many2one('slide.channel', related='slide_id.channel_id', string="Curso", store=True, readonly=True)
