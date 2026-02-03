@@ -24,7 +24,7 @@
         </template>
 
         <!-- 2. This is the new, self-contained template for your custom certificate design -->
-<template id="report_certificate_custom_1_document">
+    <template id="report_certificate_custom_1_document">
         <t t-call="web.html_container" t-options="{'force_background': True}">
             <t t-set="body_classname" t-value="''"/>
             <t t-foreach="docs" t-as="user_input">
@@ -208,7 +208,7 @@
                                     <p style="font-size: 18px;">otorga el siguiente certificado de asistencia a:</p>
                                 </div>
 
-                                <div class="certification-content" style="text-align: center; margin-top: 50px; color: black;"> 
+                                <div class="certification-content" style="text-align: center; margin-top: 30px; color: black;"> 
                                     <div t-if="user_input.scoring_success">
                                         <div style="font-family: 'Monotype Corsiva', cursive; font-size: 32px; margin-bottom: 10px;">
                                             <span t-esc="user_input.partner_id.name or certified_name"/>
@@ -217,8 +217,9 @@
                                             <span t-esc="user_input.partner_id.vat or 'SIN CEDULA'"/>
                                         </div>
         
-                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5;">
-                                            Por su participación en el Programa de Formación Técnica Especializada en Pesca y Acuicultura. Con una duración de 40 horas académicas; Con inicio 16 de Septiembre al 30 de Octubre de 2025.
+                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5; text-align: center;">
+                                            Por su participación en el Taller Formativo "Ordenamiento Pesquero".<br/>
+                                            Con una duración de 24 horas académicas; Con inicio 21 de Octubre al 11 de Diciembre de 2025.
                                         </div>
                                     </div>
                                     <div t-else="">
@@ -245,14 +246,13 @@
                                         <div class="col-4" style="text-align: center;">
                                             <!-- Nueva Firma (Derecha) -->
                                             <div style="margin-bottom: 5px;">
-                                                <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt=""/>
-                                                <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt=""/>
+                                                <img src="/custom_certificate/static/src/img/firma_juan_nicolas_alvarado.png" style="max-height: 120px;" alt=""/>
                                             </div>
                                             <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
-                                                <div style="font-weight: bold;">NOMBRE DEL FIRMANTE</div>
+                                                <div style="font-weight: bold;">Biol . Juan Nicolas Alvarado</div>
                                             </div>
-                                            <div style="font-style: italic; font-size: 14px;">CARGO</div>
-                                            <div style="font-style: italic; font-size: 14px;">INSTITUCIÓN</div>
+                                            <div style="font-style: italic; font-size: 14px;">BIÓLOGO MARINO</div>
+                                            <div style="font-style: italic; font-size: 14px;">FACILITARON DEL TALLER FORMATIVO</div>
                                         </div>
                                     </div>
                                 </div>
