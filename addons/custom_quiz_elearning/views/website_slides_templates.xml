@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="course_slides_list_slide_inherit_restriction" inherit_id="website_slides.course_slides_list_slide">
+        
+        <xpath expr="//a[hasclass('o_wslides_js_slides_list_slide_link')]" position="attributes">
+            <attribute name="t-att-href">
+                '#' if slide.is_locked_by_sequence else '/slides/slide/%s' % slug(slide)
+            </attribute>
+            <attribute name="t-att-class" add="o_not_clickable" separator=" "/>
+            <attribute name="t-att-style">
+                'color: #6c757d !important; cursor: not-allowed;' if slide.is_locked_by_sequence else ''
+            </attribute>
+        </xpath>
+
+        <xpath expr="//span[@t-field='slide.name']" position="before">
+            <t t-if="slide.is_locked_by_sequence">
+                <i class="fa fa-lock mr-2 text-warning" title="Bloqueado: Debes completar la lección anterior" aria-label="Locked"/>
+            </t>
+        </xpath>
+
+        <xpath expr="//div[hasclass('o_wslides_slides_list_slide_controls')]" position="attributes">
+            <attribute name="t-att-style">
+                'display: none !important;' if slide.is_locked_by_sequence else ''
+            </attribute>
+        </xpath>
+
+    </template>
+    
+    <template id="layout_style_restriction" inherit_id="website.layout">
+        <xpath expr="//head" position="inside">
+            <style>
+                .o_not_clickable {
+                    pointer-events: none !important;
+                    cursor: not-allowed !important;
+                    text-decoration: none !important;
+                }
+            </style>
+        </xpath>
+    </template>
+</odoo>
