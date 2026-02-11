@@ -37,4 +37,49 @@
             </style>
         </xpath>
     </template>
+
+    <template id="lesson_content_quiz_add_counter" inherit_id="website_slides.lesson_content_quiz">
+        <xpath expr="//t[@t-foreach='slide_questions']" position="before">
+            <div class="alert alert-light border d-flex align-items-center justify-content-between mb-3" role="alert" 
+                t-if="slide.channel_id.restrict_sequence">
+                
+                <div>
+                    <strong><i class="fa fa-info-circle mr-1 text-info"></i> Progreso:</strong>
+                </div>
+                
+                <t t-set="attempts" t-value="slide.user_attempts_count"/>
+                
+                <span t-if="attempts == 0" class="badge badge-success p-2" style="font-size: 1rem;">
+                    Intento 1 de 3
+                </span>
+                
+                <span t-elif="attempts == 1" class="badge badge-warning p-2" style="font-size: 1rem;">
+                    Intento 2 de 3
+                </span>
+                
+                <span t-elif="attempts == 2" class="badge badge-danger p-2" style="font-size: 1rem;">
+                    Intento 3 de 3 (Último)
+                </span>
+                
+                <span t-else="" class="badge badge-dark p-2" style="font-size: 1rem;">
+                    <i class="fa fa-lock"/> Intentos Agotados
+                </span>
+            </div>
+        </xpath>
+    </template>
+
+
+    <template id="slide_sidebar_content_restriction_fullscreen" inherit_id="website_slides.slide_fullscreen_sidebar_category">
+        
+        <xpath expr="//t[@t-set='can_access']" position="attributes">
+            <attribute name="t-value">(can_access_channel or slide.is_preview) and not slide.is_locked_by_sequence</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('o_wslides_fs_slide_name')]" position="before">
+            <t t-if="slide.is_locked_by_sequence">
+                <i class="fa fa-lock text-warning mr-2" title="Bloqueado: Completa la lección anterior"/>
+            </t>
+        </xpath>
+
+    </template>
 </odoo>

@@ -15,7 +15,7 @@ class Slide(models.Model):
     @api.depends('channel_id.restrict_sequence', 'channel_id.slide_ids', 'user_membership_id')
     def _compute_is_locked_by_sequence(self):
         # 1. Obtenemos el estado de completado de todos los slides del usuario de una sola vez
-        user_slides = self.env['slide.slide.partner'].search([
+        user_slides = self.env['slide.slide.partner'].sudo().search([
             ('partner_id', '=', self.env.user.partner_id.id),
             ('completed', '=', True)
         ])
@@ -51,6 +51,24 @@ class Slide(models.Model):
         super(Slide, self)._check_can_access_content()
         if self.is_locked_by_sequence:
              raise AccessError("Debes completar la lección anterior para acceder a este contenido.")
+
+    user_attempts_count = fields.Integer(
+        string="Intentos del Usuario", 
+        compute='_compute_user_attempts_count'
+    )
+
+
+    def _compute_user_attempts_count(self):
+        for slide in self:
+            attempts = self.env['slide.quiz.attempt'].sudo().search([
+                ('slide_id', '=', slide.id),
+                ('partner_id', '=', self.env.user.partner_id.id)
+            ])
+            
+            if attempts:
+                slide.user_attempts_count = max(attempts.mapped('attempt_number'))
+            else:
+                slide.user_attempts_count = 0
 
 
 class SlideChannel(models.Model):

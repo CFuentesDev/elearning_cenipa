@@ -94,3 +94,13 @@ class WebsiteSlidesCustom(WebsiteSlides):
             # -----------------------------------------------
                 
         return response
+    
+    @http.route('/slides/slide/<model("slide.slide"):slide>', type='http', auth="public", website=True, sitemap=True)
+    def slide_view(self, slide, **kwargs):
+        # 1. Verificamos si el contenido está bloqueado por nuestra lógica de secuencia
+        if slide.is_locked_by_sequence:
+            # Si está bloqueado, lo redirigimos a la página principal del curso
+            return request.redirect('/slides/%s' % (slide.channel_id.id))
+        
+        # 2. Si no está bloqueado, dejamos pasar a la lógica original de Odoo
+        return super(WebsiteSlidesCustom, self).slide_view(slide, **kwargs)
