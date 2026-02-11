@@ -22,6 +22,7 @@
         'security/ir.model.access.csv',
         'views/slide_quiz_attempt_views.xml',
         'views/slide_slide_views.xml',
+        'views/slide_quiz_grade_views.xml',
         'views/website_slides_templates.xml',
     ],
     "demo": [],

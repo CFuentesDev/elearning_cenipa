@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="slide_quiz_grade_view_tree" model="ir.ui.view">
+        <field name="name">slide.quiz.grade.tree</field>
+        <field name="model">slide.quiz.grade</field>
+        <field name="arch" type="xml">
+            <tree string="Calificaciones" create="false" edit="false" delete="false">
+                <field name="create_date" string="Fecha"/>
+                <field name="channel_id"/>
+                <field name="slide_id"/>
+                <field name="partner_id"/>
+                <field name="attempt_count"/>
+                <field name="grade" widget="float"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="slide_quiz_grade_action" model="ir.actions.act_window">
+        <field name="name">Calificaciones</field>
+        <field name="res_model">slide.quiz.grade</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="slide_quiz_grade_view_tree"/>
+    </record>
+
+    <menuitem id="menu_slide_quiz_grade"
+              name="Calificaciones"
+              parent="website_slides.website_slides_menu_report"
+              action="slide_quiz_grade_action"
+              sequence="60"/>
+</odoo>

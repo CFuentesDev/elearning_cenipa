@@ -25,3 +25,21 @@ class SlideQuizAttempt(models.Model):
 
     # Campo opcional para facilitar agrupaciones
     slide_partner_id = fields.Many2one('slide.slide.partner', string="Registro de Curso del Usuario")
+
+
+class SlideQuizGrade(models.Model):
+    _name = 'slide.quiz.grade'
+    _description = 'Calificaciones Finales de Quiz'
+    _order = 'create_date desc'
+
+    _sql_constraints = [
+        ('unique_grade_per_student', 'unique(slide_id, partner_id)', 
+         'Solo debe existir una nota final por Quiz y Estudiante.')
+    ]
+
+    create_date = fields.Datetime(string="Fecha", default=fields.Datetime.now, readonly=True)
+    slide_id = fields.Many2one('slide.slide', string="Contenido", required=True, ondelete='cascade')
+    channel_id = fields.Many2one('slide.channel', related='slide_id.channel_id', string="Curso", store=True)
+    partner_id = fields.Many2one('res.partner', string="Participante", required=True, ondelete='cascade')
+    attempt_count = fields.Integer(string="Intentos", default=1)
+    grade = fields.Float(string="Calificación", default=0.0)

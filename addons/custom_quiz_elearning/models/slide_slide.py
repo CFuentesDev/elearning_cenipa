@@ -14,8 +14,7 @@ class Slide(models.Model):
 
     @api.depends('channel_id.restrict_sequence', 'channel_id.slide_ids', 'user_membership_id')
     def _compute_is_locked_by_sequence(self):
-        # 1. Obtenemos el estado de completado de todos los slides del usuario de una sola vez (Optimización)
-        # Esto evita hacer una consulta a la base de datos por cada slide
+        # 1. Obtenemos el estado de completado de todos los slides del usuario de una sola vez
         user_slides = self.env['slide.slide.partner'].search([
             ('partner_id', '=', self.env.user.partner_id.id),
             ('completed', '=', True)
@@ -25,12 +24,10 @@ class Slide(models.Model):
         for slide in self:
             slide.is_locked_by_sequence = False
             
-            # Si no hay restricción o eres admin/oficial, pase libre
             if not slide.channel_id.restrict_sequence or self.env.user.has_group('website_slides.group_website_slides_officer'):
                 continue
 
-            # 2. Buscamos TODOS los slides del curso, ordenados por secuencia y por ID
-            # El orden 'sequence asc, id asc' garantiza un orden estricto incluso si tienen la misma secuencia
+            # 2. Buscamos TODOS los slides del curso, ordenados por secuencia
             course_slides = self.search([
                 ('channel_id', '=', slide.channel_id.id),
                 ('is_category', '=', False), # Ignoramos secciones
@@ -43,16 +40,13 @@ class Slide(models.Model):
             if slide.id in slide_ids_list:
                 my_index = slide_ids_list.index(slide.id)
 
-                # Si NO soy el primero de la lista (índice > 0)
                 if my_index > 0:
-                    # Obtenemos el ID del slide que está justo antes que yo
                     previous_slide_id = slide_ids_list[my_index - 1]
 
                     # 4. Verificamos si ese slide previo está en la lista de completados
                     if previous_slide_id not in completed_slide_ids:
                         slide.is_locked_by_sequence = True
 
-    # Opcional: Sobreescribir el chequeo de acceso para ser más estrictos
     def _check_can_access_content(self):
         super(Slide, self)._check_can_access_content()
         if self.is_locked_by_sequence:
