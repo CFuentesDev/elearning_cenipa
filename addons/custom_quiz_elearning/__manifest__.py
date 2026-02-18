@@ -26,4 +26,9 @@
         'views/website_slides_templates.xml',
     ],
     "demo": [],
+    'assets': {
+        'web.assets_frontend': [
+            'custom_quiz_elearning/static/src/css/quiz_styles.css',
+        ],
+    },
 }

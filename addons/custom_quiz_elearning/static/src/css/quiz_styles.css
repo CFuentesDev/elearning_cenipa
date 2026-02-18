@@ -1,0 +1,79 @@
+/* ========================================================
+   ESTILOS DE LIMPIEZA PARA CENIPA (NO XP, NO MODAL)
+   ======================================================== */
+
+/* --------------------------------------------------------
+   1. BARRA LATERAL (SIDEBAR)
+   -------------------------------------------------------- */
+/* Oculta los círculos/badges de XP en la lista de contenidos a la izquierda */
+.o_wslides_lesson_aside_list_link .badge,
+.o_wslides_lesson_aside_list_link .o_wslides_js_lesson_quiz_question_score {
+    display: none !important;
+}
+
+/* 1. Aseguramos que el botón de unirse SEA VISIBLE */
+.o_wslides_js_course_join {
+    display: block !important; /* O inline-block, según prefieras */
+}
+
+/* 2. Ocultamos SOLO el badge de puntos dentro del botón de unirse */
+.o_wslides_js_course_join .badge {
+    display: none !important;
+}
+
+/* 3. Ocultamos textos específicos de Karma en el header */
+.o_wslides_course_header_side .o_wslides_js_course_join .o_wslides_karma_points {
+    display: none !important;
+}
+
+/* --------------------------------------------------------
+   2. ENCABEZADO Y TÍTULO (HEADER)
+   -------------------------------------------------------- */
+/* Oculta los puntos al lado del título del curso/contenido */
+.o_wslides_course_header_side .badge,
+.o_wslides_course_header_side .o_wslides_js_course_join {
+    display: none !important;
+}
+
+/* --------------------------------------------------------
+   3. RESULTADOS DEL QUIZ (INTERNO)
+   -------------------------------------------------------- */
+/* Oculta la píldora amarilla/verde de "+5 XP" al terminar */
+.o_wslides_quiz_score_badge {
+    display: none !important;
+}
+
+/* Oculta el texto de puntos ganados */
+.o_wslides_js_quiz_karma_won {
+    display: none !important;
+}
+
+/* --------------------------------------------------------
+   4. ELIMINACIÓN DEL MODAL (VENTANA EMERGENTE)
+   -------------------------------------------------------- */
+/* IMPORTANTE: Esto oculta la ventana de éxito/error al finalizar.
+   Evita que el usuario vea el error de JavaScript del 3er intento.
+   Al estar oculto, el usuario solo verá que se habilita el botón "Siguiente".
+*/
+
+/* Oculta la ventana modal específica del Quiz */
+.modal.o_wslides_quiz_modal {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important; 
+    /* pointer-events: none asegura que si queda invisible encima, puedas hacer click abajo */
+}
+
+/* Oculta la barra de progreso dentro del modal (por si acaso) */
+.o_wslides_quiz_modal_rank_progress,
+.o_wslides_quiz_modal_xp_gained {
+    display: none !important;
+}
+
+/* Oculta el fondo oscuro (backdrop) que sale detrás de las ventanas.
+   Necesario para que la pantalla no se oscurezca cuando el quiz termina.
+*/
+.modal-backdrop {
+    display: none !important;
+}

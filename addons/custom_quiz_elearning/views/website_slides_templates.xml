@@ -82,4 +82,19 @@
         </xpath>
 
     </template>
+
+    <template id="display_user_grade_header" inherit_id="website_slides.lesson_content_quiz">
+    <xpath expr="//div[@id='lessonQuiz']" position="before">
+        <t t-if="slide.user_grade > 0">
+            <div class="alert alert-info text-center shadow-sm" style="background-color: #f8f9fa; border-left: 5px solid #17a2b8;">
+                <h4 class="m-0">
+                    <i class="fa fa-graduation-cap text-info mr-2"/>
+                    Calificación Obtenida: 
+                    <strong class="text-dark"><t t-esc="slide.user_grade"/> / 20</strong>
+                </h4>
+                <small class="text-muted">Esta es tu nota definitiva.</small>
+            </div>
+        </t>
+    </xpath>
+</template>
 </odoo>

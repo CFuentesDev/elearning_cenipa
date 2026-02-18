@@ -70,6 +70,17 @@ class Slide(models.Model):
             else:
                 slide.user_attempts_count = 0
 
+    user_grade = fields.Float(compute='_compute_user_grade')
+
+    def _compute_user_grade(self):
+        for slide in self:
+            grade_rec = self.env['slide.quiz.grade'].sudo().search([
+                ('slide_id', '=', slide.id),
+                ('partner_id', '=', self.env.user.partner_id.id)
+            ], limit=1)
+            
+            slide.user_grade = grade_rec.grade if grade_rec else 0.0
+
 
 class SlideChannel(models.Model):
     _inherit = 'slide.channel'
