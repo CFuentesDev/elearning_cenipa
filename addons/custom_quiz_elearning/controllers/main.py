@@ -86,11 +86,11 @@ class WebsiteSlidesCustom(WebsiteSlides):
             # ==========================================================
             # 4. CORRECCIÓN DEL ERROR JAVASCRIPT (RANK PROGRESS)
             # ==========================================================
-            response['rank_progress'] = {
+            response['rankProgress'] = {
                 'previous_rank': {
                     'lower_bound': 0,
                     'upper_bound': 0,
-                    'motivational': False,
+                    'motivational': '',
                     'progress': 0 
                 },
                 'new_rank': {
@@ -101,12 +101,12 @@ class WebsiteSlidesCustom(WebsiteSlides):
                 'current_rank': {
                     'lower_bound': 0,
                     'upper_bound': 0,
-                    'motivational': False,
+                    'motivational': '',
                     'progress': 0
                 },
                 'last_rank': True,
                 'level_up': False,
-                'description': 'Completado'
+                'description': ''
             }
             
             response['quizKarmaWon'] = 0
