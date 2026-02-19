@@ -9,48 +9,45 @@ class WebsiteSlidesCustom(WebsiteSlides):
     @http.route(['/slides/slide/quiz/submit'], type='json', auth="public", website=True)
     def slide_quiz_submit(self, slide_id, answer_ids):
         
-        # ==========================================================
-        # 1. EL PORTERO (SEGURIDAD DE INTENTOS)
-        # ==========================================================
-        # Verificamos el historial ANTES de dejar pasar la respuesta.
-        last_attempt = request.env['slide.quiz.attempt'].sudo().search([
-            ('slide_id', '=', int(slide_id)),
-            ('partner_id', '=', request.env.user.partner_id.id)
+        # Usamos el entorno de Superusuario para evitar CUALQUIER error de acceso de Odoo
+        env_sudo = request.env(su=True)
+        user_partner_id = request.env.user.partner_id.id
+        slide_id_int = int(slide_id)
+
+        # 1. EL PORTERO
+        last_attempt = env_sudo['slide.quiz.attempt'].search([
+            ('slide_id', '=', slide_id_int),
+            ('partner_id', '=', user_partner_id)
         ], order='attempt_number desc', limit=1)
 
-        # Si el usuario YA tiene 3 intentos registrados, no dejamos pasar este cuarto clic.
         if last_attempt and last_attempt.attempt_number >= 3:
-             raise UserError(_("Has alcanzado el límite máximo de 3 intentos permitidos para esta evaluación. Tu calificación actual es definitiva."))
+             raise UserError(_("Has alcanzado el límite máximo de 3 intentos."))
 
-        # ==========================================================
-        # 2. LÓGICA ORIGINAL DE ODOO (Procesar respuestas)
-        # ==========================================================
+        # 2. Lógica Original de Odoo
         response = super(WebsiteSlidesCustom, self).slide_quiz_submit(slide_id, answer_ids)
         
-
-        # ==========================================================
-        # 3. TU LÓGICA PERSONALIZADA (Guardar y Calificar)
-        # ==========================================================
+        # 3. Interceptar y Guardar
         if response and response.get('answers'):
-            selected_answers = request.env['slide.answer'].sudo().browse(answer_ids)
+            selected_answers = env_sudo['slide.answer'].browse(answer_ids)
             current_attempt_number = (last_attempt.attempt_number + 1) if last_attempt else 1
 
-            slide_partner = request.env['slide.slide.partner'].sudo().search([
-                ('slide_id', '=', int(slide_id)),
-                ('partner_id', '=', request.env.user.partner_id.id)
+            slide_partner = env_sudo['slide.slide.partner'].search([
+                ('slide_id', '=', slide_id_int),
+                ('partner_id', '=', user_partner_id)
             ], limit=1)
 
+            # Guardar intentos
             for answer in selected_answers:
-                request.env['slide.quiz.attempt'].sudo().create({
-                    'slide_id': int(slide_id),
-                    'partner_id': request.env.user.partner_id.id,
-                    'slide_partner_id': slide_partner.id if slide_partner else False,
+                env_sudo['slide.quiz.attempt'].create({
+                    'slide_id': slide_id_int,
+                    'partner_id': user_partner_id,
                     'quiz_answer_id': answer.id,
                     'is_correct': answer.is_correct,
                     'attempt_number': current_attempt_number,
                 })
             
-            slide = request.env['slide.slide'].sudo().browse(int(slide_id))
+            # Cálculo de Notas
+            slide = env_sudo['slide.slide'].browse(slide_id_int)
             total_questions = len(slide.question_ids)
             
             if current_attempt_number == 1:
@@ -65,61 +62,35 @@ class WebsiteSlidesCustom(WebsiteSlides):
             if total_questions > 0:
                 final_grade = base_score * (correct_answers_count / total_questions)
                 
-            grade_record = request.env['slide.quiz.grade'].sudo().search([
-                ('slide_id', '=', int(slide_id)),
-                ('partner_id', '=', request.env.user.partner_id.id)
+            grade_record = env_sudo['slide.quiz.grade'].search([
+                ('slide_id', '=', slide_id_int),
+                ('partner_id', '=', user_partner_id)
             ], limit=1)
             
             if grade_record:
-                grade_record.sudo().write({
-                    'attempt_count': current_attempt_number,
-                    'grade': final_grade
-                })
+                grade_record.write({'attempt_count': current_attempt_number, 'grade': final_grade})
             else:
-                request.env['slide.quiz.grade'].sudo().create({
-                    'slide_id': int(slide_id),
-                    'partner_id': request.env.user.partner_id.id,
+                env_sudo['slide.quiz.grade'].create({
+                    'slide_id': slide_id_int,
+                    'partner_id': user_partner_id,
                     'attempt_count': current_attempt_number,
                     'grade': final_grade
                 })
 
-            # ==========================================================
-            # 4. CORRECCIÓN DEL ERROR JAVASCRIPT (RANK PROGRESS)
-            # ==========================================================
+            # 4. SOLUCIÓN AL ERROR DE LA PROMESA (JS DUMMY DATA)
             response['rankProgress'] = {
-                'previous_rank': {
-                    'lower_bound': 0,
-                    'upper_bound': 0,
-                    'motivational': '',
-                    'progress': 0 
-                },
-                'new_rank': {
-                    'karma': 0,
-                    'lower_bound': 0,
-                    'progress': 0
-                },
-                'current_rank': {
-                    'lower_bound': 0,
-                    'upper_bound': 0,
-                    'motivational': '',
-                    'progress': 0
-                },
-                'last_rank': True,
-                'level_up': False,
-                'description': ''
+                'previous_rank': {'lower_bound': 0, 'upper_bound': 0, 'motivational': '', 'progress': 0},
+                'new_rank': {'karma': 0, 'lower_bound': 0, 'progress': 0},
+                'current_rank': {'lower_bound': 0, 'upper_bound': 0, 'motivational': '', 'progress': 0},
+                'last_rank': True, 'level_up': False, 'description': ''
             }
-            
             response['quizKarmaWon'] = 0
             response['quizKarmaGain'] = 0
 
-
-            # ==========================================================
-            # 5. CIERRE FORZADO DEL CICLO (Solo al 3er Intento)
-            # ==========================================================
+            # 5. CIERRE DEL CICLO (3er Intento)
             if current_attempt_number >= 3:
                 if slide_partner:
-                    slide_partner.sudo().write({'completed': True})
-                
+                    slide_partner.write({'completed': True})
                 response['completed'] = True
 
         return response

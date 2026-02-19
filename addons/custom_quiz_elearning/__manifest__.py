@@ -29,6 +29,7 @@
     'assets': {
         'web.assets_frontend': [
             'custom_quiz_elearning/static/src/css/quiz_styles.css',
+            'custom_quiz_elearning/static/src/js/quiz_reload.js',
         ],
     },
 }
