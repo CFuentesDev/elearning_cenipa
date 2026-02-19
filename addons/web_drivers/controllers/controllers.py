@@ -42,8 +42,14 @@ class MyController(http.Controller):
 class AuthSignupHomeVat(AuthSignupHome):
     def _prepare_signup_values(self, qcontext):
         values = super(AuthSignupHomeVat, self)._prepare_signup_values(qcontext)
+
+        if "doc_type" in qcontext:
+            values["doc_type"] = qcontext.get("doc_type")
         if "vat" in qcontext:
-            values["vat"] = qcontext.get("vat")
+            values["vat"] = re.sub(r'[\s\.]', '', qcontext.get("vat"))
+        if "phone" in qcontext:
+            values["phone"] = re.sub(r'[\s\.]', '', qcontext.get("phone"))
+
         if "custom_sex" in qcontext:
             values["custom_sex"] = qcontext.get("custom_sex")
         if "custom_dob" in qcontext:
@@ -71,24 +77,32 @@ class AuthSignupHomeVat(AuthSignupHome):
     @http.route("/web/signup", type="http", auth="public", website=True, sitemap=False)
     def web_auth_signup(self, *args, **kw):
         qcontext = self.get_auth_signup_qcontext()
-        res = super(AuthSignupHomeVat, self).web_auth_signup()
-        if request.httprequest.method == "GET" and hasattr(res, "qcontext"):
-            custom_country_id = [
-                (country.id, country.name)
-                for country in http.request.env["res.country"].sudo().search([])
-            ]
-            custom_state_id = [
-                (country.id, country.name)
-                for country in http.request.env["res.country.state"].sudo().search([])
-            ]
-            custom_municipality_id = [
-                (country.id, country.name)
-                for country in http.request.env["res.country.municipality"].sudo().search([])
-            ]
-            custom_parish_id = [
-                (country.id, country.name)
-                for country in http.request.env["res.country.parish"].sudo().search([])
-            ]
+        
+        # 1. Validar duplicados MANUALMENTE antes de llamar a Odoo
+        if request.httprequest.method == "POST":
+            import re
+            vat_clean = re.sub(r'[\s\.]', '', kw.get("vat") or '')
+            phone_clean = re.sub(r'[\s\.]', '', kw.get("phone") or '')
+            
+            User = request.env["res.users"].sudo()
+            
+            if vat_clean and User.search_count([("vat", "=", vat_clean)]) > 0:
+                qcontext["error"] = "Ya existe un usuario registrado con esta Cédula."
+            elif phone_clean and User.search_count([("phone", "=", phone_clean)]) > 0:
+                qcontext["error"] = "Ya existe un usuario registrado con este Teléfono."
+
+        # 2. Si no hay error de nuestro lado, Odoo procesa el registro nativo
+        if "error" not in qcontext:
+            res = super(AuthSignupHomeVat, self).web_auth_signup()
+        else:
+            res = request.render("auth_signup.signup", qcontext)
+
+        # 3. Cargar opciones de los selects SIEMPRE que se muestre el formulario
+        if hasattr(res, "qcontext"):
+            custom_country_id = [(c.id, c.name) for c in request.env["res.country"].sudo().search([])]
+            custom_state_id = [(s.id, s.name, s.country_id.id) for s in request.env["res.country.state"].sudo().search([])]
+            custom_municipality_id = [(m.id, m.name) for m in request.env["res.country.municipality"].sudo().search([])]
+            custom_parish_id = [(p.id, p.name) for p in request.env["res.country.parish"].sudo().search([])]
             res.qcontext.update(
                 {
                     "custom_country_id": custom_country_id,
@@ -150,24 +164,27 @@ class AuthSignupHomeVat(AuthSignupHome):
                     "custom_sex": [("male", "Masculino"), ("female", "Femenino")],
                 }
             )
-        user = request.env["res.users"].sudo().search([("login", "=", qcontext.get("login"))])
-        user.sudo().write(
-            {
-                "vat": kw.get("vat"),
-                "custom_sex": kw.get("custom_sex"),
-                "custom_dob": kw.get("custom_dob"),
-                "custom_country_id": kw.get("custom_country_id"),
-                "custom_state_id": kw.get("custom_state_id"),
-                "custom_municipality_id": kw.get("custom_municipality_id"),
-                "custom_parish_id": kw.get("custom_parish_id"),
-                "phone": kw.get("phone"),
-                "edu_sel": kw.get("edu_sel"),
-                "work_state": kw.get("work_state"),
-                "ocupation_sel": kw.get("ocupation_sel"),
-                "entity_sel": kw.get("entity_sel"),
-                "referal_sel": kw.get("referal_sel"),
-            }
-        )
+           
+        if request.httprequest.method == "POST" and "error" not in qcontext and not hasattr(res, "qcontext"):
+            user = request.env["res.users"].sudo().search([("login", "=", qcontext.get("login"))])
+            if user:
+                user.sudo().write({
+                    "doc_type": kw.get("doc_type"),
+                    "vat": vat_clean,
+                    "phone": phone_clean,
+                    "custom_sex": kw.get("custom_sex"),
+                    "custom_dob": kw.get("custom_dob"),
+                    "custom_country_id": kw.get("custom_country_id"),
+                    "custom_state_id": kw.get("custom_state_id"),
+                    "custom_municipality_id": kw.get("custom_municipality_id"),
+                    "custom_parish_id": kw.get("custom_parish_id"),
+                    "edu_sel": kw.get("edu_sel"),
+                    "work_state": kw.get("work_state"),
+                    "ocupation_sel": kw.get("ocupation_sel"),
+                    "entity_sel": kw.get("entity_sel"),
+                    "referal_sel": kw.get("referal_sel"),
+                })
+                
         return res
 
 

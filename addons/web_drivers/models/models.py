@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 # class web_drivers(models.Model):
@@ -126,6 +127,25 @@ class ResUsers(models.Model):
             ("chat_apps", "Canales informativos de Whatsapp, Telegram, otros"),
         ]
     )
+
+    doc_type = fields.Selection(
+        [("V", "V"), ("E", "E"), ("J", "J"), ("RIF", "RIF")],
+        string="Tipo de Documento",
+        default="V"
+    )
+
+    # 2. Validaciones de unicidad
+    @api.constrains("vat")
+    def _check_unique_vat(self):
+        for user in self:
+            if user.vat and self.search_count([("vat", "=", user.vat), ("id", "!=", user.id)]) > 0:
+                raise ValidationError("Ya existe un usuario registrado con esta Cédula.")
+
+    @api.constrains("phone")
+    def _check_unique_phone(self):
+        for user in self:
+            if user.phone and self.search_count([("phone", "=", user.phone), ("id", "!=", user.id)]) > 0:
+                raise ValidationError("Ya existe un usuario registrado con este Teléfono.")
 
 
 class ResPartner(models.Model):

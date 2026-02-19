@@ -196,12 +196,18 @@
                 <!-- Cedula -->
                 <div class="form-group field-vat">
                     <label for="vat">Cédula</label>
-                    <input
-                            type="text"
-                            name="vat"
-                            id="vat"
-                            class="form-control form-control-sm"
-                            t-att-value="vat or (partner.vat if partner else '')" />
+                    <div class="input-group">
+                        <select name="doc_type" id="doc_type" class="form-control form-control-sm" style="max-width: 80px;" required="required">
+                            <option value="V">V</option>
+                            <option value="E">E</option>
+                            <option value="J">J</option>
+                            <option value="RIF">RIF</option>
+                        </select>
+                        <input type="text" name="vat" id="vat" class="form-control form-control-sm"
+                            t-att-value="vat or (partner.vat if partner else '')" 
+                            required="required" maxlength="8" pattern="\d{1,8}" 
+                            title="Solo números, máximo 8 caracteres."/>
+                    </div>
                 </div>
 
                 <div class="form-group field-password pt-2">
@@ -286,6 +292,20 @@
                         </t>
                     </select>
                 </div>
+
+                <div class="form-group field-custom_state_id">
+                    <label for="custom_state_id">Estado</label>
+                    <select name="custom_state_id" id="custom_state_id" class="form-control form-control-sm" required="required">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="custom_state_id or []" t-as="opt">
+                            <option t-att-value="opt[0]" t-att-data-country="opt[2]"
+                                    t-att-selected="opt[0] == (custom_state_id_value or (partner.custom_state_id.id if partner and partner.custom_state_id else ''))">
+                                <t t-esc="opt[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
                 <!-- Fecha de nacimiento -->
                 <div class="form-group field-custom_dob">
                     <label for="custom_dob">Fecha de nacimiento</label>
@@ -294,6 +314,7 @@
                             name="custom_dob"
                             id="custom_dob"
                             class="form-control form-control-sm"
+                            required="required"
                             t-att-value="custom_dob or (partner.custom_dob if partner else '')" />
                 </div>
 
@@ -303,6 +324,7 @@
                     <select
                             name="custom_sex"
                             id="custom_sex"
+                            required="required"
                             class="form-control form-control-sm">
                         <option value="">Seleccione...</option>
                         <t
@@ -320,12 +342,9 @@
                 <!-- Teléfono -->
                 <div class="form-group field-phone">
                     <label for="phone">Teléfono</label>
-                    <input
-                            type="tel"
-                            name="phone"
-                            id="phone"
-                            class="form-control form-control-sm"
-                            t-att-value="phone or (partner.phone if partner else '')" />
+                    <input type="tel" name="phone" id="phone" class="form-control form-control-sm"
+                        t-att-value="phone or (partner.phone if partner else '')" 
+                        required="required" />
                 </div>
 
                 <!-- Estatus laboral -->
@@ -334,6 +353,7 @@
                     <select
                             name="work_state"
                             id="work_state"
+                            required="required"
                             class="form-control form-control-sm">
                         <option value="">Seleccione...</option>
                         <t
@@ -354,6 +374,7 @@
                     <select
                             name="ocupation_sel"
                             id="ocupation_sel"
+                            required="required"
                             class="form-control form-control-sm">
                         <option value="">Seleccione...</option>
                         <t
@@ -374,6 +395,7 @@
                     <select
                             name="entity_sel"
                             id="entity_sel"
+                            required="required"
                             class="form-control form-control-sm">
                         <option value="">Seleccione...</option>
                         <t
@@ -388,6 +410,43 @@
                     </select>
                 </div>
 
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // 1. Filtrado de Estados basado en País
+                        var countrySelect = document.getElementById('custom_country_id');
+                        var stateSelect = document.getElementById('custom_state_id');
+                        
+                        if(countrySelect &amp;&amp; stateSelect) {
+                            var allStates = Array.from(stateSelect.options).slice(1); 
+                            countrySelect.addEventListener('change', function() {
+                                var selectedCountry = this.value;
+                                stateSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;'; 
+                                allStates.forEach(function(opt) {
+                                    if (opt.getAttribute('data-country') === selectedCountry) {
+                                        stateSelect.appendChild(opt);
+                                    }
+                                });
+                            });
+                            countrySelect.dispatchEvent(new Event('change'));
+                        }
+
+                        // 2. Formateo de Cédula (solo números, sin puntos ni espacios)
+                        var vatInput = document.getElementById('vat');
+                        if(vatInput) {
+                            vatInput.addEventListener('input', function() {
+                                this.value = this.value.replace(/\D/g, '').substring(0, 8);
+                            });
+                        }
+
+                        // 3. Formateo de Teléfono (solo números, sin puntos ni espacios)
+                        var phoneInput = document.getElementById('phone');
+                        if(phoneInput) {
+                            phoneInput.addEventListener('input', function() {
+                                this.value = this.value.replace(/\D/g, '');
+                            });
+                        }
+                    });
+                </script>
             </t>
         </xpath>
     </template>
