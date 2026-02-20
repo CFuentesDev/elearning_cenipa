@@ -242,4 +242,39 @@ class WebDriverSideChannel(models.Model):
     _inherit = "slide.channel.partner"
     _description = "web_drivers.side_channel"
 
-    partner_id_vat = fields.Char(string="VAT", related="partner_id.vat")
+    partner_id_vat = fields.Char(string="VAT", related="partner_id.vat", readonly=False)
+
+    # Campos para la vista Tree
+    partner_birthdate = fields.Date(string="Fecha de Nacimiento", related="partner_id.user_dob", readonly=False)
+    partner_state_id = fields.Many2one(
+        'res.country.state', 
+        string="Estado", 
+        related="partner_id.state_id", 
+        readonly=False,
+        domain="[('country_id', '=?', partner_country_id)]"
+    )
+    partner_phone = fields.Char(string="Teléfono", related="partner_id.phone", readonly=False)
+    
+    # Campos adicionales para replicar la vista Form (Cabecera)
+    partner_image_1920 = fields.Image(related="partner_id.image_1920")
+    partner_street = fields.Char(related="partner_id.street", readonly=False)
+    partner_city = fields.Char(related="partner_id.city", readonly=False)
+    partner_country_id = fields.Many2one('res.country', related="partner_id.country_id", readonly=False)
+    partner_zip = fields.Char(related="partner_id.zip")
+    partner_function = fields.Char(string="Puesto de trabajo", related="partner_id.function", readonly=False)
+    partner_mobile = fields.Char(string="Móvil", related="partner_id.mobile", readonly=False)
+    partner_website = fields.Char(string="Sitio web", related="partner_id.website")
+    partner_title = fields.Many2one('res.partner.title', string="Título", related="partner_id.title")
+    partner_category_id = fields.Many2many('res.partner.category', string="Etiquetas", related="partner_id.category_id")
+    
+    # Campos para la pestaña "Datos Personales"
+    partner_edad = fields.Integer(string="Edad", related="partner_id.user_age", readonly=False)
+    partner_sexo = fields.Selection([('m', 'Masculino'), ('f', 'Femenino')], string="Sexo", related="partner_id.user_sex", readonly=False)
+    partner_educacion = fields.Selection(string="Educación", related="partner_id.user_edu_sel", readonly=False)
+    partner_estatus_educacional = fields.Selection(string="Estatus Educacional", related="partner_id.user_edu_status_sel", readonly=False)
+    partner_ocupacion = fields.Selection(string="Ocupación", related="partner_id.user_ocupation_sel", readonly=False)
+    partner_ente_adscripcion = fields.Selection(string="Ente de adscripción", related="partner_id.user_entity_sel", readonly=False)
+    partner_estatus_laboral = fields.Selection(string="Estatus Laboral", related="partner_id.user_work_state", readonly=False)
+
+
+   

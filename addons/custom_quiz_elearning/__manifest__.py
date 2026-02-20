@@ -16,14 +16,16 @@
     "version": "0.1",
     "license": "LGPL-3",
     # any module necessary for this one to work correctly
-    "depends": ["website_slides"],
+    "depends": ["website_slides", "web_drivers"],
     # always loaded
     'data': [
+        'security/security.xml',
         'security/ir.model.access.csv',
         'views/slide_quiz_attempt_views.xml',
         'views/slide_slide_views.xml',
         'views/slide_quiz_grade_views.xml',
         'views/website_slides_templates.xml',
+        'views/gestion_participantes_cursos.xml',
     ],
     "demo": [],
     'assets': {
