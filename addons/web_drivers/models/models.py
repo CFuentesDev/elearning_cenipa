@@ -2,6 +2,8 @@
 
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
+from odoo.http import request
+import re
 
 
 # class web_drivers(models.Model):
@@ -147,6 +149,38 @@ class ResUsers(models.Model):
             if user.phone and self.search_count([("phone", "=", user.phone), ("id", "!=", user.id)]) > 0:
                 raise ValidationError("Ya existe un usuario registrado con este Teléfono.")
 
+    @api.model
+    def _signup_create_user(self, values):
+        """ Interceptamos la creación del usuario web para inyectar nuestros campos """
+        if request and hasattr(request, 'params'):
+            
+            vat = request.params.get('vat')
+            phone = request.params.get('phone')
+            if vat:
+                values['vat'] = re.sub(r'[\s\.]', '', vat)
+            if phone:
+                values['phone'] = re.sub(r'[\s\.]', '', phone)
+
+            text_fields = [
+                'doc_type', 'custom_sex', 'custom_dob', 'edu_sel', 'edu_status_sel',
+                'work_state', 'ocupation_sel', 'entity_sel', 'referal_sel'
+            ]
+            for field in text_fields:
+                val = request.params.get(field)
+                if val:
+                    values[field] = val
+
+            m2o_fields = ['custom_country_id', 'custom_state_id', 'custom_municipality_id', 'custom_parish_id']
+            for field in m2o_fields:
+                val = request.params.get(field)
+                if val:
+                    try:
+                        values[field] = int(val)
+                    except ValueError:
+                        pass 
+                        
+        return super(ResUsers, self)._signup_create_user(values)
+
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
@@ -249,7 +283,7 @@ class WebDriverSideChannel(models.Model):
     partner_state_id = fields.Many2one(
         'res.country.state', 
         string="Estado", 
-        related="partner_id.state_id", 
+        related="partner_id.user_state_id", 
         readonly=False,
         domain="[('country_id', '=?', partner_country_id)]"
     )
@@ -259,7 +293,7 @@ class WebDriverSideChannel(models.Model):
     partner_image_1920 = fields.Image(related="partner_id.image_1920")
     partner_street = fields.Char(related="partner_id.street", readonly=False)
     partner_city = fields.Char(related="partner_id.city", readonly=False)
-    partner_country_id = fields.Many2one('res.country', related="partner_id.country_id", readonly=False)
+    partner_country_id = fields.Many2one('res.country', related="partner_id.user_country_id", readonly=False)
     partner_zip = fields.Char(related="partner_id.zip")
     partner_function = fields.Char(string="Puesto de trabajo", related="partner_id.function", readonly=False)
     partner_mobile = fields.Char(string="Móvil", related="partner_id.mobile", readonly=False)

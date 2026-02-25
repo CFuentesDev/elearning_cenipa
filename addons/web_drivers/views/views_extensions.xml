@@ -450,6 +450,7 @@
             </t>
         </xpath>
     </template>
+
     <!-- Remplazo a la vista portal_my_details-->
     <record
             id="web_drivers.portal_my_details_form_extension"

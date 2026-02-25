@@ -78,7 +78,7 @@ class AuthSignupHomeVat(AuthSignupHome):
     def web_auth_signup(self, *args, **kw):
         qcontext = self.get_auth_signup_qcontext()
         
-        # 1. Validar duplicados MANUALMENTE antes de llamar a Odoo
+        # 1. Validar duplicados de Cédula y Teléfono MANUALMENTE antes de molestar a la base de datos
         if request.httprequest.method == "POST":
             import re
             vat_clean = re.sub(r'[\s\.]', '', kw.get("vat") or '')
@@ -91,100 +91,68 @@ class AuthSignupHomeVat(AuthSignupHome):
             elif phone_clean and User.search_count([("phone", "=", phone_clean)]) > 0:
                 qcontext["error"] = "Ya existe un usuario registrado con este Teléfono."
 
-        # 2. Si no hay error de nuestro lado, Odoo procesa el registro nativo
+        # 2. Dejar que Odoo procese el registro. (Si no hay error, esto llama internamente al modelo que configuramos arriba)
         if "error" not in qcontext:
             res = super(AuthSignupHomeVat, self).web_auth_signup()
         else:
             res = request.render("auth_signup.signup", qcontext)
 
-        # 3. Cargar opciones de los selects SIEMPRE que se muestre el formulario
+        # 3. Cargar opciones de los selects SIEMPRE que se muestre el formulario (en GET o en error de POST)
         if hasattr(res, "qcontext"):
-            custom_country_id = [(c.id, c.name) for c in request.env["res.country"].sudo().search([])]
-            custom_state_id = [(s.id, s.name, s.country_id.id) for s in request.env["res.country.state"].sudo().search([])]
-            custom_municipality_id = [(m.id, m.name) for m in request.env["res.country.municipality"].sudo().search([])]
-            custom_parish_id = [(p.id, p.name) for p in request.env["res.country.parish"].sudo().search([])]
-            res.qcontext.update(
-                {
-                    "custom_country_id": custom_country_id,
-                    "custom_state_id": custom_state_id,
-                    "custom_municipality_id": custom_municipality_id,
-                    "custom_parish_id": custom_parish_id,
-                    "edu_sel": [
-                        ("no_education", "Sin escolaridad"),
-                        ("pre_school", "Educación Pre Escolar"),
-                        ("primary_education", "Educación Básica (Primaria)"),
-                        (
-                            "general_secondary",
-                            "Educación Media General (1ero a 3er año de Bachillerato)",
-                        ),
-                        ("diversified_secondary", "Educación Diversificada (4to a 6to año)"),
-                        (
-                            "undergraduate",
-                            "Educación Universitaria Pregrado (TSU, Licenciado o Ingeniero)",
-                        ),
-                        (
-                            "postgraduate",
-                            "Educación Universitaria Postgrado (Especialización Técnica, Especialización, Maestría o Doctorado)",
-                        ),
-                    ],
-                    "work_state": [
-                        ("public_employee", "Empleado Institución Pública"),
-                        ("private_employee", "Empleado Institución Privada"),
-                        ("self_employed", "Trabajo Independiente"),
-                        ("unemployed", "Desempleado"),
-                    ],
-                    "ocupation_sel": [
-                        ("student", "Estudiante"),
-                        ("teacher", "Docente"),
-                        ("scientific_researcher", "Investigador Científico"),
-                        ("fisherman", "Pescador"),
-                        ("aquaculturist", "Acuicultor"),
-                        ("public_servant", "Servidor Público"),
-                        ("freelance_professional", "Profesional Libre Ejercicio"),
-                        ("other", "Otro"),
-                    ],
-                    "entity_sel": [
-                        ("mpppa", "MPPPA"),
-                        ("insopesca", "INSOPESCA"),
-                        ("corpesca", "CORPESCA"),
-                        ("fonpesca", "FONPESCA"),
-                        ("cenipa", "CENIPA"),
-                        ("pescalba", "PESCALBA"),
-                        ("juventud_pesquera", "Juventud Pesquera"),
-                        ("conppa", "CONPPA"),
-                        ("cooperativa", "Cooperativa"),
-                        ("movimiento_estudiantil", "Movimiento Estudiantil"),
-                        ("consejo_comunal", "Consejo Comunal"),
-                    ],
-                    "referal_sel": [
-                        ("social_network", "Redes Sociales del MPPPA y entes adscritos"),
-                        ("telecom", "Medios de comunicación (radio, prensa, web)"),
-                        ("chat_apps", "Canales informativos de Whatsapp, Telegram, otros"),
-                    ],
-                    "custom_sex": [("male", "Masculino"), ("female", "Femenino")],
-                }
-            )
-           
-        if request.httprequest.method == "POST" and "error" not in qcontext and not hasattr(res, "qcontext"):
-            user = request.env["res.users"].sudo().search([("login", "=", qcontext.get("login"))])
-            if user:
-                user.sudo().write({
-                    "doc_type": kw.get("doc_type"),
-                    "vat": vat_clean,
-                    "phone": phone_clean,
-                    "custom_sex": kw.get("custom_sex"),
-                    "custom_dob": kw.get("custom_dob"),
-                    "custom_country_id": kw.get("custom_country_id"),
-                    "custom_state_id": kw.get("custom_state_id"),
-                    "custom_municipality_id": kw.get("custom_municipality_id"),
-                    "custom_parish_id": kw.get("custom_parish_id"),
-                    "edu_sel": kw.get("edu_sel"),
-                    "work_state": kw.get("work_state"),
-                    "ocupation_sel": kw.get("ocupation_sel"),
-                    "entity_sel": kw.get("entity_sel"),
-                    "referal_sel": kw.get("referal_sel"),
-                })
-                
+            res.qcontext.update({
+                "custom_country_id": [(c.id, c.name) for c in request.env["res.country"].sudo().search([])],
+                "custom_state_id": [(s.id, s.name, s.country_id.id) for s in request.env["res.country.state"].sudo().search([])],
+                "custom_municipality_id": [(m.id, m.name) for m in request.env["res.country.municipality"].sudo().search([])],
+                "custom_parish_id": [(p.id, p.name) for p in request.env["res.country.parish"].sudo().search([])],
+                "edu_sel": [
+                    ("no_education", "Sin escolaridad"), 
+                    ("pre_school", "Educación Pre Escolar"), 
+                    ("primary_education", "Educación Básica (Primaria)"), 
+                    ("general_secondary", "Educación Media General (1ero a 3er año de Bachillerato)"), 
+                    ("diversified_secondary", "Educación Diversificada (4to a 6to año)"), 
+                    ("undergraduate", "Educación Universitaria Pregrado (TSU, Licenciado o Ingeniero)"), 
+                    ("postgraduate", "Educación Universitaria Postgrado (Especialización Técnica, Especialización, Maestría o Doctorado)")
+                ],
+                "work_state": [
+                    ("public_employee", "Empleado Institución Pública"), 
+                    ("private_employee", "Empleado Institución Privada"), 
+                    ("self_employed", "Trabajo Independiente"), 
+                    ("unemployed", "Desempleado")
+                ],
+                "ocupation_sel": [
+                    ("student", "Estudiante"), 
+                    ("teacher", "Docente"), 
+                    ("scientific_researcher", "Investigador Científico"), 
+                    ("fisherman", "Pescador"), 
+                    ("aquaculturist", "Acuicultor"), 
+                    ("public_servant", "Servidor Público"), 
+                    ("freelance_professional", "Profesional Libre Ejercicio"), 
+                    ("other", "Otro")
+                ],
+                "entity_sel": [
+                    ("mpppa", "MPPPA"), 
+                    ("insopesca", "INSOPESCA"), 
+                    ("corpesca", "CORPESCA"), 
+                    ("fonpesca", "FONPESCA"), 
+                    ("cenipa", "CENIPA"), 
+                    ("pescalba", "PESCALBA"), 
+                    ("juventud_pesquera", "Juventud Pesquera"), 
+                    ("conppa", "CONPPA"), 
+                    ("cooperativa", "Cooperativa"), 
+                    ("movimiento_estudiantil", "Movimiento Estudiantil"), 
+                    ("consejo_comunal", "Consejo Comunal")
+                ],
+                "referal_sel": [
+                    ("social_network", "Redes Sociales del MPPPA y entes adscritos"), 
+                    ("telecom", "Medios de comunicación (radio, prensa, web)"), 
+                    ("chat_apps", "Canales informativos de Whatsapp, Telegram, otros")
+                ],
+                "custom_sex": [
+                    ("male", "Masculino"), 
+                    ("female", "Femenino")
+                ],
+            })
+            
         return res
 
 
