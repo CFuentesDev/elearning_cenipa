@@ -87,6 +87,8 @@ class WebsiteSlidesCustom(WebsiteSlides):
             response['quizKarmaWon'] = 0
             response['quizKarmaGain'] = 0
 
+            response['user_grade'] = final_grade
+
             # 5. CIERRE DEL CICLO (3er Intento)
             if current_attempt_number >= 3:
                 if slide_partner:
@@ -104,3 +106,34 @@ class WebsiteSlidesCustom(WebsiteSlides):
         
         # 2. Si no está bloqueado, dejamos pasar a la lógica original de Odoo
         return super(WebsiteSlidesCustom, self).slide_view(slide, **kwargs)
+
+    # =================================================================
+    # NUEVA RUTA: Recuperar las respuestas reales del último intento
+    # =================================================================
+    @http.route(['/custom_quiz/get_last_answers'], type='json', auth="public", website=True)
+    def get_last_answers(self, slide_id):
+        if not request.env.user or not request.env.user.partner_id:
+            return []
+            
+        env_sudo = request.env(su=True)
+        partner_id = request.env.user.partner_id.id
+        slide_id_int = int(slide_id)
+        
+        # 1. Buscar cuál fue su intento más reciente
+        last_attempt = env_sudo['slide.quiz.attempt'].search([
+            ('slide_id', '=', slide_id_int),
+            ('partner_id', '=', partner_id)
+        ], order='attempt_number desc', limit=1)
+        
+        if not last_attempt:
+            return []
+            
+        # 2. Traer TODAS las respuestas que marcó en ESE intento
+        attempts = env_sudo['slide.quiz.attempt'].search([
+            ('slide_id', '=', slide_id_int),
+            ('partner_id', '=', partner_id),
+            ('attempt_number', '=', last_attempt.attempt_number)
+        ])
+        
+        # 3. Devolver un arreglo con los IDs y si estaban correctas o no
+        return [{'answer_id': att.quiz_answer_id.id, 'is_correct': att.is_correct} for att in attempts]
