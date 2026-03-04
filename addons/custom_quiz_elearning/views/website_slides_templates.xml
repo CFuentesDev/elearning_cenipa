@@ -83,7 +83,7 @@
 
     </template>
 
-    <template id="display_user_grade_quiz_area" inherit_id="website_slides.lesson_content_quiz">
+    <!-- <template id="display_user_grade_quiz_area" inherit_id="website_slides.lesson_content_quiz">
         <xpath expr="//div[hasclass('o_wslides_js_lesson_quiz')]" position="before">
             <t t-if="slide.user_grade > 0">
                 <div class="alert alert-info text-center shadow-sm mb-4 w-100" style="background-color: #f8f9fa; border-left: 5px solid #17a2b8;">
@@ -96,5 +96,5 @@
                 </div>
             </t>
         </xpath>
-    </template>
+    </template> -->
 </odoo>

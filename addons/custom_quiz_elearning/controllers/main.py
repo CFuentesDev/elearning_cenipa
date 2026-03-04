@@ -113,27 +113,75 @@ class WebsiteSlidesCustom(WebsiteSlides):
     @http.route(['/custom_quiz/get_last_answers'], type='json', auth="public", website=True)
     def get_last_answers(self, slide_id):
         if not request.env.user or not request.env.user.partner_id:
-            return []
+            return {'answers': [], 'grade': 0.0}
             
         env_sudo = request.env(su=True)
         partner_id = request.env.user.partner_id.id
         slide_id_int = int(slide_id)
         
-        # 1. Buscar cuál fue su intento más reciente
+        # 1. Buscar último intento
         last_attempt = env_sudo['slide.quiz.attempt'].search([
             ('slide_id', '=', slide_id_int),
             ('partner_id', '=', partner_id)
         ], order='attempt_number desc', limit=1)
         
         if not last_attempt:
-            return []
+            return {'answers': [], 'grade': 0.0}
             
-        # 2. Traer TODAS las respuestas que marcó en ESE intento
+        # 2. Traer respuestas
         attempts = env_sudo['slide.quiz.attempt'].search([
             ('slide_id', '=', slide_id_int),
             ('partner_id', '=', partner_id),
             ('attempt_number', '=', last_attempt.attempt_number)
         ])
         
-        # 3. Devolver un arreglo con los IDs y si estaban correctas o no
-        return [{'answer_id': att.quiz_answer_id.id, 'is_correct': att.is_correct} for att in attempts]
+        # 3. Traer la nota final
+        grade_record = env_sudo['slide.quiz.grade'].search([
+            ('slide_id', '=', slide_id_int),
+            ('partner_id', '=', partner_id)
+        ], limit=1)
+        
+        user_grade = grade_record.grade if grade_record else 0.0
+        
+        # Devolvemos ambas cosas en un solo paquete
+        return {
+            'answers': [{'answer_id': att.quiz_answer_id.id, 'is_correct': att.is_correct} for att in attempts],
+            'grade': user_grade
+        }
+
+
+    def _get_slide_quiz_data(self, slide):
+        # 1. Obtenemos el diccionario original de Odoo
+        values = super(WebsiteSlidesCustom, self)._get_slide_quiz_data(slide)
+
+        # 2. Inyectamos la nota y las respuestas reales de nuestro usuario
+        if request.env.user and request.env.user.partner_id:
+            env_sudo = request.env(su=True)
+            partner_id = request.env.user.partner_id.id
+
+            # Buscar su último intento
+            last_attempt = env_sudo['slide.quiz.attempt'].search([
+                ('slide_id', '=', slide.id),
+                ('partner_id', '=', partner_id)
+            ], order='attempt_number desc', limit=1)
+
+            if last_attempt:
+                attempts = env_sudo['slide.quiz.attempt'].search([
+                    ('slide_id', '=', slide.id),
+                    ('partner_id', '=', partner_id),
+                    ('attempt_number', '=', last_attempt.attempt_number)
+                ])
+                # Empaquetamos las respuestas reales en una nueva variable del JSON
+                values['user_real_answers'] = [{'answer_id': att.quiz_answer_id.id, 'is_correct': att.is_correct} for att in attempts]
+
+            # Buscar su nota final
+            grade_record = env_sudo['slide.quiz.grade'].search([
+                ('slide_id', '=', slide.id),
+                ('partner_id', '=', partner_id)
+            ], limit=1)
+            
+            if grade_record:
+                # Metemos la nota en el JSON
+                values['user_grade'] = grade_record.grade
+
+        return values
