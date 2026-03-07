@@ -113,29 +113,39 @@ class WebsiteSlidesCustom(WebsiteSlides):
     @http.route(['/custom_quiz/get_last_answers'], type='json', auth="public", website=True)
     def get_last_answers(self, slide_id):
         if not request.env.user or not request.env.user.partner_id:
-            return {'answers': [], 'grade': 0.0}
+            return {'answers': [], 'grade': 0.0, 'is_completed': False, 'attempts_count': 0}
             
         env_sudo = request.env(su=True)
         partner_id = request.env.user.partner_id.id
         slide_id_int = int(slide_id)
         
-        # 1. Buscar último intento
+        # Saber si ya completó el slide
+        slide_partner = env_sudo['slide.slide.partner'].search([
+            ('slide_id', '=', slide_id_int),
+            ('partner_id', '=', partner_id)
+        ], limit=1)
+        is_completed = slide_partner.completed if slide_partner else False
+        
+        # Buscar el último intento para saber cuántos lleva
         last_attempt = env_sudo['slide.quiz.attempt'].search([
             ('slide_id', '=', slide_id_int),
             ('partner_id', '=', partner_id)
         ], order='attempt_number desc', limit=1)
         
+        # NUEVO: Guardamos el número de intentos consumidos
+        attempts_count = last_attempt.attempt_number if last_attempt else 0
+        
         if not last_attempt:
-            return {'answers': [], 'grade': 0.0}
+            return {'answers': [], 'grade': 0.0, 'is_completed': is_completed, 'attempts_count': attempts_count}
             
-        # 2. Traer respuestas
+        # Traer las respuestas de ese último intento
         attempts = env_sudo['slide.quiz.attempt'].search([
             ('slide_id', '=', slide_id_int),
             ('partner_id', '=', partner_id),
-            ('attempt_number', '=', last_attempt.attempt_number)
+            ('attempt_number', '=', attempts_count)
         ])
         
-        # 3. Traer la nota final
+        # Traer la nota final
         grade_record = env_sudo['slide.quiz.grade'].search([
             ('slide_id', '=', slide_id_int),
             ('partner_id', '=', partner_id)
@@ -143,10 +153,12 @@ class WebsiteSlidesCustom(WebsiteSlides):
         
         user_grade = grade_record.grade if grade_record else 0.0
         
-        # Devolvemos ambas cosas en un solo paquete
+        # Devolvemos TODO el paquete completo al Javascript
         return {
             'answers': [{'answer_id': att.quiz_answer_id.id, 'is_correct': att.is_correct} for att in attempts],
-            'grade': user_grade
+            'grade': user_grade,
+            'is_completed': is_completed,
+            'attempts_count': attempts_count # Le pasamos el contador al JS
         }
 
 

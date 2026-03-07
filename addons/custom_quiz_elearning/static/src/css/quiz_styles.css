@@ -36,11 +36,19 @@
     display: none !important;
 }
 
-/* Bloquea la ventana de éxito/error al finalizar y su fondo oscuro */
-.modal.o_wslides_quiz_modal,
+/* .modal.o_wslides_quiz_modal,
 .o_wslides_quiz_modal_rank_progress,
 .o_wslides_quiz_modal_xp_gained,
 .modal-backdrop {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+} */
+
+/* Bloquea ÚNICAMENTE los rangos y experiencia dentro del modal */
+.o_wslides_quiz_modal_rank_progress,
+.o_wslides_quiz_modal_xp_gained {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;

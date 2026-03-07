@@ -49,19 +49,19 @@
                 
                 <t t-set="attempts" t-value="slide.user_attempts_count"/>
                 
-                <span t-if="attempts == 0" class="badge badge-success p-2" style="font-size: 1rem;">
+                <span t-if="attempts == 0" class="badge badge-success p-2 custom_attempt_tracker" style="font-size: 1rem;" data-attempt="1">
                     Intento 1 de 3
                 </span>
                 
-                <span t-elif="attempts == 1" class="badge badge-warning p-2" style="font-size: 1rem;">
+                <span t-elif="attempts == 1" class="badge badge-warning p-2 custom_attempt_tracker" style="font-size: 1rem;" data-attempt="2">
                     Intento 2 de 3
                 </span>
                 
-                <span t-elif="attempts == 2" class="badge badge-danger p-2" style="font-size: 1rem;">
+                <span t-elif="attempts == 2" class="badge badge-danger p-2 custom_attempt_tracker" style="font-size: 1rem;" data-attempt="3">
                     Intento 3 de 3 (Último)
                 </span>
                 
-                <span t-else="" class="badge badge-dark p-2" style="font-size: 1rem;">
+                <span t-else="" class="badge badge-dark p-2 custom_attempt_tracker" style="font-size: 1rem;" data-attempt="4">
                     <i class="fa fa-lock"/> Intentos Agotados
                 </span>
             </div>
