@@ -44,6 +44,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="partner_user_id" string="Usuario" readonly="1"/>
                             <label for="partner_street" string="Contacto"/>
                             <div class="o_address_format">
                                 <field name="partner_street" placeholder="Calle..." class="o_address_street"/>
@@ -102,10 +103,15 @@
             (0, 0, {'view_mode': 'form', 'view_id': ref('view_slide_channel_partner_form_custom')})]"/>
     </record>
 
-    <menuitem id="menu_gestion_participantes"
+    <menuitem id="menu_gestion_participantes_root"
               name="Gestión de Participantes"
-              parent="website_slides.website_slides_menu_root"
+              groups="custom_quiz_elearning.group_elearning_gestion_participantes"
+              sequence="50"/>
+
+    <menuitem id="menu_gestion_participantes"
+              name="Participantes"
+              parent="menu_gestion_participantes_root"
               action="action_gestion_participantes_elearning"
               groups="custom_quiz_elearning.group_elearning_gestion_participantes"
-              sequence="15"/>
+              sequence="10"/>
 </odoo>

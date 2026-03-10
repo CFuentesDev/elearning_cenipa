@@ -270,6 +270,13 @@ class WebDriverSideChannel(models.Model):
     _inherit = "slide.channel.partner"
     _description = "web_drivers.side_channel"
 
+    partner_user_id = fields.Many2one(
+        'res.users', 
+        string="Usuario", 
+        related="partner_id.user_id", 
+        readonly=True
+    )
+
     partner_id_vat = fields.Char(string="VAT", related="partner_id.vat", readonly=False)
 
     # Campos para la vista Tree
