@@ -2,6 +2,13 @@
 from odoo import models, fields, api
 from odoo.exceptions import AccessError
 
+class SlideChannel(models.Model):
+    _inherit = 'slide.channel'
+
+    restrict_sequence = fields.Boolean(
+            string="Forzar Prelación",
+            help="No se podrá acceder al contenido B sin haber finalizado el A."
+        )
 class Slide(models.Model):
     _inherit = 'slide.slide'
 
@@ -23,7 +30,7 @@ class Slide(models.Model):
 
         for slide in self:
             slide.is_locked_by_sequence = False
-            
+
             if not slide.channel_id.restrict_sequence or self.env.user.has_group('website_slides.group_website_slides_officer'):
                 continue
 
@@ -53,7 +60,7 @@ class Slide(models.Model):
              raise AccessError("Debes completar la lección anterior para acceder a este contenido.")
 
     user_attempts_count = fields.Integer(
-        string="Intentos del Usuario", 
+        string="Intentos del Usuario",
         compute='_compute_user_attempts_count'
     )
 
@@ -64,7 +71,7 @@ class Slide(models.Model):
                 ('slide_id', '=', slide.id),
                 ('partner_id', '=', self.env.user.partner_id.id)
             ])
-            
+
             if attempts:
                 slide.user_attempts_count = max(attempts.mapped('attempt_number'))
             else:
@@ -78,14 +85,5 @@ class Slide(models.Model):
                 ('slide_id', '=', slide.id),
                 ('partner_id', '=', self.env.user.partner_id.id)
             ], limit=1)
-            
+
             slide.user_grade = grade_rec.grade if grade_rec else 0.0
-
-
-class SlideChannel(models.Model):
-    _inherit = 'slide.channel'
-
-    restrict_sequence = fields.Boolean(
-            string="Forzar Prelación",
-            help="No se podrá acceder al contenido B sin haber finalizado el A."
-        )
