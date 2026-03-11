@@ -20,6 +20,13 @@ import re
 #         for record in self:
 #             record.value2 = float(record.value) / 100
 
+class ResEthnicGroup(models.Model):
+    _name = "res.ethnic.group"
+    _description = "Grupo Étnico"
+    
+    name = fields.Char(string="Nombre del Grupo Étnico", required=True)
+    active = fields.Boolean(default=True, string="Activo")
+
 
 class ResUsers(models.Model):
     _inherit = "res.users"
@@ -50,15 +57,21 @@ class ResUsers(models.Model):
         string="Estado",
         domain="[('country_id', '=?', custom_country_id)]",
     )
+
     custom_municipality_id = fields.Many2one(
         "res.country.municipality",
         string="Municipio",
-        domain="[('state_id', '=?', state_id)]",
+        domain="[('state_id', '=?', custom_state_id)]",
     )
     custom_parish_id = fields.Many2one(
         "res.country.parish",
         string="Parroquia",
-        domain="[('municipality_id', '=?', municipality_id)]",
+        domain="[('municipality_id', '=?', custom_municipality_id)]",
+    )
+
+    custom_ethnic_group_id = fields.Many2one(
+        "res.ethnic.group",
+        string="Grupo Étnico",
     )
 
     edu_sel = fields.Selection(
@@ -170,7 +183,11 @@ class ResUsers(models.Model):
                 if val:
                     values[field] = val
 
-            m2o_fields = ['custom_country_id', 'custom_state_id', 'custom_municipality_id', 'custom_parish_id']
+            m2o_fields = ['custom_country_id', 
+                          'custom_state_id', 
+                          'custom_municipality_id', 
+                          'custom_parish_id', 
+                          'custom_ethnic_group_id']
             for field in m2o_fields:
                 val = request.params.get(field)
                 if val:
@@ -214,6 +231,12 @@ class ResPartner(models.Model):
         "res.country.parish",
         string="Parroquia del Usuario",
         related="user_id.custom_parish_id",
+        readonly=False,
+    )
+    user_ethnic_group_id = fields.Many2one(
+        "res.ethnic.group",
+        string="Grupo Étnico",
+        related="user_id.custom_ethnic_group_id",
         readonly=False,
     )
     # Campos de Selección (uso del campo related)
@@ -287,6 +310,26 @@ class WebDriverSideChannel(models.Model):
         related="partner_id.user_state_id", 
         readonly=False,
         domain="[('country_id', '=?', partner_country_id)]"
+    )
+    partner_municipality_id = fields.Many2one(
+        'res.country.municipality', 
+        string="Municipio", 
+        related="partner_id.user_municipality_id", 
+        readonly=False,
+        domain="[('state_id', '=?', partner_state_id)]"
+    )
+    partner_parish_id = fields.Many2one(
+        'res.country.parish', 
+        string="Parroquia", 
+        related="partner_id.user_parish_id", 
+        readonly=False,
+        domain="[('municipality_id', '=?', partner_municipality_id)]"
+    )
+    partner_ethnic_group_id = fields.Many2one(
+        "res.ethnic.group",
+        string="Grupo Étnico",
+        related="partner_id.user_ethnic_group_id", 
+        readonly=False,
     )
     partner_phone = fields.Char(string="Teléfono", related="partner_id.phone", readonly=False)
     

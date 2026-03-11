@@ -29,6 +29,15 @@
                                 name="custom_state_id"
                                 string="Estado" />
                         <field
+                                name="custom_municipality_id"
+                                string="Municipio" />
+                        <field
+                                name="custom_parish_id"
+                                string="Parroquia" />
+                        <field
+                                name="custom_ethnic_group_id"
+                                string="Grupo Étnico" />
+                        <field
                                 name="custom_dob"
                                 string="Fecha de Nacimiento" />
                         <field
@@ -306,6 +315,45 @@
                     </select>
                 </div>
 
+                <div class="form-group field-custom_municipality_id">
+                    <label for="custom_municipality_id">Municipio</label>
+                    <select name="custom_municipality_id" id="custom_municipality_id" class="form-control form-control-sm" required="required">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="custom_municipality_id or []" t-as="opt">
+                            <option t-att-value="opt[0]" t-att-data-state="opt[2]"
+                                    t-att-selected="opt[0] == (custom_municipality_id_value or (partner.custom_municipality_id.id if partner and partner.custom_municipality_id else ''))">
+                                <t t-esc="opt[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="form-group field-custom_parish_id">
+                    <label for="custom_parish_id">Parroquia</label>
+                    <select name="custom_parish_id" id="custom_parish_id" class="form-control form-control-sm" required="required">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="custom_parish_id or []" t-as="opt">
+                            <option t-att-value="opt[0]" t-att-data-municipality="opt[2]"
+                                    t-att-selected="opt[0] == (custom_parish_id_value or (partner.custom_parish_id.id if partner and partner.custom_parish_id else ''))">
+                                <t t-esc="opt[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="form-group field-custom_ethnic_group_id">
+                    <label for="custom_ethnic_group_id">¿Pertenece a alguno de estos grupos étnicos?</label>
+                    <select name="custom_ethnic_group_id" id="custom_ethnic_group_id" class="form-control form-control-sm">
+                        <option value="">No / Ninguno</option>
+                        <t t-foreach="custom_ethnic_group_id or []" t-as="opt">
+                            <option t-att-value="opt[0]" 
+                                    t-att-selected="opt[0] == (custom_ethnic_group_id_value or (partner.custom_ethnic_group_id.id if partner and partner.custom_ethnic_group_id else ''))">
+                                <t t-esc="opt[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
                 <!-- Fecha de nacimiento -->
                 <div class="form-group field-custom_dob">
                     <label for="custom_dob">Fecha de nacimiento</label>
@@ -415,22 +463,64 @@
                         // 1. Filtrado de Estados basado en País
                         var countrySelect = document.getElementById('custom_country_id');
                         var stateSelect = document.getElementById('custom_state_id');
+                        var munSelect = document.getElementById('custom_municipality_id');
+                        var parSelect = document.getElementById('custom_parish_id');
                         
+                        // 1. CASCADA: País - Estado
                         if(countrySelect &amp;&amp; stateSelect) {
                             var allStates = Array.from(stateSelect.options).slice(1); 
                             countrySelect.addEventListener('change', function() {
                                 var selectedCountry = this.value;
+                                var currentState = stateSelect.value;
                                 stateSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;'; 
                                 allStates.forEach(function(opt) {
                                     if (opt.getAttribute('data-country') === selectedCountry) {
                                         stateSelect.appendChild(opt);
                                     }
                                 });
+                                if (currentState) stateSelect.value = currentState;
+                                // Disparar cambio en estado para que actualice municipios
+                                stateSelect.dispatchEvent(new Event('change'));
                             });
                             countrySelect.dispatchEvent(new Event('change'));
                         }
 
-                        // 2. Formateo de Cédula (solo números, sin puntos ni espacios)
+                        // 2. CASCADA: Estado - Municipio
+                        if(stateSelect &amp;&amp; munSelect) {
+                            var allMuns = Array.from(munSelect.options).slice(1);
+                            stateSelect.addEventListener('change', function() {
+                                var selectedState = this.value;
+                                var currentMun = munSelect.value;
+                                munSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;';
+                                allMuns.forEach(function(opt) {
+                                    if (opt.getAttribute('data-state') === selectedState) {
+                                        munSelect.appendChild(opt);
+                                    }
+                                });
+                                if (currentMun) munSelect.value = currentMun;
+                                // Disparar cambio en municipio para que actualice parroquias
+                                munSelect.dispatchEvent(new Event('change'));
+                            });
+                            // No disparamos al inicio aquí, lo hace el evento de País
+                        }
+
+                        // 3. CASCADA: Municipio - Parroquia
+                        if(munSelect &amp;&amp; parSelect) {
+                            var allPars = Array.from(parSelect.options).slice(1);
+                            munSelect.addEventListener('change', function() {
+                                var selectedMun = this.value;
+                                var currentPar = parSelect.value;
+                                parSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;';
+                                allPars.forEach(function(opt) {
+                                    if (opt.getAttribute('data-municipality') === selectedMun) {
+                                        parSelect.appendChild(opt);
+                                    }
+                                });
+                                if (currentPar) parSelect.value = currentPar;
+                            });
+                        }
+
+                        // 4. Formateo de Cédula (solo números, sin puntos ni espacios)
                         var vatInput = document.getElementById('vat');
                         if(vatInput) {
                             vatInput.addEventListener('input', function() {
@@ -438,7 +528,7 @@
                             });
                         }
 
-                        // 3. Formateo de Teléfono (solo números, sin puntos ni espacios)
+                        // 5. Formateo de Teléfono (solo números, sin puntos ni espacios)
                         var phoneInput = document.getElementById('phone');
                         if(phoneInput) {
                             phoneInput.addEventListener('input', function() {

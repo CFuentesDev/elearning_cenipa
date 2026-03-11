@@ -102,8 +102,9 @@ class AuthSignupHomeVat(AuthSignupHome):
             res.qcontext.update({
                 "custom_country_id": [(c.id, c.name) for c in request.env["res.country"].sudo().search([])],
                 "custom_state_id": [(s.id, s.name, s.country_id.id) for s in request.env["res.country.state"].sudo().search([])],
-                "custom_municipality_id": [(m.id, m.name) for m in request.env["res.country.municipality"].sudo().search([])],
-                "custom_parish_id": [(p.id, p.name) for p in request.env["res.country.parish"].sudo().search([])],
+                "custom_municipality_id": [(m.id, m.name, m.state_id.id) for m in request.env["res.country.municipality"].sudo().search([])],
+                "custom_parish_id": [(p.id, p.name, p.municipality_id.id) for p in request.env["res.country.parish"].sudo().search([])],
+                "custom_ethnic_group_id": [(e.id, e.name) for e in request.env["res.ethnic.group"].sudo().search([('active', '=', True)])],
                 "edu_sel": [
                     ("no_education", "Sin escolaridad"), 
                     ("pre_school", "Educación Pre Escolar"), 
@@ -185,8 +186,9 @@ class CustomMyAccount(CustomerPortal):
             # Lista de campos personalizados a extraer y remover de 'post'
             custom_fields = [
                 "vat", "custom_sex", "user_sex", "custom_dob", "user_dob", 
-                "custom_country_id", "country_id", "custom_state_id", "state_id", 
-                "edu_sel", "user_edu_sel", "edu_status_sel", "user_edu_status_sel", # Added new field
+                "custom_country_id", "country_id", "custom_state_id", "state_id", "custom_parish_id", "parish_id",
+                "custom_ethnic_group_id", "ethnic_group_id"
+                "edu_sel", "user_edu_sel", "edu_status_sel", "user_edu_status_sel", 
                 "work_state", "user_work_state", 
                 "ocupation_sel", "user_ocupation_sel", 
                 "entity_sel", "user_entity_sel", 
@@ -203,6 +205,12 @@ class CustomMyAccount(CustomerPortal):
                 "country_id": "custom_country_id", # Fallback
                 "custom_state_id": "custom_state_id",
                 "state_id": "custom_state_id", # Fallback
+                "custom_municipality_id": "custom_municipality_id",
+                "municipality_id": "custom_municipality_id",
+                "custom_parish_id": "custom_parish_id",
+                "parish_id": "custom_parish_id",
+                "custom_ethnic_group_id": "custom_ethnic_group_id",
+                "ethnic_group_id": "custom_ethnic_group_id",
                 "edu_sel": "edu_sel",
                 "user_edu_sel": "edu_sel",
                 "edu_status_sel": "edu_status_sel", # New mappings
@@ -215,6 +223,12 @@ class CustomMyAccount(CustomerPortal):
                 "user_entity_sel": "entity_sel",
                 "referal_sel": "referal_sel",
             }
+
+            m2o_keys = [
+                "custom_country_id", "country_id", "custom_state_id", "state_id",
+                "custom_municipality_id", "municipality_id", "custom_parish_id", "parish_id",
+                "custom_ethnic_group_id", "ethnic_group_id"
+            ]
             
             # Procesar fecha de nacimiento separadamente
             dob_keys = ["custom_dob", "user_dob"]
@@ -242,7 +256,13 @@ class CustomMyAccount(CustomerPortal):
                     
                     model_key = field_map.get(form_key)
                     if model_key:
-                        user_dict[model_key] = val
+                        if form_key in m2o_keys and val:
+                            try:
+                                user_dict[model_key] = int(val)
+                            except ValueError:
+                                pass # Ignorar basura
+                        else:
+                            user_dict[model_key] = val
                         
             # Escribir en el usuario
             if user_dict:

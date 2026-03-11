@@ -72,6 +72,9 @@
                                     <field name="partner_id_vat" string="Cédula de Identidad"/>
                                     <field name="partner_country_id" string="País"/>
                                     <field name="partner_state_id" string="Estado"/>
+                                    <field name="partner_municipality_id" string="Municipio"/>
+                                    <field name="partner_parish_id" string="Parroquia"/>
+                                    <field name="partner_ethnic_group_id" string="Grupo Étnico"/>
                                     <field name="partner_birthdate"/>
                                     <field name="partner_edad"/>
                                     <field name="partner_sexo"/>
