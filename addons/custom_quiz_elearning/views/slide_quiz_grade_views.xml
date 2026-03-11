@@ -22,6 +22,14 @@
         <field name="view_id" ref="slide_quiz_grade_view_tree"/>
     </record>
 
+    <record id="action_migrate_grades_batch_ui" model="ir.actions.server">
+        <field name="name">Migrar Calificaciones Antiguas (Lotes de 1000)</field>
+        <field name="model_id" ref="model_slide_quiz_grade"/>
+        <field name="binding_model_id" ref="model_slide_quiz_grade"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_migrate_historical_grades_batch()</field>
+    </record>
+
     <menuitem id="menu_slide_quiz_grade"
               name="Calificaciones"
               parent="website_slides.website_slides_menu_report"
