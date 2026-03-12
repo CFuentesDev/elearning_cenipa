@@ -8,3 +8,5 @@ access_slide_quiz_grade_portal,slide.quiz.grade.portal,model_slide_quiz_grade,ba
 access_slide_quiz_grade_portal,slide.quiz.grade.portal,model_slide_quiz_grade,website_slides.group_website_slides_manager,1,1,1,1
 
 access_slide_channel_partner_gestion,slide.channel.partner.gestion,website_slides.model_slide_channel_partner,custom_quiz_elearning.group_elearning_gestion_participantes,1,1,0,0
+
+access_slide_video_interaction,access_slide_video_interaction,model_slide_video_interaction,base.group_user,1,1,1,1

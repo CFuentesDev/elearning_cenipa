@@ -9,6 +9,8 @@ class SlideChannel(models.Model):
             string="Forzar Prelación",
             help="No se podrá acceder al contenido B sin haber finalizado el A."
         )
+
+
 class Slide(models.Model):
     _inherit = 'slide.slide'
 
@@ -87,3 +89,35 @@ class Slide(models.Model):
             ], limit=1)
 
             slide.user_grade = grade_rec.grade if grade_rec else 0.0
+
+    video_interaction_ids = fields.One2many(
+        'slide.video.interaction', 
+        'slide_id', 
+        string="Tiempos de Interacción"
+    )
+
+
+class SlideVideoInteraction(models.Model):
+    _name = 'slide.video.interaction'
+    _description = 'Registro de Tiempo de Visualización de Video'
+    _order = 'date desc'
+
+    slide_id = fields.Many2one('slide.slide', string="Contenido", ondelete='cascade')
+    partner_id = fields.Many2one('res.partner', string="Participante")
+    interaction_time = fields.Float(string="Segundos acumulados") 
+    display_time = fields.Char(string="Tiempo de Interacción", compute='_compute_display_time')
+    
+    date = fields.Datetime(string="Fecha", default=fields.Datetime.now)
+
+    @api.depends('interaction_time')
+    def _compute_display_time(self):
+        for rec in self:
+            if rec.interaction_time:
+                # Convertimos los segundos a formato legible
+                total_seconds = int(rec.interaction_time)
+                hours = total_seconds // 3600
+                minutes = (total_seconds % 3600) // 60
+                seconds = total_seconds % 60
+                rec.display_time = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+            else:
+                rec.display_time = "00:00:00"

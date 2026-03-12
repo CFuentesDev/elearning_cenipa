@@ -197,3 +197,43 @@ class WebsiteSlidesCustom(WebsiteSlides):
                 values['user_grade'] = grade_record.grade
 
         return values
+
+    # =================================================================
+    # RUTA: Recibir y guardar el tiempo de video visto
+    # =================================================================
+    @http.route('/cenipa/track_video_time', type='json', auth='user', website=True)
+    def track_video_time(self, slide_id, time_watched, **kwargs):
+        if not slide_id or time_watched is None:
+            return {'error': 'Datos insuficientes'}
+
+        env_sudo = request.env(su=True)
+        slide_id_int = int(slide_id)
+        partner_id = request.env.user.partner_id.id
+        
+        slide = env_sudo['slide.slide'].browse(slide_id_int)
+        if not slide.exists():
+            return {'error': 'Slide no encontrado'}
+
+        if float(time_watched) > 0:
+            # 1. Buscamos desde las 00:00 del día de hoy
+            today_start = fields.Datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+            
+            # 2. Verificamos si ya hay un registro hoy para este usuario y slide
+            interaction = env_sudo['slide.video.interaction'].search([
+                ('slide_id', '=', slide_id_int),
+                ('partner_id', '=', partner_id),
+                ('date', '>=', today_start)
+            ], limit=1)
+
+            if interaction:
+                # 3A. Si existe, le SUMAMOS el nuevo tiempo al registro existente
+                interaction.interaction_time += float(time_watched)
+            else:
+                # 3B. Si es la primera vez que lo ve hoy, creamos el registro
+                env_sudo['slide.video.interaction'].create({
+                    'slide_id': slide_id_int,
+                    'partner_id': partner_id,
+                    'interaction_time': float(time_watched), 
+                })
+
+        return {'success': True}

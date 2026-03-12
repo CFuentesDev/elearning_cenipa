@@ -5,6 +5,7 @@
         <field name="model">slide.slide</field>
         <field name="inherit_id" ref="website_slides.view_slide_slide_form"/>
         <field name="arch" type="xml">
+
             <xpath expr="//notebook" position="inside">
                 <page string="Historial de Intentos" attrs="{'invisible': [('slide_type', '=', 'category')]}">
                     <field name="slide_type" invisible="1"/>
@@ -18,6 +19,17 @@
                         </tree>
                     </field>
                 </page>
+            </xpath>
+
+            <xpath expr="//page[@name='statistics']" position="inside">
+                <separator string="Tiempo de Visualización de Videos"/>
+                <field name="video_interaction_ids">
+                    <tree string="Interacciones de Video" create="false" edit="false" delete="false">
+                        <field name="partner_id"/>
+                        <field name="display_time" string="Tiempo de Interacción (Video)"/>
+                        <field name="date"/>
+                    </tree>
+                </field>
             </xpath>
         </field>
     </record>
@@ -34,6 +46,4 @@
             </xpath>
         </field>
     </record>
-
-    
 </odoo>
