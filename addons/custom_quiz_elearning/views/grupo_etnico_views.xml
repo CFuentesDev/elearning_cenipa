@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_res_ethnic_group_form" model="ir.ui.view">
+            <field name="name">res.ethnic.group.form</field>
+            <field name="model">res.ethnic.group</field>
+            <field name="arch" type="xml">
+                <form string="Grupo Étnico">
+                    <sheet>
+                        <widget name="web_ribbon" title="Archivado" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_res_ethnic_group_tree" model="ir.ui.view">
+            <field name="name">res.ethnic.group.tree</field>
+            <field name="model">res.ethnic.group</field>
+            <field name="arch" type="xml">
+                <tree string="Grupos Étnicos">
+                    <field name="name"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_res_ethnic_group" model="ir.actions.act_window">
+            <field name="name">Grupos Étnicos</field>
+            <field name="res_model">res.ethnic.group</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_res_ethnic_group"
+                  name="Grupos Étnicos"
+                  parent="website_slides.website_slides_menu_configuration"
+                  action="action_res_ethnic_group"
+                  sequence="100"/>
+    </data>
+</odoo>

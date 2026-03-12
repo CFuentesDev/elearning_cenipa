@@ -49,7 +49,7 @@ class SlideQuizGrade(models.Model):
 
     @api.model
     def action_migrate_historical_grades_batch(self):
-        # 1. Agrupar todos los intentos en milisegundos
+        # Agrupar todos los intentos en milisegundos
         grouped_attempts = self.env['slide.quiz.attempt'].sudo().read_group(
             domain=[], 
             fields=['slide_id', 'partner_id', 'attempt_number:max'],
@@ -57,11 +57,11 @@ class SlideQuizGrade(models.Model):
             lazy=False
         )
 
-        # 2. OPTIMIZACIÓN EXTREMA: Consultar SQL directo para saber quién ya tiene nota
+        # OPTIMIZACIÓN EXTREMA: Consultar SQL directo para saber quién ya tiene nota
         self.env.cr.execute("SELECT slide_id, partner_id FROM slide_quiz_grade")
         graded_keys = set(self.env.cr.fetchall()) # Retorna un set de tuplas (slide_id, partner_id)
 
-        # 3. Separar a los que aún les falta calificación
+        # Separar a los que aún les falta calificación
         pending_groups = []
         for group in grouped_attempts:
             s_id = group.get('slide_id')[0] if isinstance(group.get('slide_id'), tuple) else group.get('slide_id')
@@ -76,7 +76,6 @@ class SlideQuizGrade(models.Model):
 
         total_pendientes = len(pending_groups)
 
-        # 4. Escenario de Éxito: Ya no falta nadie
         if total_pendientes == 0:
             return {
                 'type': 'ir.actions.client',
@@ -89,7 +88,6 @@ class SlideQuizGrade(models.Model):
                 }
             }
 
-        # 5. Tomamos un lote de 1,000 registros para evitar el Timeout del navegador
         lote = pending_groups[:1000]
         registros_creados = 0
 
@@ -98,7 +96,6 @@ class SlideQuizGrade(models.Model):
             p_id = item['partner_id']
             max_attempt = item['max_attempt']
 
-            # Traer las respuestas exactas de su ÚLTIMO intento
             last_attempts = self.env['slide.quiz.attempt'].sudo().search([
                 ('slide_id', '=', s_id),
                 ('partner_id', '=', p_id),
@@ -119,7 +116,6 @@ class SlideQuizGrade(models.Model):
                 
                 final_grade = base_score * (correct_answers_count / total_questions)
 
-                # Intentamos crear la nota, si hay algún error raro de BD, lo pasamos para no detener el lote
                 try:
                     self.sudo().create({
                         'slide_id': s_id,
@@ -131,7 +127,7 @@ class SlideQuizGrade(models.Model):
                 except Exception:
                     pass
 
-        # 6. Devolvemos la notificación de progreso a la Interfaz de Odoo
+        # Devolvemos la notificación de progreso a la Interfaz de Odoo
         faltan = total_pendientes - registros_creados
 
         return {
@@ -141,6 +137,6 @@ class SlideQuizGrade(models.Model):
                 'title': 'Procesando Migración...',
                 'message': f'Se calcularon {registros_creados} calificaciones nuevas. Faltan {faltan} participantes por procesar. Vuelve a hacer clic en el botón.',
                 'type': 'warning',
-                'sticky': True, # Se queda en pantalla para que el líder lo lea
+                'sticky': True,
             }
         }

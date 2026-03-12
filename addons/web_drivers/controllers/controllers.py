@@ -165,7 +165,6 @@ class CustomMyAccount(CustomerPortal):
             user_dict = {}
 
             # Validación de campos obligatorios
-            # Mapping: Label -> List of possible keys in 'post'
             mandatory_checks = {
                 "Cédula/RIF": ["vat"],
                 "Sexo": ["custom_sex", "user_sex"],
@@ -179,15 +178,15 @@ class CustomMyAccount(CustomerPortal):
             }
 
             for label, keys in mandatory_checks.items():
-                # Check if ANY of the possible keys are present and truthy
                 if not any(post.get(key) for key in keys):
                      raise ValidationError(f"El campo '{label}' es obligatorio.")
             
             # Lista de campos personalizados a extraer y remover de 'post'
             custom_fields = [
                 "vat", "custom_sex", "user_sex", "custom_dob", "user_dob", 
-                "custom_country_id", "country_id", "custom_state_id", "state_id", "custom_parish_id", "parish_id",
-                "custom_ethnic_group_id", "ethnic_group_id"
+                "custom_country_id", "country_id", "custom_state_id", "state_id", 
+                "custom_parish_id", "parish_id", "custom_municipality_id", "municipality_id",
+                "custom_ethnic_group_id", "ethnic_group_id",
                 "edu_sel", "user_edu_sel", "edu_status_sel", "user_edu_status_sel", 
                 "work_state", "user_work_state", 
                 "ocupation_sel", "user_ocupation_sel", 
@@ -200,11 +199,11 @@ class CustomMyAccount(CustomerPortal):
             field_map = {
                 "vat": "vat",
                 "custom_sex": "custom_sex",
-                "user_sex": "custom_sex", # Fallback si viene con este nombre
+                "user_sex": "custom_sex",
                 "custom_country_id": "custom_country_id",
-                "country_id": "custom_country_id", # Fallback
+                "country_id": "custom_country_id",
                 "custom_state_id": "custom_state_id",
-                "state_id": "custom_state_id", # Fallback
+                "state_id": "custom_state_id",
                 "custom_municipality_id": "custom_municipality_id",
                 "municipality_id": "custom_municipality_id",
                 "custom_parish_id": "custom_parish_id",
@@ -213,7 +212,7 @@ class CustomMyAccount(CustomerPortal):
                 "ethnic_group_id": "custom_ethnic_group_id",
                 "edu_sel": "edu_sel",
                 "user_edu_sel": "edu_sel",
-                "edu_status_sel": "edu_status_sel", # New mappings
+                "edu_status_sel": "edu_status_sel",
                 "user_edu_status_sel": "edu_status_sel",
                 "work_state": "work_state",
                 "user_work_state": "work_state",
@@ -268,4 +267,19 @@ class CustomMyAccount(CustomerPortal):
             if user_dict:
                 user.sudo().write(user_dict)
 
-        return super(CustomMyAccount, self).account(redirect=redirect, **post)
+        # return super(CustomMyAccount, self).account(redirect=redirect, **post)
+        res = super(CustomMyAccount, self).account(redirect=redirect, **post)
+
+        if hasattr(res, "qcontext"):
+            
+            muns = request.env["res.country.municipality"].sudo().search([])
+            pars = request.env["res.country.parish"].sudo().search([])
+            eths = request.env["res.ethnic.group"].sudo().search([('active', '=', True)])
+            
+            res.qcontext.update({
+                "custom_municipality_ids": muns,
+                "custom_parish_ids": pars,
+                "custom_ethnic_group_ids": eths,
+            })
+
+        return res

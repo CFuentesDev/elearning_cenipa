@@ -276,7 +276,7 @@ class ResPartner(models.Model):
         string="Edad del Usuario",
         related="user_id.age", 
         readonly=True,
-        store=False,  # Como el campo original es calculado y no almacenado
+        store=False,  
     )
 
     # Y así sucesivamente para todos los campos:

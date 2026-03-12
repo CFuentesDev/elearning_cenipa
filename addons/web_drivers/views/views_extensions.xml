@@ -542,7 +542,7 @@
     </template>
 
     <!-- Remplazo a la vista portal_my_details-->
-    <record
+    <!-- <record
             id="web_drivers.portal_my_details_form_extension"
             model="ir.ui.view">
         <field name="name">web_drivers.portal_my_details.form.extension</field>
@@ -697,6 +697,200 @@
                                     </t>
                                 </select>
                             </div>
+            </xpath>
+        </field>
+    </record> -->
+
+
+    <record id="web_drivers.portal_my_details_form_extension" model="ir.ui.view">
+        <field name="name">web_drivers.portal_my_details.form.extension</field>
+        <field name="model" />
+        <field name="inherit_id" ref="portal.portal_my_details" />
+        <field name="arch" type="xml">
+            <xpath expr="//input[@name='phone']/../following-sibling::*[1]" position="before">
+                
+                <div t-attf-class="form-group #{error.get('user_dob') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_dob">Fecha de Nacimiento</label>
+                    <input type="date" name="user_dob" t-attf-class="form-control #{error.get('user_dob') and 'is-invalid' or ''}" t-att-value="user_dob or partner.user_dob" />
+                </div>
+                <div t-attf-class="form-group #{error.get('user_age') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_age">Edad</label>
+                    <input type="text" name="user_age" t-attf-class="form-control #{error.get('user_age') and 'is-invalid' or ''}" t-att-value="user_age or partner.user_age" disabled="1" />
+                </div>
+                <div class="clearfix" />
+
+                <div t-attf-class="form-group #{error.get('user_sex') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_sex">Sexo</label>
+                    <select name="user_sex" t-attf-class="form-control #{error.get('user_sex') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="partner._fields['user_sex'].selection(partner) or []" t-as="sex_option">
+                            <option t-att-value="sex_option[0]" t-att-selected="sex_option[0] == (user_sex or partner.user_sex)">
+                                <t t-esc="sex_option[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div t-attf-class="form-group #{error.get('user_edu_sel') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_edu_sel">Educación</label>
+                    <select name="user_edu_sel" t-attf-class="form-control #{error.get('user_edu_sel') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="partner._fields['user_edu_sel'].selection(partner) or []" t-as="edu_option">
+                            <option t-att-value="edu_option[0]" t-att-selected="edu_option[0] == (user_edu_sel or partner.user_edu_sel)">
+                                <t t-esc="edu_option[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div t-attf-class="form-group #{error.get('user_edu_status_sel') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_edu_status_sel">Estatus Educacional</label>
+                    <select name="user_edu_status_sel" t-attf-class="form-control #{error.get('user_edu_status_sel') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="partner._fields['user_edu_status_sel'].selection(partner) or []" t-as="edu_status_option">
+                            <option t-att-value="edu_status_option[0]" t-att-selected="edu_status_option[0] == (user_edu_status_sel or partner.user_edu_status_sel)">
+                                <t t-esc="edu_status_option[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div class="clearfix" />
+
+                <div t-attf-class="form-group #{error.get('user_ocupation_sel') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_ocupation_sel">Ocupación</label>
+                    <select name="user_ocupation_sel" t-attf-class="form-control #{error.get('user_ocupation_sel') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="partner._fields['user_ocupation_sel'].selection(partner) or []" t-as="ocupation_option">
+                            <option t-att-value="ocupation_option[0]" t-att-selected="ocupation_option[0] == (user_ocupation_sel or partner.user_ocupation_sel)">
+                                <t t-esc="ocupation_option[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div t-attf-class="form-group #{error.get('user_entity_sel') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_entity_sel">Ente de adscripción</label>
+                    <select name="user_entity_sel" t-attf-class="form-control #{error.get('user_entity_sel') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="partner._fields['user_entity_sel'].selection(partner) or []" t-as="entity_option">
+                            <option t-att-value="entity_option[0]" t-att-selected="entity_option[0] == (user_entity_sel or partner.user_entity_sel)">
+                                <t t-esc="entity_option[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div class="clearfix" />
+
+                <div t-attf-class="form-group #{error.get('user_work_state') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="user_work_state">Estatus Laboral</label>
+                    <select name="user_work_state" t-attf-class="form-control #{error.get('user_work_state') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="partner._fields['user_work_state'].selection(partner) or []" t-as="work_state_option">
+                            <option t-att-value="work_state_option[0]" t-att-selected="work_state_option[0] == (user_work_state or partner.user_work_state)">
+                                <t t-esc="work_state_option[1]" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <div t-attf-class="form-group #{error.get('custom_municipality_id') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="custom_municipality_id">Municipio</label>
+                    <select name="custom_municipality_id" id="custom_municipality_id" t-attf-class="form-control #{error.get('custom_municipality_id') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="custom_municipality_ids or []" t-as="mun">
+                            <option t-att-value="mun.id" t-att-data-state="mun.state_id.id"
+                                    t-att-selected="mun.id == (custom_municipality_id or (partner.user_municipality_id.id if partner.user_municipality_id else ''))">
+                                <t t-esc="mun.name" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                
+                <div class="clearfix" />
+
+                <div t-attf-class="form-group #{error.get('custom_parish_id') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="custom_parish_id">Parroquia</label>
+                    <select name="custom_parish_id" id="custom_parish_id" t-attf-class="form-control #{error.get('custom_parish_id') and 'is-invalid' or ''}">
+                        <option value="">Seleccione...</option>
+                        <t t-foreach="custom_parish_ids or []" t-as="par">
+                            <option t-att-value="par.id" t-att-data-municipality="par.municipality_id.id"
+                                    t-att-selected="par.id == (custom_parish_id or (partner.user_parish_id.id if partner.user_parish_id else ''))">
+                                <t t-esc="par.name" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <div t-attf-class="form-group #{error.get('custom_ethnic_group_id') and 'o_has_error' or ''} col-xl-6">
+                    <label class="col-form-label" for="custom_ethnic_group_id">¿Pertenece a algún grupo étnico?</label>
+                    <select name="custom_ethnic_group_id" id="custom_ethnic_group_id" t-attf-class="form-control #{error.get('custom_ethnic_group_id') and 'is-invalid' or ''}">
+                        <option value="">No / Ninguno</option>
+                        <t t-foreach="custom_ethnic_group_ids or []" t-as="eth">
+                            <option t-att-value="eth.id" 
+                                    t-att-selected="eth.id == (custom_ethnic_group_id or (partner.user_ethnic_group_id.id if partner.user_ethnic_group_id else ''))">
+                                <t t-esc="eth.name" />
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                
+                <div class="clearfix" />
+
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // En el portal de Odoo, el Estado suele llamarse "state_id"
+                        var stateSelect = document.querySelector('select[name="state_id"]'); 
+                        var munSelect = document.getElementById('custom_municipality_id');
+                        var parSelect = document.getElementById('custom_parish_id');
+
+                        // 1. Cascada Estado -> Municipio
+                        if(stateSelect &amp;&amp; munSelect) {
+                            var allMuns = Array.from(munSelect.options).slice(1);
+                            stateSelect.addEventListener('change', function() {
+                                var selectedState = this.value;
+                                var currentMun = munSelect.value;
+                                
+                                // Limpiar y rellenar municipios válidos
+                                munSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;';
+                                allMuns.forEach(function(opt) {
+                                    if (opt.getAttribute('data-state') === selectedState) {
+                                        munSelect.appendChild(opt);
+                                    }
+                                });
+                                
+                                // Restaurar el municipio seleccionado si pertenece a este estado
+                                if (currentMun) {
+                                    var exists = Array.from(munSelect.options).some(o => o.value === currentMun);
+                                    if(exists) munSelect.value = currentMun;
+                                }
+                                // Disparar cambio para que actualice la parroquia
+                                munSelect.dispatchEvent(new Event('change'));
+                            });
+                            // Ejecutar filtro inicial al cargar la página
+                            stateSelect.dispatchEvent(new Event('change')); 
+                        }
+
+                        // 2. Cascada Municipio -> Parroquia
+                        if(munSelect &amp;&amp; parSelect) {
+                            var allPars = Array.from(parSelect.options).slice(1);
+                            munSelect.addEventListener('change', function() {
+                                var selectedMun = this.value;
+                                var currentPar = parSelect.value;
+                                
+                                // Limpiar y rellenar parroquias válidas
+                                parSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;';
+                                allPars.forEach(function(opt) {
+                                    if (opt.getAttribute('data-municipality') === selectedMun) {
+                                        parSelect.appendChild(opt);
+                                    }
+                                });
+                                
+                                // Restaurar la parroquia si pertenece a este municipio
+                                if (currentPar) {
+                                    var exists = Array.from(parSelect.options).some(o => o.value === currentPar);
+                                    if(exists) parSelect.value = currentPar;
+                                }
+                            });
+                        }
+                    });
+                </script>
             </xpath>
         </field>
     </record>
