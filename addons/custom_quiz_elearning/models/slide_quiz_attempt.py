@@ -140,3 +140,82 @@ class SlideQuizGrade(models.Model):
                 'sticky': True,
             }
         }
+
+    # =================================================================================
+    # FUNCIÓN: MARCAR QUIZZES COMO COMPLETADOS
+    # =================================================================================
+    @api.model
+    def action_mark_completed_batch(self):
+        grouped_attempts = self.env['slide.quiz.attempt'].sudo().read_group(
+            domain=[], 
+            fields=['slide_id', 'partner_id', 'attempt_number:max'],
+            groupby=['slide_id', 'partner_id'],
+            lazy=False
+        )
+
+        self.env.cr.execute("SELECT slide_id, partner_id FROM slide_slide_partner WHERE completed = true")
+        completed_keys = set(self.env.cr.fetchall())
+
+        #Separar pendientes que tengan >= 3 intentos
+        pending_groups = []
+        for group in grouped_attempts:
+            max_attempt = group.get('attempt_number')
+            
+            # Filtramos solo a los que ya llegaron a su límite de intentos (3 o más)
+            if max_attempt and max_attempt >= 3:
+                s_id = group.get('slide_id')[0] if isinstance(group.get('slide_id'), tuple) else group.get('slide_id')
+                p_id = group.get('partner_id')[0] if isinstance(group.get('partner_id'), tuple) else group.get('partner_id')
+                
+                # Verificamos que no esté en la lista de los que ya tienen completed = True
+                if s_id and p_id and (s_id, p_id) not in completed_keys:
+                    pending_groups.append({
+                        'slide_id': s_id,
+                        'partner_id': p_id
+                    })
+
+        total_pendientes = len(pending_groups)
+
+        if total_pendientes == 0:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': '¡Actualización Finalizada!',
+                    'message': 'Todos los participantes con 3 o más intentos ya fueron marcados como completados.',
+                    'type': 'success',
+                    'sticky': False,
+                }
+            }
+
+        lote = pending_groups[:1000]
+        registros_actualizados = 0
+
+        for item in lote:
+            s_id = item['slide_id']
+            p_id = item['partner_id']
+
+            # Buscar el registro nativo de seguimiento de Odoo
+            slide_partner = self.env['slide.slide.partner'].sudo().search([
+                ('slide_id', '=', s_id),
+                ('partner_id', '=', p_id)
+            ], limit=1)
+
+            if slide_partner:
+                try:
+                    slide_partner.sudo().write({'completed': True})
+                    registros_actualizados += 1
+                except Exception:
+                    pass
+
+        faltan = total_pendientes - registros_actualizados
+
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': 'Actualizando Progreso...',
+                'message': f'Se actualizaron {registros_actualizados} registros a Completado. Faltan {faltan}. Vuelve a hacer clic en el botón.',
+                'type': 'warning',
+                'sticky': True,
+            }
+        }
