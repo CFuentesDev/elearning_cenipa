@@ -156,13 +156,13 @@ class SlideQuizGrade(models.Model):
         self.env.cr.execute("SELECT slide_id, partner_id FROM slide_slide_partner WHERE completed = true")
         completed_keys = set(self.env.cr.fetchall())
 
-        #Separar pendientes que tengan >= 3 intentos
+        #Separar pendientes que tengan >= 1 intentos
         pending_groups = []
         for group in grouped_attempts:
             max_attempt = group.get('attempt_number')
             
-            # Filtramos solo a los que ya llegaron a su límite de intentos (3 o más)
-            if max_attempt and max_attempt >= 3:
+            # Filtramos solo a los que ya llegaron a su límite de intentos (1 o más)
+            if max_attempt and max_attempt >= 1:
                 s_id = group.get('slide_id')[0] if isinstance(group.get('slide_id'), tuple) else group.get('slide_id')
                 p_id = group.get('partner_id')[0] if isinstance(group.get('partner_id'), tuple) else group.get('partner_id')
                 

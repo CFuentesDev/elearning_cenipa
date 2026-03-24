@@ -237,3 +237,18 @@ class WebsiteSlidesCustom(WebsiteSlides):
                 })
 
         return {'success': True}
+
+    @http.route(['/custom_quiz/accept_grade'], type='json', auth="user", website=True)
+    def accept_quiz_grade(self, slide_id):
+        env_sudo = request.env(su=True)
+        partner_id = request.env.user.partner_id.id
+        
+        slide_partner = env_sudo['slide.slide.partner'].search([
+            ('slide_id', '=', int(slide_id)),
+            ('partner_id', '=', partner_id)
+        ], limit=1)
+        
+        if slide_partner:
+            slide_partner.write({'completed': True})
+            
+        return {'success': True}
