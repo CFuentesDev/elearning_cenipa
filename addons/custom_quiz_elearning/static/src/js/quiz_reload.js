@@ -71,7 +71,7 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
                                         '<button id="btn_accept_grade" class="btn btn-success px-4 py-2 m-1 shadow-sm font-weight-bold"><i class="fa fa-check-circle mr-1"></i> Estoy conforme, finalizar Quiz</button>' +
                                         '<button id="btn_retry_quiz" class="btn btn-outline-primary px-4 py-2 m-1 shadow-sm font-weight-bold"><i class="fa fa-refresh mr-1"></i> Volver a intentar</button>' +
                                      '</div>' +
-                                     '<small class="text-muted d-block mt-3"><i class="fa fa-info-circle"></i> Recuerda: en un nuevo intento, tu nota máxima posible será menor (17 o 15).</small>';
+                                     '<small class="text-muted d-block mt-3"><i class="fa fa-info-circle"></i> Recuerda: en el segundo intento, tu nota máxima posible será 17, mientras que en el tercer intento será de 15.</small>';
                     } else {
                         gradeHtml += '<small class="text-muted mt-2 d-block">Has completado este contenido y tu nota ha sido guardada.</small>';
                     }
@@ -101,28 +101,9 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
 
                     // --- ACCIÓN BOTÓN 2: Volver a Intentar ---
                     $('#btn_retry_quiz').off('click').on('click', function() {
-                        $quizContainer.data('is-retrying', true);
-                        
-                        // HACK DE MEMORIA: Borramos la memoria del Vigilante para que procese el Intento 2
-                        $('body').removeData('recolored'); 
-
-                        $('.custom_grade_container').remove();
-                        
-                        $('.o_wslides_quiz_answer').removeClass('list-group-item-success list-group-item-danger').css({'background-color': '', 'color': ''});
-                        $('.o_wslides_quiz_answer i.fa-check-circle, .o_wslides_quiz_answer i.fa-times-circle').addClass('d-none');
-                        $('.o_wslides_quiz_answer i.fa-circle').removeClass('d-none');
-                        
-                        $('input[type="radio"]').prop('checked', false).prop('disabled', false);
-                        
-                        var $submitBtn = $('.o_wslides_js_lesson_quiz_submit');
-                        $submitBtn.removeClass('d-none').prop('disabled', true);
-                        
-                        // HACK DEL BOTÓN: Odoo esconde los radios, así que escuchamos el click en la caja de respuesta
-                        $('.o_wslides_quiz_answer').off('click.custom_retry').on('click.custom_retry', function() {
-                            $submitBtn.prop('disabled', false).removeClass('disabled');
-                        });
-                        
-                        $('.alert-danger, .alert-warning').hide();
+                        var $btn = $(this);
+                        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> Preparando nuevo intento...');
+                        window.location.reload();
                     });
                 }
             }
