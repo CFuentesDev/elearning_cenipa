@@ -97,14 +97,32 @@ class WebsiteSlidesCustom(WebsiteSlides):
 
         return response
     
-    @http.route('/slides/slide/<model("slide.slide"):slide>', type='http', auth="public", website=True, sitemap=True)
+    @http.route([
+        '''/slides/slide/<model("slide.slide"):slide>''',
+        '''/slides/slide/<model("slide.slide"):slide>/<string:share_token>'''
+    ], type='http', auth="public", website=True, sitemap=True)
     def slide_view(self, slide, **kwargs):
-        # 1. Verificamos si el contenido está bloqueado por nuestra lógica de secuencia
-        if slide.is_locked_by_sequence:
-            # Si está bloqueado, lo redirigimos a la página principal del curso
-            return request.redirect('/slides/%s' % (slide.channel_id.id))
         
-        # 2. Si no está bloqueado, dejamos pasar a la lógica original de Odoo
+        # 1. SEGURIDAD: Lógica de secuencia
+        if slide.is_locked_by_sequence:
+            return request.redirect('/slides/%s' % (slide.channel_id.id))
+
+        # 2. EXPERIENCIA DE USUARIO: Forzar Fullscreen inteligentemente
+        current_path = request.httprequest.full_path
+        referer = request.httprequest.headers.get('Referer', '') # Averiguamos de dónde viene el usuario
+        
+        # Si NO tiene el parámetro fullscreen en la URL actual...
+        if 'fullscreen=1' not in current_path:
+            # Comparamos si viene de estar en fullscreen en esta MISMA lección (le dio al botón Salir)
+            if 'fullscreen=1' in referer and str(slide.id) in referer:
+                pass # Lo dejamos pasar a la vista normal
+            else:
+                # Viene de afuera (del menú del curso, un link directo, etc). Lo forzamos.
+                separator = '&' if '?' in current_path else '?'
+                new_url = f"{current_path}{separator}fullscreen=1"
+                return request.redirect(new_url)
+
+        # 3. ÉXITO: Dejamos que Odoo procese la vista
         return super(WebsiteSlidesCustom, self).slide_view(slide, **kwargs)
 
     # =================================================================

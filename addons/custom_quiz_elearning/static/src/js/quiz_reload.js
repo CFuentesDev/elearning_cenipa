@@ -166,4 +166,37 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
             }
         }
     }, 1000); 
+    // ====================================================================
+    // HACK DE DISEÑO: Mover Pestañas de forma Segura y Destruir "Reiniciar"
+    // ====================================================================
+    $(document).ready(function () {
+        
+        // Ocultar botón de Reiniciar
+        $('<style>.o_wslides_js_lesson_quiz_reset { display: none !important; }</style>').appendTo('head');
+
+        var cazadorDeComentarios = setInterval(function() {
+            
+            // 2. MOVER PESTAÑAS (Comentarios, Sobre, etc.)
+            var $pestanas = $('.nav.nav-tabs'); 
+            var $quiz = $('.o_wslides_js_lesson_quiz'); 
+            
+            if ($pestanas.length > 0 && $quiz.length > 0) {
+                clearInterval(cazadorDeComentarios); 
+                
+                var $bloqueCompletoPestanas = $pestanas.parent();
+                if ($bloqueCompletoPestanas.find('.tab-content').length === 0) {
+                    $bloqueCompletoPestanas = $pestanas.parent().parent();
+                }
+
+                var $muroContenedor = $('<div class="w-100 clearfix" style="clear: both; display: block; height: 30px;"></div>');
+                
+                $quiz.css({'width': '100%', 'display': 'block'});
+
+                $quiz.after($muroContenedor);
+                $muroContenedor.after($bloqueCompletoPestanas);
+            }
+        }, 50);
+        
+        setTimeout(function() { clearInterval(cazadorDeComentarios); }, 3000);
+    });
 });
