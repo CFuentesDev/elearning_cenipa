@@ -21,7 +21,7 @@
                     <group>
                         <field
                                 name="vat"
-                                string="Cedula de Identidad" />
+                                string="Cédula de Identidad" />
                         <field
                                 name="custom_country_id"
                                 string="Pais" />
@@ -91,7 +91,7 @@
                     <group>
                         <field
                                 name="vat"
-                                string="Cedula de Identidad"
+                                string="Cédula de Identidad"
                                 attrs="{'readonly':True}" />
                         <field
                                 name="user_country_id"
@@ -279,7 +279,7 @@
                 </div>
 
                 <div class="form-group field-custom_country_id">
-                    <label for="custom_country_id">Pais</label>
+                    <label for="custom_country_id">País</label>
                     <select
                             name="custom_country_id"
                             id="custom_country_id"
