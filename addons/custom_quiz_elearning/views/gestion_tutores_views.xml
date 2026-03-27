@@ -35,6 +35,13 @@
             <xpath expr="//sheet" position="inside">
                 <notebook>
                     <page string="Participantes asignados">
+
+                        <group>
+                            <field name="tutor_course_ids" 
+                                   widget="many2many_tags" 
+                                   options="{'no_create': True}" 
+                                   placeholder="Seleccione los cursos..."/>
+                        </group>
                         
                         <field name="available_participant_ids" invisible="1"/>
                         
@@ -43,6 +50,7 @@
                                 <field name="vat" string="Cédula"/> 
                                 <field name="name" string="Nombre"/>
                                 <field name="login" string="Correo/Usuario"/>
+                                <field name="enrolled_course_ids" widget="many2many_tags"/>
                             </tree>
                         </field>
 
