@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tutor_form" model="ir.ui.view">
+        <field name="name">res.users.tutor.form</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="mode">primary</field> <field name="arch" type="xml">
+            
+            <xpath expr="//form" position="attributes">
+                <attribute name="duplicate">0</attribute>
+                <attribute name="delete">0</attribute>
+            </xpath>
+
+            <!-- <xpath expr="//header" position="inside">
+                <button name="%(base.change_password_wizard_action)d" 
+                        string="Cambiar Contraseña" 
+                        type="action" 
+                        class="oe_highlight"/>
+            </xpath> -->
+
+            <xpath expr="//page[@name='access_rights']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='preferences']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='security']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="is_tutor" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_tutor_tree" model="ir.ui.view">
+        <field name="name">res.users.tutor.tree</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <tree string="Tutores">
+                <field name="name"/>
+                <field name="login"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_gestion_tutores" model="ir.actions.act_window">
+        <field name="name">Gestión de Tutores</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_tutor', '=', True)]</field>
+        <field name="context">{'default_is_tutor': True}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_tutor_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_tutor_form')})]"/>
+    </record>
+
+    <menuitem id="menu_tutores_root" 
+              name="Tutores" 
+              sequence="10" 
+              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin"/>
+
+    <menuitem id="menu_gestion_tutores" 
+              name="Gestión de Tutores" 
+              parent="menu_tutores_root" 
+              action="action_gestion_tutores" 
+              sequence="10"/>
+</odoo>

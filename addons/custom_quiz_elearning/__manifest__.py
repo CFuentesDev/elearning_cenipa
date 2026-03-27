@@ -26,6 +26,7 @@
         'views/slide_quiz_grade_views.xml',
         'views/website_slides_templates.xml',
         'views/gestion_participantes_cursos.xml',
+        'views/gestion_tutores_views.xml',
         'views/grupo_etnico_views.xml',
     ],
     "demo": [],
