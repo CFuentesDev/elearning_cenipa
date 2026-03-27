@@ -31,6 +31,24 @@
             <xpath expr="//sheet" position="inside">
                 <field name="is_tutor" invisible="1"/>
             </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Participantes asignados">
+                        
+                        <field name="available_participant_ids" invisible="1"/>
+                        
+                        <field name="participant_user_ids" domain="[('id', 'in', available_participant_ids)]">
+                            <tree>
+                                <field name="vat" string="Cédula"/> 
+                                <field name="name" string="Nombre"/>
+                                <field name="login" string="Correo/Usuario"/>
+                            </tree>
+                        </field>
+
+                    </page>
+                </notebook>
+            </xpath>
         </field>
     </record>
 
