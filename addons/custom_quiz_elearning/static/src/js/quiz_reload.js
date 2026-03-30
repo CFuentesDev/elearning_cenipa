@@ -78,11 +78,17 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
                     
                     gradeHtml += '</div>';
                     
-                    var $firstAnswerList = $('.o_wslides_quiz_answer').first().closest('.list-group');
-                    if ($firstAnswerList.length > 0) {
-                        $firstAnswerList.parent().before(gradeHtml);
+                    // ====================================================================
+                    // ¡AQUÍ ESTÁ EL CAMBIO! Buscamos la última pregunta y lo ponemos debajo
+                    // ====================================================================
+                    var $lastAnswerList = $('.o_wslides_quiz_answer').last().closest('.list-group');
+                    
+                    if ($lastAnswerList.length > 0) {
+                        // Insertamos el cuadro de calificación justo DESPUÉS de la última pregunta
+                        $lastAnswerList.parent().after(gradeHtml);
                     } else {
-                        $quizContainer.prepend(gradeHtml);
+                        // Respaldo por si acaso
+                        $quizContainer.append(gradeHtml);
                     }
 
                     // --- ACCIÓN BOTÓN 1: Finalizar ---
