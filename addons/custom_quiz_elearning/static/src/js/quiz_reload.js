@@ -21,6 +21,9 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
                 $('.o_wslides_quiz_answer i.fa-circle').removeClass('d-none');
                 $('.alert-danger, .alert-warning').hide(); 
 
+                // BLOQUEO DE SEGURIDAD: Desactivamos los radios para que no modifiquen el intento viejo
+                $('input[type="radio"]').prop('disabled', true);
+
                 // 2. Pintamos el intento real
                 result.answers.forEach(function(ans) {
                     var $answerEl = $('a[data-answer-id="' + ans.answer_id + '"]');
@@ -29,10 +32,13 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
                     if (ans.is_correct) {
                         $answerEl.addClass('list-group-item-success');
                         $answerEl.find('i.fa-check-circle').removeClass('d-none');
+                        // Marcamos el radio button visualmente
+                        $answerEl.find('input[type="radio"]').prop('checked', true);
                     } else {
                         $answerEl.addClass('list-group-item-danger');
                         $answerEl.css({'background-color': '#f8d7da', 'color': '#721c24'});
                         $answerEl.find('i.fa-times-circle').removeClass('d-none');
+                        $answerEl.find('input[type="radio"]').prop('checked', true);
                     }
                 });
 
@@ -78,16 +84,11 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
                     
                     gradeHtml += '</div>';
                     
-                    // ====================================================================
-                    // ¡AQUÍ ESTÁ EL CAMBIO! Buscamos la última pregunta y lo ponemos debajo
-                    // ====================================================================
                     var $lastAnswerList = $('.o_wslides_quiz_answer').last().closest('.list-group');
                     
                     if ($lastAnswerList.length > 0) {
-                        // Insertamos el cuadro de calificación justo DESPUÉS de la última pregunta
                         $lastAnswerList.parent().after(gradeHtml);
                     } else {
-                        // Respaldo por si acaso
                         $quizContainer.append(gradeHtml);
                     }
 
@@ -109,6 +110,10 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
                     $('#btn_retry_quiz').off('click').on('click', function() {
                         var $btn = $(this);
                         $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> Preparando nuevo intento...');
+                        
+                        // Dejamos una nota en la memoria de que esto fue intencional
+                        sessionStorage.setItem('custom_retry_slide_' + slideId, 'true');
+                        
                         window.location.reload();
                     });
                 }
@@ -157,7 +162,6 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
     setInterval(function() {
         if ($('.o_wslides_js_lesson_quiz').data('is-retrying')) return;
 
-        // HACK DEL 0/20: Ahora detecta si el alumno falló todas las preguntas
         var hayVerdes = $('.o_wslides_quiz_answer.list-group-item-success').length > 0;
         var hayRojas = $('.o_wslides_quiz_answer.list-group-item-danger').length > 0;
         var hayAlertas = $('.alert-danger:visible').length > 0;
@@ -172,17 +176,33 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
             }
         }
     }, 1000); 
+
     // ====================================================================
-    // HACK DE DISEÑO: Mover Pestañas de forma Segura y Destruir "Reiniciar"
+    // ESCUDO ANTI-RECARGAS Y HACKS DE DISEÑO (AL CARGAR LA PÁGINA)
     // ====================================================================
     $(document).ready(function () {
         
-        // Ocultar botón de Reiniciar
+        // 1. Ocultar botón de Reiniciar nativo
         $('<style>.o_wslides_js_lesson_quiz_reset { display: none !important; }</style>').appendTo('head');
 
-        var cazadorDeComentarios = setInterval(function() {
+        // 2. RECUPERACIÓN DE ESTADO: Verificamos si el usuario recargó la página
+        var slideIdStr = window.location.pathname.match(/-(\d+)(?!.*\d)/);
+        var slideIdOnLoad = $('.o_wslides_js_lesson_quiz').data('id') || (slideIdStr ? parseInt(slideIdStr[1]) : null);
+        
+        if (slideIdOnLoad) {
+            var isIntentionalRetry = sessionStorage.getItem('custom_retry_slide_' + slideIdOnLoad);
             
-            // 2. MOVER PESTAÑAS (Comentarios, Sobre, etc.)
+            if (isIntentionalRetry === 'true') {
+                sessionStorage.removeItem('custom_retry_slide_' + slideIdOnLoad);
+            } else {
+                setTimeout(function() {
+                    procesarExamenReal(slideIdOnLoad);
+                }, 300);
+            }
+        }
+
+        // 3. MOVER PESTAÑAS (Comentarios, Sobre, etc.)
+        var cazadorDeComentarios = setInterval(function() {
             var $pestanas = $('.nav.nav-tabs'); 
             var $quiz = $('.o_wslides_js_lesson_quiz'); 
             
