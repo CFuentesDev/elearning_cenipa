@@ -30,27 +30,23 @@
 
             <xpath expr="//sheet" position="inside">
                 <field name="is_tutor" invisible="1"/>
-            </xpath>
-
-            <xpath expr="//sheet" position="inside">
+                
                 <notebook>
                     <page string="Participantes asignados">
-
+                        
                         <group>
                             <field name="tutor_course_ids" 
                                    widget="many2many_tags" 
                                    options="{'no_create': True}" 
-                                   placeholder="Seleccione los cursos..."/>
+                                   placeholder="Seleccione los cursos a tutorar..."/>
                         </group>
                         
-                        <field name="available_participant_ids" invisible="1"/>
-                        
-                        <field name="participant_user_ids" domain="[('id', 'in', available_participant_ids)]">
+                        <field name="slide_participant_ids" domain="[('channel_id', 'in', tutor_course_ids)]">
                             <tree>
-                                <field name="vat" string="Cédula"/> 
-                                <field name="name" string="Nombre"/>
-                                <field name="login" string="Correo/Usuario"/>
-                                <field name="enrolled_course_ids" widget="many2many_tags"/>
+                                <field name="partner_id_vat" string="Cédula"/> 
+                                <field name="partner_id" string="Nombre"/>
+                                <field name="partner_user_id" string="Usuario"/>
+                                <field name="channel_id" string="Curso"/>
                             </tree>
                         </field>
 

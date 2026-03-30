@@ -44,5 +44,27 @@
             <field name="perm_create" eval="False"/> 
             <field name="perm_unlink" eval="False"/> 
         </record>
+
+        <record id="rule_regional_read_users" model="ir.rule">
+            <field name="name">Ver usuarios normales y tutores de su estado (Regional)</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="groups" eval="[(4, ref('custom_quiz_elearning.group_gestion_participantes_regional'))]"/>
+            <field name="domain_force">['|', ('is_tutor', '=', False), '&amp;', ('is_tutor', '=', True), ('custom_state_id', '=', user.custom_state_id.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_regional_write_tutors" model="ir.rule">
+            <field name="name">Crear/Editar tutores de su estado (Regional)</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="groups" eval="[(4, ref('custom_quiz_elearning.group_gestion_participantes_regional'))]"/>
+            <field name="domain_force">[('is_tutor', '=', True), ('custom_state_id', '=', user.custom_state_id.id)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
     </data>
 </odoo>
