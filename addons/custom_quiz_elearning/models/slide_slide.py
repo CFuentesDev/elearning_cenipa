@@ -10,6 +10,27 @@ class SlideChannel(models.Model):
             help="No se podrá acceder al contenido B sin haber finalizado el A."
         )
 
+    custom_has_pending_request = fields.Boolean(
+        string="Tiene solicitud pendiente",
+        compute="_compute_custom_has_pending_request"
+    )
+
+    def _compute_custom_has_pending_request(self):
+        for channel in self:
+            if self.env.user == self.env.ref('base.public_user'):
+                channel.custom_has_pending_request = False
+            else:
+                request = self.env['slide.enroll.request'].search([
+                    ('channel_id', '=', channel.id),
+                    ('user_id', '=', self.env.user.id),
+                    ('state', 'in', ['draft', 'approved']) 
+                ], limit=1)
+                
+                channel.custom_has_pending_request = bool(request)
+
+    def _get_default_enroll_msg(self):
+        return _('Solicitar Acceso')
+
 
 class Slide(models.Model):
     _inherit = 'slide.slide'

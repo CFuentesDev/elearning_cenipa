@@ -2,3 +2,4 @@
 from . import slide_quiz_attempt
 from . import slide_slide
 from . import custom_res_users
+from . import slide_enroll_request

@@ -270,3 +270,21 @@ class WebsiteSlidesCustom(WebsiteSlides):
             slide_partner.write({'completed': True})
             
         return {'success': True}
+
+class SlideEnrollController(http.Controller):
+
+    @http.route(['/slides/request_access/<model("slide.channel"):channel>'], type='http', auth="user", website=True)
+    def request_course_access(self, channel, **kwargs):
+        existing_request = request.env['slide.enroll.request'].sudo().search([
+            ('channel_id', '=', channel.id),
+            ('user_id', '=', request.env.user.id),
+            ('state', '=', 'draft')
+        ], limit=1)
+
+        if not existing_request:
+            request.env['slide.enroll.request'].sudo().create({
+                'channel_id': channel.id,
+                'user_id': request.env.user.id,
+            })
+            
+        return request.redirect(channel.website_url)

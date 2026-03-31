@@ -14,7 +14,7 @@ class ResUsers(models.Model):
         string='Cursos a tutorar'
     )
 
-    # 2. Participantes asignados (Apunta directamente a las inscripciones del curso)
+    # 2. Participantes asignados
     slide_participant_ids = fields.Many2many(
         'slide.channel.partner', 
         'tutor_slide_partner_rel', 

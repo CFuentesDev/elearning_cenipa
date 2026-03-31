@@ -83,18 +83,30 @@
 
     </template>
 
-    <!-- <template id="display_user_grade_quiz_area" inherit_id="website_slides.lesson_content_quiz">
-        <xpath expr="//div[hasclass('o_wslides_js_lesson_quiz')]" position="before">
-            <t t-if="slide.user_grade > 0">
-                <div class="alert alert-info text-center shadow-sm mb-4 w-100" style="background-color: #f8f9fa; border-left: 5px solid #17a2b8;">
-                    <h4 class="m-0">
-                        <i class="fa fa-graduation-cap text-info mr-2"/>
-                        Calificación Obtenida: 
-                        <strong class="text-dark"><t t-esc="slide.user_grade"/> / 20</strong>
-                    </h4>
-                    <small class="text-muted">Esta es tu nota definitiva.</small>
-                </div>
-            </t>
+    <template id="custom_course_sidebar" inherit_id="website_slides.course_sidebar">              
+        <xpath expr="//div[@t-if=&quot;not channel.is_member and channel.enroll == 'invite'&quot;]" position="replace">
+            <div t-if="not channel.is_member and channel.enroll == 'invite'" class="text-center mt-3 mb-3">
+                <t t-if="is_public_user">
+                    <div class="alert my-0 bg-100 p-2">
+                        <small>
+                            Por favor <a t-att-href="'/web/login?redirect=/slides/%s' % (slug(channel))">inicia sesión</a> para solicitar acceso al curso.
+                        </small>
+                    </div>
+                </t>
+                
+                <t t-elif="channel.custom_has_pending_request">
+                    <div class="alert alert-success my-0 p-2 text-center">
+                        <strong><i class="fa fa-check"/> Solicitud enviada</strong>
+                        <div class="small mt-1">Estamos revisando tu acceso.</div>
+                    </div>
+                </t>
+                
+                <t t-else="">
+                    <a t-attf-href="/slides/request_access/#{channel.id}" class="btn btn-primary btn-block font-weight-bold text-white">
+                        <i class="fa fa-hand-paper-o mr-1"/> Solicitar Acceso al Curso
+                    </a>
+                </t>
+            </div>
         </xpath>
-    </template> -->
+    </template>
 </odoo>

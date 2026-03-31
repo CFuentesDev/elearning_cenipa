@@ -28,6 +28,7 @@
         'views/gestion_participantes_cursos.xml',
         'views/gestion_tutores_views.xml',
         'views/grupo_etnico_views.xml',
+        'views/solicitud_inscripciones_views.xml',
     ],
     "demo": [],
     'assets': {
