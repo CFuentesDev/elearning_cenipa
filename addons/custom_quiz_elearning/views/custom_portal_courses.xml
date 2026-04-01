@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="custom_portal_my_home_courses" inherit_id="portal.portal_my_home">
+        
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
+            
+            <t t-set="mi_partner_id" t-value="request.env.user.partner_id.id"/>
+            <t t-set="custom_enrolled_courses" t-value="request.env['slide.channel'].sudo().search([('partner_ids', 'in', [mi_partner_id]), ('is_published', '=', True)])"/>
+            <t t-set="custom_recent_courses" t-value="request.env['slide.channel'].sudo().search([('is_published', '=', True)], order='create_date desc', limit=4)"/>
+
+            <div class="container mt-4 mb-5 w-100">
+                
+                <t t-if="custom_enrolled_courses">
+                    <h3 class="mb-4" style="border-bottom: 2px solid #e7e7e7; padding-bottom: 10px;">
+                        <i class="fa fa-graduation-cap text-primary mr-2"></i>Mis Cursos
+                    </h3>
+                    <div class="row">
+                        <t t-foreach="custom_enrolled_courses" t-as="course">
+                            <div class="col-md-4 col-sm-6 mb-4">
+                                <div class="card h-100 shadow-sm border-0" style="transition: transform 0.2s;">
+                                    <a t-attf-href="/slides/#{course.id}">
+                                        <div t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920'); background-size: cover; background-position: center; height: 160px; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
+                                    </a>
+                                    <div class="card-body">
+                                        <h5 class="card-title font-weight-bold">
+                                            <a t-attf-href="/slides/#{course.id}" class="text-dark"><t t-esc="course.name"/></a>
+                                        </h5>
+                                        <p class="card-text text-muted" style="font-size: 0.9em;" t-esc="course.description or 'Sin descripción disponible.'"/>
+                                    </div>
+                                    <div class="card-footer bg-white border-top-0 pb-3">
+                                        <a t-attf-href="/slides/#{course.id}" class="btn btn-primary btn-block"><i class="fa fa-play mr-2"></i>Continuar</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+                
+                <t t-if="not custom_enrolled_courses and custom_recent_courses">
+                    <h3 class="mb-4" style="border-bottom: 2px solid #e7e7e7; padding-bottom: 10px;">
+                        <i class="fa fa-star text-warning mr-2"></i>Cursos Recientes (¡Anímate a participar!)
+                    </h3>
+                    <div class="row">
+                        <t t-foreach="custom_recent_courses" t-as="course">
+                            <div class="col-md-3 col-sm-6 mb-4">
+                                <div class="card h-100 shadow-sm border-0">
+                                    <a t-attf-href="/slides/#{course.id}">
+                                        <div t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920'); background-size: cover; background-position: center; height: 120px; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
+                                    </a>
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title m-0 font-weight-bold text-center">
+                                            <a t-attf-href="/slides/#{course.id}" class="text-dark"><t t-esc="course.name"/></a>
+                                        </h6>
+                                    </div>
+                                    <div class="card-footer bg-white border-top-0 p-2">
+                                        <a t-attf-href="/slides/#{course.id}" class="btn btn-outline-primary btn-sm btn-block">Ver detalles</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </div>
+            
+        </xpath>
+    </template>
+</odoo>

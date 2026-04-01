@@ -16,7 +16,7 @@
     "version": "0.1",
     "license": "LGPL-3",
     # any module necessary for this one to work correctly
-    "depends": ["website_slides", "web_drivers"],
+    "depends": ["base", "website_slides", "web_drivers", "portal"],
     # always loaded
     'data': [
         'security/security.xml',
@@ -29,6 +29,7 @@
         'views/gestion_tutores_views.xml',
         'views/grupo_etnico_views.xml',
         'views/solicitud_inscripciones_views.xml',
+        'views/custom_portal_courses.xml',
     ],
     "demo": [],
     'assets': {
