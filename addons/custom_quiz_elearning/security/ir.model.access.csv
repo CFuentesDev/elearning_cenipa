@@ -16,3 +16,6 @@ access_slide_video_interaction,access_slide_video_interaction,model_slide_video_
 
 access_slide_enroll_request_user,slide.enroll.request.user,model_slide_enroll_request,base.group_user,1,1,1,0
 access_slide_enroll_request_public,slide.enroll.request.public,model_slide_enroll_request,,1,0,1,0
+
+access_evaluation_regional,eval.regional,model_participant_evaluation,custom_quiz_elearning.group_gestion_participantes_regional,1,1,1,0
+access_evaluation_admin,eval.admin,model_participant_evaluation,custom_quiz_elearning.group_gestion_participantes_admin,1,1,1,1

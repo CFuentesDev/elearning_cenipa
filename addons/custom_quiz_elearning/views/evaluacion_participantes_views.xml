@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_participant_evaluation_form" model="ir.ui.view">
+        <field name="name">participant.evaluation.form</field>
+        <field name="model">participant.evaluation</field>
+        <field name="arch" type="xml">
+            <form string="Ficha Evaluativa">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    
+                    <field name="tutor_course_ids" invisible="1"/>
+                    <field name="tutor_participant_ids" invisible="1"/>
+
+                    <group string="Información Básica">
+                        <group>
+                            <field name="tutor_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="course_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="student_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Indicadores Descriptivos" name="indicadores_descriptivos">
+                            <group>
+                                <field name="fortalezas"/>
+                                <field name="debilidades"/>
+                            </group>
+                        </page>
+                        <page string="Métricas Cuantitativas" name="metricas">
+                            <group>
+                                <group string="Indicadores de Actitud">
+                                    <field name="nivel_participacion"/>
+                                    <field name="ritmo_aprendizaje"/>
+                                    <field name="autonomia"/>
+                                    <field name="responsabilidad"/>
+                                    <field name="compromiso"/>
+                                </group>
+                                <group>
+                                    <group string="Indicadores de Contexto">
+                                        <field name="calidad_conexion"/>
+                                        <field name="disponibilidad_equipo"/>
+                                    </group>
+                                    <group string="Indicadores de Riesgo">
+                                        <field name="riesgo_desercion" widget="radio"/>
+                                    </group>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_participant_evaluation_tree" model="ir.ui.view">
+        <field name="name">participant.evaluation.tree</field>
+        <field name="model">participant.evaluation</field>
+        <field name="arch" type="xml">
+            <tree string="Fichas Evaluativas">
+                <field name="student_id"/>
+                <field name="course_id"/>
+                <field name="tutor_id"/>
+                <field name="riesgo_desercion" widget="badge" 
+                       decoration-danger="riesgo_desercion in ('alto', 'critico')" 
+                       decoration-warning="riesgo_desercion == 'medio'"
+                       decoration-success="riesgo_desercion == 'bajo'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_participant_evaluation" model="ir.actions.act_window">
+        <field name="name">Evaluaciones</field>
+        <field name="res_model">participant.evaluation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crea la primera evaluación de un participante
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gestion_evaluaciones"
+              name="Evaluaciones"
+              parent="custom_quiz_elearning.menu_gestion_participantes_root"
+              action="action_participant_evaluation"
+              sequence="20"/>
+</odoo>

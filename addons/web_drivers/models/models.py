@@ -354,5 +354,16 @@ class WebDriverSideChannel(models.Model):
     partner_ente_adscripcion = fields.Selection(string="Ente de adscripción", related="partner_id.user_entity_sel", readonly=False)
     partner_estatus_laboral = fields.Selection(string="Estatus Laboral", related="partner_id.user_work_state", readonly=False)
 
+    def name_get(self):
+        result = []
+        for record in self:
+            nombre = record.partner_id.name if record.partner_id else "Participante Desconocido"
+            
+            if record.partner_id_vat:
+                nombre = f"{nombre} ({record.partner_id_vat})"
+                
+            result.append((record.id, nombre))
+        return result
+
 
    

@@ -30,6 +30,7 @@
         'views/grupo_etnico_views.xml',
         'views/solicitud_inscripciones_views.xml',
         'views/custom_portal_courses.xml',
+        'views/evaluacion_participantes_views.xml',
     ],
     "demo": [],
     'assets': {
