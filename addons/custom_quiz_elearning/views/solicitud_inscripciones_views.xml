@@ -50,13 +50,9 @@
         <field name="view_mode">tree,form</field>
     </record>
 
-    <menuitem id="menu_informes_root" 
-              name="Informes" 
-              sequence="20"/>
-
     <menuitem id="menu_solicitudes_inscripcion" 
               name="Solicitudes de Inscripción" 
-              parent="menu_informes_root" 
+              parent="website_slides.website_slides_menu_report" 
               action="action_slide_enroll_request" 
               sequence="10"/>
 </odoo>

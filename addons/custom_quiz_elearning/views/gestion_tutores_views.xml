@@ -11,12 +11,12 @@
                 <attribute name="delete">0</attribute>
             </xpath>
 
-            <!-- <xpath expr="//header" position="inside">
+            <xpath expr="//header" position="inside">
                 <button name="%(base.change_password_wizard_action)d" 
                         string="Cambiar Contraseña" 
                         type="action" 
                         class="oe_highlight"/>
-            </xpath> -->
+            </xpath>
 
             <xpath expr="//page[@name='access_rights']" position="attributes">
                 <attribute name="invisible">1</attribute>
