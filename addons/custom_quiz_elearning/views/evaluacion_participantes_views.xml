@@ -87,5 +87,6 @@
               name="Evaluaciones"
               parent="custom_quiz_elearning.menu_gestion_participantes_root"
               action="action_participant_evaluation"
+              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor"
               sequence="20"/>
 </odoo>

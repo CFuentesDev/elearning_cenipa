@@ -11,6 +11,7 @@ access_slide_channel_partner_regional,slide.channel.partner.regional,website_sli
 access_res_users_regional,res.users.regional,base.model_res_users,custom_quiz_elearning.group_gestion_participantes_regional,1,1,1,0
 access_slide_channel_partner_admin,slide.channel.partner.admin,website_slides.model_slide_channel_partner,custom_quiz_elearning.group_gestion_participantes_admin,1,1,1,1
 access_res_users_admin,res.users.admin,base.model_res_users,custom_quiz_elearning.group_gestion_participantes_admin,1,1,1,1
+access_slide_channel_partner_tutor,slide.channel.partner.tutor,website_slides.model_slide_channel_partner,custom_quiz_elearning.group_gestion_participantes_tutor,1,1,0,0
 
 access_slide_video_interaction,access_slide_video_interaction,model_slide_video_interaction,base.group_user,1,1,1,1
 
@@ -19,3 +20,4 @@ access_slide_enroll_request_public,slide.enroll.request.public,model_slide_enrol
 
 access_evaluation_regional,eval.regional,model_participant_evaluation,custom_quiz_elearning.group_gestion_participantes_regional,1,1,1,0
 access_evaluation_admin,eval.admin,model_participant_evaluation,custom_quiz_elearning.group_gestion_participantes_admin,1,1,1,1
+access_evaluation_tutor,eval.tutor,model_participant_evaluation,custom_quiz_elearning.group_gestion_participantes_tutor,1,1,1,0

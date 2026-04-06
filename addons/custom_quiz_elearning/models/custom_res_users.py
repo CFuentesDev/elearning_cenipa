@@ -22,3 +22,34 @@ class ResUsers(models.Model):
         'slide_partner_id', 
         string='Participantes asignados'
     )
+
+    @api.model
+    def create(self, vals):
+        user = super(ResUsers, self).create(vals)
+        if user.is_tutor:
+            user._limpiar_y_forzar_grupos_tutor()
+        return user
+
+    def write(self, vals):
+        if self.env.context.get('evitar_bucle_tutor'):
+            return super(ResUsers, self).write(vals)
+
+        res = super(ResUsers, self).write(vals)
+        
+        if 'is_tutor' in vals or 'groups_id' in vals:
+            for user in self:
+                if user.is_tutor:
+                    user._limpiar_y_forzar_grupos_tutor()
+                elif 'is_tutor' in vals and not user.is_tutor:
+                    tutor_group = self.env.ref('custom_quiz_elearning.group_gestion_participantes_tutor', raise_if_not_found=False)
+                    if tutor_group:
+                        user.with_context(evitar_bucle_tutor=True).sudo().groups_id = [(3, tutor_group.id)]
+        return res
+
+    def _limpiar_y_forzar_grupos_tutor(self):
+        for user in self:
+            tutor_group = self.env.ref('custom_quiz_elearning.group_gestion_participantes_tutor', raise_if_not_found=False)
+            base_user_group = self.env.ref('base.group_user', raise_if_not_found=False)
+            
+            if tutor_group and base_user_group:
+                user.with_context(evitar_bucle_tutor=True).sudo().groups_id = [(6, 0, [base_user_group.id, tutor_group.id])]
