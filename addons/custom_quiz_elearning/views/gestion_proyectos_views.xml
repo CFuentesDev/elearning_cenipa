@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_slide_project_tree" model="ir.ui.view">
+        <field name="name">slide.project.tree</field>
+        <field name="model">slide.project</field>
+        <field name="arch" type="xml">
+            <tree string="Proyectos">
+                <field name="name"/>
+                <field name="channel_id"/>
+                <field name="leader_id"/>
+                <field name="leader_state_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_slide_project_form" model="ir.ui.view">
+        <field name="name">slide.project.form</field>
+        <field name="model">slide.project</field>
+        <field name="arch" type="xml">
+            <form string="Proyecto">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nombre del Proyecto"/>
+                        <h1><field name="name" placeholder="Ej. Proyecto Final E-commerce"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="channel_id" options="{'no_create': True}"/>
+                            <field name="description"/>
+                            <field name="participant_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="leader_id" options="{'no_create': True}"/>
+                            <field name="leader_state_id" options="{'no_open': True}"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Entregables" name="deliverables">
+                            <field name="deliverable_ids">
+                                <tree string="Entregables">
+                                    <field name="project_channel_id" invisible="1"/>
+                                    
+                                    <field name="phase_id"/>
+                                    <field name="author_id"/>
+                                    <field name="file_name" invisible="1"/>
+                                    <field name="file_data" filename="file_name" widget="binary"/>
+                                    <field name="delivery_date"/>
+                                    <field name="tutor_id"/>
+                                    <field name="state" widget="badge" 
+                                           decoration-info="state == 'delivered'" 
+                                           decoration-success="state == 'approved'" 
+                                           decoration-warning="state == 'needs_modification'" 
+                                           decoration-danger="state == 'rejected'"/>
+                                </tree>
+                                
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="project_channel_id" invisible="1"/>
+                                            
+                                            <field name="phase_id"/>
+                                            <field name="author_id"/>
+                                            <field name="file_name" invisible="1"/>
+                                            <field name="file_data" filename="file_name" widget="binary"/>
+                                            <field name="delivery_date"/>
+                                        </group>
+                                        <group>
+                                            <field name="state"/>
+                                            <field name="tutor_id"/>
+                                        </group>
+                                    </group>
+                                    <group string="Observaciones">
+                                        <field name="observations" nolabel="1"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_slide_project" model="ir.actions.act_window">
+        <field name="name">Proyectos</field>
+        <field name="res_model">slide.project</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_slide_project" 
+              name="Proyectos" 
+              parent="menu_gestion_participantes_root" 
+              action="action_slide_project" 
+              sequence="30"
+              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor"/>
+</odoo>

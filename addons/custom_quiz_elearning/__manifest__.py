@@ -31,6 +31,7 @@
         'views/solicitud_inscripciones_views.xml',
         'views/custom_portal_courses.xml',
         'views/evaluacion_participantes_views.xml',
+        'views/gestion_proyectos_views.xml',
     ],
     "demo": [],
     'assets': {
