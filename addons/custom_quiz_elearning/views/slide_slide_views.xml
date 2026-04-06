@@ -46,4 +46,27 @@
             </xpath>
         </field>
     </record>
+
+    <record id="view_slide_channel_form_inherit_project" model="ir.ui.view">
+        <field name="name">slide.channel.form.inherit.project</field>
+        <field name="model">slide.channel</field>
+        <field name="inherit_id" ref="website_slides.view_slide_channel_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//notebook" position="inside">
+                <page string="Proyecto" name="project_phases">
+                    
+                    <field name="project_phase_ids">
+                        <tree editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="instruction"/>
+                        </tree>
+                    </field>
+                    
+                </page>
+            </xpath>
+            
+        </field>
+    </record>
 </odoo>

@@ -15,6 +15,12 @@ class SlideChannel(models.Model):
         compute="_compute_custom_has_pending_request"
     )
 
+    project_phase_ids = fields.One2many(
+        'slide.project.phase',
+        'channel_id',
+        string='Fases del Proyecto'
+    )
+
     def _compute_custom_has_pending_request(self):
         for channel in self:
             if self.env.user == self.env.ref('base.public_user'):
@@ -30,6 +36,16 @@ class SlideChannel(models.Model):
 
     def _get_default_enroll_msg(self):
         return _('Solicitar Acceso')
+
+class SlideProjectPhase(models.Model):
+    _name = 'slide.project.phase'
+    _description = 'Fase del Proyecto'
+    _order = 'sequence, id'
+
+    sequence = fields.Integer(string='Secuencia', default=10)
+    name = fields.Char(string='Nombre de la Fase', required=True)
+    instruction = fields.Text(string='Instrucciones')
+    channel_id = fields.Many2one('slide.channel', string='Curso', ondelete='cascade')
 
 
 class Slide(models.Model):
