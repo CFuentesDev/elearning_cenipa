@@ -2,7 +2,7 @@
 <odoo>
     <template id="custom_portal_my_home_courses" inherit_id="portal.portal_my_home">
         
-        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             
             <t t-set="mi_partner_id" t-value="request.env.user.partner_id.id"/>
             <t t-set="custom_enrolled_courses" t-value="request.env['slide.channel'].sudo().search([('partner_ids', 'in', [mi_partner_id]), ('is_published', '=', True)])"/>

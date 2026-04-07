@@ -16,7 +16,7 @@
     "version": "0.1",
     "license": "LGPL-3",
     # any module necessary for this one to work correctly
-    "depends": ["base", "website_slides", "web_drivers", "portal"],
+    "depends": ["base", "portal", "website_slides", "web_drivers"],
     # always loaded
     'data': [
         'security/security.xml',
