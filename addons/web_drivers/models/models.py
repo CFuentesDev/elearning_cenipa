@@ -364,6 +364,3 @@ class WebDriverSideChannel(models.Model):
                 
             result.append((record.id, nombre))
         return result
-
-
-   

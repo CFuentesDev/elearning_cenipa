@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="course_main_inherit_project" inherit_id="website_slides.course_main">
+
+        <xpath expr="//a[@id='home-tab']/parent::li" position="after">
+            <li class="nav-item">
+                <a t-att-class="'nav-link %s' % ('active' if active_tab == 'project' else '')"
+                   id="project-tab" data-toggle="pill" href="#course_project" role="tab" aria-controls="course_project"
+                   t-att-aria-selected="'true' if active_tab == 'project' else 'false'">
+                    <i class="fa fa-briefcase"/> Proyecto
+                </a>
+            </li>
+        </xpath>
+
+        <xpath expr="//div[@id='home']" position="after">
+            <div t-att-class="'tab-pane fade %s' % ('show active' if active_tab == 'project' else '')" id="course_project" role="tabpanel" aria-labelledby="project-tab">
+
+                
+                <div class="container py-4">
+                    <t t-set="my_partner" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    
+                    <t t-if="my_partner and my_partner.project_id and my_partner.project_state == 'pending'">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body text-center p-5">
+                                <h3>¡Tienes una invitación!</h3>
+                                <p class="lead">Has sido invitado por <strong t-esc="my_partner.project_id.leader_id.partner_id.name"/> para unirte al proyecto: <strong t-esc="my_partner.project_id.name"/></p>
+                                
+                                <form action="/slides/project/action" method="post" class="mt-4">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="channel_id" t-att-value="channel.id"/>
+                                    <button type="submit" name="action" value="accept" class="btn btn-success btn-lg mx-2">Aceptar Invitación</button>
+                                    <button type="submit" name="action" value="reject" class="btn btn-outline-danger btn-lg mx-2">Rechazar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </t>
+
+                    <t t-if="my_partner and not my_partner.project_id">
+                        <t t-set="available_partners" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: not p.project_id and p.partner_id != env.user.partner_id and p.partner_state_id == my_partner.partner_state_id)"/>
+                        
+                        <div class="card shadow-sm border-0 p-4">
+                            <h4 class="mb-4">Conformar Equipo de Proyecto</h4>
+                            <form action="/slides/project/create" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="channel_id" t-att-value="channel.id"/>
+                                
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-bold">Nombre del Proyecto</label>
+                                    <input type="text" name="name" class="form-control" required="1" placeholder="Ej. Implementación Web"/>
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-bold">Descripción</label>
+                                    <textarea name="description" class="form-control" rows="3"></textarea>
+                                </div>
+                                <div class="form-group mb-4">
+                                    <label class="font-weight-bold">Integrantes del Equipo (Disponibles en tu región)</label>
+                                    <select name="participant_ids" multiple="multiple" class="form-control" style="height: 120px;">
+                                        <t t-foreach="available_partners" t-as="av_partner">
+                                            <option t-att-value="av_partner.id"><t t-esc="av_partner.partner_id.name"/></option>
+                                        </t>
+                                    </select>
+                                    <small class="text-muted">Presiona Ctrl (Windows) o Cmd (Mac) para seleccionar varios.</small>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Registrar Proyecto</button>
+                            </form>
+                        </div>
+                    </t>
+
+                    <t t-if="my_partner and my_partner.project_id and my_partner.project_state == 'confirmed'">
+                        <t t-set="project" t-value="my_partner.project_id"/>
+                        
+                        <div class="card shadow-sm border-0 mb-4 bg-light">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h3 class="mb-1 text-primary"><t t-esc="project.name"/></h3>
+                                        <p class="mb-0 text-muted"><t t-esc="project.description"/></p>
+                                    </div>
+                                    <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                                        <h6 class="mb-1">Equipo:</h6>
+                                        <ul class="list-unstyled mb-0 small text-left d-inline-block">
+                                            <li><i class="fa fa-star text-warning"></i> <t t-esc="project.leader_id.partner_id.name"/> (Líder)</li>
+                                            <t t-foreach="project.participant_ids.filtered(lambda p: p.id != project.leader_id.id)" t-as="member">
+                                                <li>
+                                                    <i class="fa fa-user text-secondary"></i> <t t-esc="member.partner_id.name"/>
+                                                    <span t-attf-class="badge #{'badge-success' if member.project_state == 'confirmed' else 'badge-warning'}"><t t-esc="dict(member._fields['project_state'].selection).get(member.project_state)"/></span>
+                                                </li>
+                                            </t>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="mb-3">Ruta de Entregables</h4>
+                        
+                        <t t-foreach="channel.sudo().project_phase_ids" t-as="phase">
+                            
+                            <t t-set="deliverables" t-value="project.sudo().deliverable_ids.filtered(lambda d: d.phase_id.id == phase.id).sorted(key=lambda r: r.id, reverse=True)"/>
+                            <t t-set="d_record" t-value="deliverables[0] if deliverables else False"/>
+                            
+                            <t t-set="border_color" t-value="'#6c757d'"/> <t t-set="badge_class" t-value="'bg-secondary text-white'"/> 
+                            <t t-set="state_label" t-value="'No Entregado'"/>
+                            
+                            <t t-if="d_record">
+                                <t t-if="d_record.state == 'delivered'">
+                                    <t t-set="border_color" t-value="'#17a2b8'"/> <t t-set="badge_class" t-value="'bg-info text-white'"/>
+                                    <t t-set="state_label" t-value="'Entregado'"/>
+                                </t>
+                                <t t-elif="d_record.state == 'approved'">
+                                    <t t-set="border_color" t-value="'#28a745'"/> <t t-set="badge_class" t-value="'bg-success text-white'"/>
+                                    <t t-set="state_label" t-value="'Aprobado'"/>
+                                </t>
+                                <t t-elif="d_record.state == 'needs_modification'">
+                                    <t t-set="border_color" t-value="'#ffc107'"/> <t t-set="badge_class" t-value="'bg-warning text-dark'"/>
+                                    <t t-set="state_label" t-value="'Requiere Modificación'"/>
+                                </t>
+                                <t t-elif="d_record.state == 'rejected'">
+                                    <t t-set="border_color" t-value="'#dc3545'"/> <t t-set="badge_class" t-value="'bg-danger text-white'"/>
+                                    <t t-set="state_label" t-value="'Reprobado'"/>
+                                </t>
+                            </t>
+
+                            <div class="card p-4 mb-3" t-attf-style="border-left: 5px solid {{border_color}};">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="font-weight-bold mb-1"><t t-esc="phase.name"/></h5>
+                                    </div>
+                                    
+                                    <!-- <span t-attf-class="badge {{badge_class}}" style="font-size: 14px;">
+                                        <t t-esc="state_label"/>
+                                    </span> -->
+
+                                    <span t-attf-class="badge {{badge_class}}" style="font-size: 14px;" t-esc="state_label"></span>
+                                </div>
+                                
+                                <p class="mt-2 text-muted"><t t-esc="phase.instruction"/></p>
+                                
+                                <t t-if="d_record and d_record.observations">
+                                    <div class="alert alert-info mt-3 py-2">
+                                        <strong>Feedback del Tutor:</strong>
+                                        <div t-raw="d_record.observations"/>
+                                    </div>
+                                </t>
+
+                                <t t-if="not d_record or d_record.state == 'needs_modification'">
+                                    <form action="/slides/project/upload" method="post" enctype="multipart/form-data" class="mt-3 bg-light p-3 rounded border">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="channel_id" t-att-value="channel.id"/>
+                                        <input type="hidden" name="project_id" t-att-value="project.id"/>
+                                        <input type="hidden" name="phase_id" t-att-value="phase.id"/>
+                                        
+                                        <label class="font-weight-bold mb-2"><i class="fa fa-cloud-upload"></i> Subir archivo para <t t-esc="phase.name"/></label>
+                                        <div class="d-flex">
+                                            <input type="file" name="file_upload" class="form-control" required="1" style="max-width: 400px;"/>
+                                            <button type="submit" class="btn btn-primary ml-2">Enviar</button>
+                                        </div>
+                                    </form>
+                                </t>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+
+            </div>
+        </xpath>
+    </template>
+</odoo>

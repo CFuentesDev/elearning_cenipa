@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import base64
 from odoo import http, fields, _
 from odoo.http import request
 from odoo.addons.website_slides.controllers.main import WebsiteSlides
@@ -288,3 +289,69 @@ class SlideEnrollController(http.Controller):
             })
             
         return request.redirect(channel.website_url)
+
+
+class SlideProjectController(http.Controller):
+
+    @http.route(['/slides/project/create'], type='http', auth="user", methods=['POST'], website=True)
+    def create_project(self, channel_id, name, description, **post):
+        participant_ids = request.httprequest.form.getlist('participant_ids')
+        
+        # Buscar al líder
+        leader_partner = request.env['slide.channel.partner'].sudo().search([
+            ('channel_id', '=', int(channel_id)),
+            ('partner_id', '=', request.env.user.partner_id.id)
+        ], limit=1)
+
+        # Empaquetamos al líder y a todos los invitados en una sola lista
+        all_participant_ids = [leader_partner.id]
+        if participant_ids:
+            all_participant_ids.extend([int(p) for p in participant_ids])
+
+        # Creamos el proyecto pasándole la lista completa de una vez
+        new_project = request.env['slide.project'].sudo().create({
+            'name': name,
+            'description': description,
+            'channel_id': int(channel_id),
+            'leader_id': leader_partner.id,
+            'participant_ids': [(6, 0, all_participant_ids)]
+        })
+
+        channel = request.env['slide.channel'].sudo().browse(int(channel_id))
+        return request.redirect("%s?active_tab=project" % channel.website_url)
+
+    @http.route(['/slides/project/action'], type='http', auth="user", methods=['POST'], website=True)
+    def action_project(self, channel_id, action, **post):
+        my_partner = request.env['slide.channel.partner'].sudo().search([
+            ('channel_id', '=', int(channel_id)),
+            ('partner_id', '=', request.env.user.partner_id.id)
+        ], limit=1)
+
+        if action == 'accept':
+            my_partner.sudo().write({'project_state': 'confirmed'})
+        elif action == 'reject':
+            project_to_remove = my_partner.project_id.id
+            my_partner.sudo().write({
+                'project_ids': [(3, project_to_remove)], 
+                'project_state': 'pending'
+            })
+
+        channel = request.env['slide.channel'].sudo().browse(int(channel_id))
+        return request.redirect("%s?active_tab=project" % channel.website_url)
+
+    @http.route(['/slides/project/upload'], type='http', auth="user", methods=['POST'], website=True)
+    def upload_deliverable(self, channel_id, project_id, phase_id, file_upload, **post):
+        if file_upload:
+            file_data = base64.b64encode(file_upload.read())
+            
+            request.env['slide.project.deliverable'].sudo().create({
+                'project_id': int(project_id),
+                'phase_id': int(phase_id),
+                'author_id': request.env.user.id,
+                'file_name': file_upload.filename,
+                'file_data': file_data,
+                'state': 'delivered'
+            })
+            
+        channel = request.env['slide.channel'].sudo().browse(int(channel_id))
+        return request.redirect("%s?active_tab=project" % channel.website_url)

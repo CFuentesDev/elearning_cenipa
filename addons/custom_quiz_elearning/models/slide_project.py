@@ -1,4 +1,38 @@
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+class SlideChannelPartner(models.Model):
+    _inherit = 'slide.channel.partner'
+
+    project_ids = fields.Many2many(
+        comodel_name='slide.project', 
+        relation='slide_project_channel_partner_rel', 
+        column1='channel_partner_id', 
+        column2='project_id', 
+        string='Proyectos de Curso'
+    )
+
+    project_id = fields.Many2one(
+        comodel_name='slide.project', 
+        string='Proyecto Actual',
+        compute='_compute_project_id',
+        store=False
+    )
+
+    project_state = fields.Selection([
+        ('pending', 'Invitación Pendiente'),
+        ('confirmed', 'Confirmado')
+    ], string='Estado en Proyecto', default='pending')
+
+    @api.depends('project_ids')
+    def _compute_project_id(self):
+        for record in self:
+            if record.project_ids:
+                record.project_id = record.project_ids[0].id
+            else:
+                record.project_id = False
+    
+
 
 class SlideProject(models.Model):
     _name = 'slide.project'
@@ -22,7 +56,10 @@ class SlideProject(models.Model):
     )
     
     participant_ids = fields.Many2many(
-        'slide.channel.partner', 
+        comodel_name='slide.channel.partner', 
+        relation='slide_project_channel_partner_rel',
+        column1='project_id',                         
+        column2='channel_partner_id',                 
         string='Participantes',
         domain="[('channel_id', '=', channel_id)]"
     )
@@ -32,6 +69,53 @@ class SlideProject(models.Model):
         'project_id', 
         string='Entregables'
     )
+
+    @api.constrains('participant_ids')
+    def _check_participants_unique_project(self):
+        for project in self:
+            for participant in project.participant_ids:
+                other_projects = participant.project_ids.filtered(lambda p: p.id != project.id)
+                if other_projects:
+                    raise ValidationError(f"No permitido: {participant.partner_id.name} ya pertenece al proyecto '{other_projects[0].name}'. Un participante no puede estar en más de un proyecto simultáneamente.")
+
+    @api.model
+    def create(self, vals):
+        project = super(SlideProject, self).create(vals)
+        
+        if project.leader_id:
+            project.leader_id.project_state = 'confirmed'
+            
+        miembros = project.participant_ids.filtered(lambda p: p.id != project.leader_id.id)
+        if miembros:
+            miembros.write({'project_state': 'pending'})
+            
+        return project
+
+    def write(self, vals):
+        participantes_previos = {p.id: p.participant_ids.ids for p in self}
+        
+        res = super(SlideProject, self).write(vals)
+        
+        if 'participant_ids' in vals or 'leader_id' in vals:
+            for project in self:
+                viejos_ids = participantes_previos.get(project.id, [])
+                
+                # A. Detectar nuevos miembros que entraron en esta edición
+                nuevos_miembros = project.participant_ids.filtered(lambda p: p.id not in viejos_ids and p.id != project.leader_id.id)
+                if nuevos_miembros:
+                    nuevos_miembros.write({'project_state': 'pending'})
+                    
+                # B. Detectar miembros que fueron ELIMINADOS del proyecto y resetearlos a cero
+                salieron_ids = [v for v in viejos_ids if v not in project.participant_ids.ids]
+                if salieron_ids:
+                    salieron = self.env['slide.channel.partner'].browse(salieron_ids)
+                    salieron.write({'project_state': 'pending'}) 
+                    
+                # C. Proteger siempre el estado del líder
+                if project.leader_id and project.leader_id.project_state != 'confirmed':
+                    project.leader_id.write({'project_state': 'confirmed'})
+                    
+        return res
 
 class SlideProjectDeliverable(models.Model):
     _name = 'slide.project.deliverable'
