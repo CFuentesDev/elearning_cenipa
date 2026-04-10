@@ -197,7 +197,7 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
             } else {
                 setTimeout(function() {
                     procesarExamenReal(slideIdOnLoad);
-                }, 300);
+                }, 2000);
             }
         }
 
@@ -226,3 +226,4 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
         setTimeout(function() { clearInterval(cazadorDeComentarios); }, 3000);
     });
 });
+// ULTIMA VERSION BUENA

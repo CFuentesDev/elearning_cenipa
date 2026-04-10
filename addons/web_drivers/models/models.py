@@ -35,6 +35,22 @@ class ResUsers(models.Model):
     custom_dob = fields.Date(string="Fecha de nacimiento")
     age = fields.Integer(string="Edad", compute="_compute_age")
 
+    @api.constrains("custom_dob")
+    def _check_logical_dob(self):
+        today = fields.Date.today()
+        
+        for record in self:
+            if record.custom_dob:
+                if record.custom_dob >= today:
+                    raise ValidationError("Error: La fecha de nacimiento no puede ser hoy ni estar en el futuro.")
+                
+                if record.custom_dob.year < (today.year - 120):
+                    raise ValidationError("Error: La fecha ingresada es inválida. El usuario no puede tener más de 120 años.")
+                
+                if record.custom_dob.year > (today.year - 10):
+                    raise ValidationError("Error: El usuario debe tener al menos 10 años de edad para registrarse en el portal.")
+
+
     @api.depends("custom_dob")
     def _compute_age(self):
         today = fields.Date.today()

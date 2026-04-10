@@ -25,7 +25,7 @@
                                         <h5 class="card-title font-weight-bold">
                                             <a t-attf-href="/slides/#{course.id}" class="text-dark"><t t-esc="course.name"/></a>
                                         </h5>
-                                        <p class="card-text text-muted" style="font-size: 0.9em;" t-esc="course.description or 'Sin descripción disponible.'"/>
+                                        <!-- <p class="card-text text-muted" style="font-size: 0.9em;" t-esc="course.description or 'Sin descripción disponible.'"/> -->
                                     </div>
                                     <div class="card-footer bg-white border-top-0 pb-3">
                                         <a t-attf-href="/slides/#{course.id}" class="btn btn-primary btn-block"><i class="fa fa-play mr-2"></i>Continuar</a>

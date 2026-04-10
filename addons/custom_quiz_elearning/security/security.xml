@@ -84,5 +84,18 @@
             <field name="perm_create" eval="True"/>
             <field name="perm_unlink" eval="False"/> 
         </record>
+
+        <record id="rule_gestion_participantes_tutor" model="ir.rule">
+            <field name="name">Ver estudiantes de sus cursos asignados (Tutor)</field>
+            <field name="model_id" ref="website_slides.model_slide_channel_partner"/>
+            <field name="groups" eval="[(4, ref('custom_quiz_elearning.group_gestion_participantes_tutor'))]"/>
+            
+            <field name="domain_force">[('id', 'in', user.slide_participant_ids.ids)]</field>
+            
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
     </data>
 </odoo>
