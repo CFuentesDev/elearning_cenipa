@@ -4,6 +4,128 @@
         
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             
+            <style>
+                .cenipa-card {
+                    background-color: white;
+                    border-radius: 15px;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                    display: flex;
+                    flex-direction: column;
+                    height: 100%;
+                    overflow: hidden;
+                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                }
+                .cenipa-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                }
+                .cenipa-card-header {
+                    height: 160px;
+                    background-color: #F79E1B;
+                    position: relative;
+                    background-size: cover;
+                    background-position: center;
+                }
+                .cenipa-shape-overlay {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 25px;
+                    background: linear-gradient(to bottom right, transparent 49%, white 50%);
+                }
+                .cenipa-card-content {
+                    padding: 20px;
+                    display: flex;
+                    flex-direction: column;
+                    flex-grow: 1;
+                }
+                .cenipa-course-title {
+                    font-size: 1.1rem;
+                    font-weight: bold;
+                    color: #333;
+                    margin-bottom: 2px;
+                    line-height: 1.3;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+                .cenipa-grade-label {
+                    font-size: 0.85rem;
+                    color: #777;
+                    margin-bottom: 15px;
+                }
+                .cenipa-progress-section {
+                    margin-top: 5px;
+                }
+                .cenipa-progress-bar {
+                    width: 100%;
+                    height: 6px;
+                    border-radius: 3px;
+                    background-color: #eee;
+                    border: none;
+                    appearance: none;
+                }
+                .cenipa-progress-bar::-webkit-progress-value {
+                    background-color: #F79E1B;
+                    border-radius: 3px;
+                }
+                .cenipa-progress-bar::-moz-progress-bar {
+                    background-color: #F79E1B;
+                    border-radius: 3px;
+                }
+                .cenipa-progress-details {
+                    display: flex;
+                    align-items: center;
+                    font-size: 0.8rem;
+                    color: #777;
+                    margin-top: 8px;
+                    gap: 5px;
+                }
+                
+                .cenipa-stats-box {
+                    margin-top: 15px;
+                    display: flex;
+                    flex-direction: column; 
+                }
+                .cenipa-stat-item {
+                    display: flex;
+                    flex-direction: column; 
+                    align-items: flex-start; 
+                    width: 100%;
+                    background-color: #fcfcfc; 
+                    border: 1px solid #e0e0e0; 
+                    border-radius: 8px; 
+                    padding: 10px 15px; 
+                }
+                .cenipa-stat-label {
+                    font-size: 0.8rem;
+                    color: #777;
+                    margin-bottom: 4px; 
+                }
+                .cenipa-stat-value {
+                    font-size: 1.15rem; 
+                    font-weight: bold;
+                    color: #333;
+                }
+
+                .cenipa-btn-bottom {
+                    display: block;
+                    width: 100%;
+                    background-color: #0b2d4b;
+                    color: white !important;
+                    text-align: center;
+                    padding: 12px;
+                    font-weight: bold;
+                    text-decoration: none;
+                    margin-top: auto;
+                    transition: background-color 0.2s;
+                }
+                .cenipa-btn-bottom:hover {
+                    background-color: #061c30;
+                }
+            </style>
             <t t-set="mi_partner_id" t-value="request.env.user.partner_id.id"/>
             <t t-set="custom_enrolled_courses" t-value="request.env['slide.channel'].sudo().search([('partner_ids', 'in', [mi_partner_id]), ('is_published', '=', True)])"/>
             <t t-set="custom_recent_courses" t-value="request.env['slide.channel'].sudo().search([('is_published', '=', True)], order='create_date desc', limit=4)"/>
@@ -16,20 +138,39 @@
                     </h3>
                     <div class="row">
                         <t t-foreach="custom_enrolled_courses" t-as="course">
-                            <div class="col-12 col-md-6 mb-4">
-                                <div class="card h-100 shadow-sm border-0" style="transition: transform 0.2s;">
-                                    <a t-attf-href="/slides/#{course.id}">
-                                        <div t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920'); background-size: cover; background-position: center; height: 160px; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
+                            
+                            <t t-set="total_quizzes" t-value="len(course.sudo().slide_ids.filtered(lambda s: s.question_ids))"/>
+                            <t t-set="partner_slides_done" t-value="request.env['slide.slide.partner'].sudo().search([('channel_id', '=', course.id), ('partner_id', '=', mi_partner_id), ('completed', '=', True)])"/>
+                            <t t-set="completed_quizzes" t-value="len(partner_slides_done.filtered(lambda p: p.slide_id.question_ids))"/>
+                            <t t-set="completed_slides_count" t-value="len(partner_slides_done)"/>
+
+                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                                <div class="cenipa-card">
+                                    <div class="cenipa-card-header" t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920');">
+                                        <div class="cenipa-shape-overlay"></div>
+                                    </div>
+                                    <div class="cenipa-card-content">
+                                        <h1 class="cenipa-course-title" t-esc="course.name"/>
+                                        <p class="cenipa-grade-label"><t t-esc="dict(course.fields_get(['channel_type'])['channel_type']['selection']).get(course.channel_type, 'Capacitación')"/></p>
+
+                                        <div class="cenipa-progress-section">
+                                            <progress class="cenipa-progress-bar" t-att-value="course.completion" max="100"></progress>
+                                            <div class="cenipa-progress-details">
+                                                <span><t t-esc="course.completion"/>% completado</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="cenipa-stats-box">
+                                            <div class="cenipa-stat-item">
+                                                <span class="cenipa-stat-label">Evaluaciones</span>
+                                                <span class="cenipa-stat-value"><t t-esc="completed_quizzes"/> / <t t-esc="total_quizzes"/></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <a t-attf-href="/slides/#{course.id}" class="cenipa-btn-bottom">
+                                        Continuar
                                     </a>
-                                    <div class="card-body">
-                                        <h5 class="card-title font-weight-bold">
-                                            <a t-attf-href="/slides/#{course.id}" class="text-dark"><t t-esc="course.name"/></a>
-                                        </h5>
-                                        <!-- <p class="card-text text-muted" style="font-size: 0.9em;" t-esc="course.description or 'Sin descripción disponible.'"/> -->
-                                    </div>
-                                    <div class="card-footer bg-white border-top-0 pb-3">
-                                        <a t-attf-href="/slides/#{course.id}" class="btn btn-primary btn-block"><i class="fa fa-play mr-2"></i>Continuar</a>
-                                    </div>
                                 </div>
                             </div>
                         </t>
@@ -37,24 +178,43 @@
                 </t>
                 
                 <t t-if="not custom_enrolled_courses and custom_recent_courses">
-                    <h3 class="mb-4" style="border-bottom: 2px solid #e7e7e7; padding-bottom: 10px;">
+                    <h3 class="mb-4 mt-5" style="border-bottom: 2px solid #e7e7e7; padding-bottom: 10px;">
                         <i class="fa fa-star text-warning mr-2"></i>Cursos Recientes (¡Anímate a participar!)
                     </h3>
                     <div class="row">
                         <t t-foreach="custom_recent_courses" t-as="course">
-                            <div class="col-md-3 col-sm-6 mb-4">
-                                <div class="card h-100 shadow-sm border-0">
-                                    <a t-attf-href="/slides/#{course.id}">
-                                        <div t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920'); background-size: cover; background-position: center; height: 120px; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
+                            
+                            <t t-set="total_quizzes" t-value="len(course.sudo().slide_ids.filtered(lambda s: s.question_ids))"/>
+
+                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                                <div class="cenipa-card">
+                                    <div class="cenipa-card-header" t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920');">
+                                        <div class="cenipa-shape-overlay"></div>
+                                    </div>
+                                    <div class="cenipa-card-content">
+                                        <h1 class="cenipa-course-title" t-esc="course.name"/>
+                                        <p class="cenipa-grade-label"><t t-esc="dict(course.fields_get(['channel_type'])['channel_type']['selection']).get(course.channel_type, 'Capacitación')"/></p>
+
+                                        <div class="cenipa-progress-section">
+                                            <progress class="cenipa-progress-bar" value="0" max="100"></progress>
+                                            <div class="cenipa-progress-details">
+                                                <span>0/<t t-esc="course.total_slides"/></span>
+                                                <span class="text-muted">•</span>
+                                                <span>0% completado</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="cenipa-stats-box">
+                                            <div class="cenipa-stat-item">
+                                                <span class="cenipa-stat-label">Evaluaciones Disponibles</span>
+                                                <span class="cenipa-stat-value"><t t-esc="total_quizzes"/></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <a t-attf-href="/slides/#{course.id}" class="cenipa-btn-bottom" style="background-color: #17a2b8;">
+                                        Ver detalles
                                     </a>
-                                    <div class="card-body p-3">
-                                        <h6 class="card-title m-0 font-weight-bold text-center">
-                                            <a t-attf-href="/slides/#{course.id}" class="text-dark"><t t-esc="course.name"/></a>
-                                        </h6>
-                                    </div>
-                                    <div class="card-footer bg-white border-top-0 p-2">
-                                        <a t-attf-href="/slides/#{course.id}" class="btn btn-outline-primary btn-sm btn-block">Ver detalles</a>
-                                    </div>
                                 </div>
                             </div>
                         </t>

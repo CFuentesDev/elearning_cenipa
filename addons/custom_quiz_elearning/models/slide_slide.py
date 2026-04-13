@@ -45,6 +45,10 @@ class SlideProjectPhase(models.Model):
     sequence = fields.Integer(string='Secuencia', default=10)
     name = fields.Char(string='Nombre de la Fase', required=True)
     instruction = fields.Text(string='Instrucciones')
+    instruction_file_ids = fields.Many2many(
+        'ir.attachment', 
+        string='Archivos de Instrucciones'
+    )
     channel_id = fields.Many2one('slide.channel', string='Curso', ondelete='cascade')
 
 
