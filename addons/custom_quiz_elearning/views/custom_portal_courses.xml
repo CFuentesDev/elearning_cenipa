@@ -16,7 +16,7 @@
                     </h3>
                     <div class="row">
                         <t t-foreach="custom_enrolled_courses" t-as="course">
-                            <div class="col-md-4 col-sm-6 mb-4">
+                            <div class="col-12 col-md-6 mb-4">
                                 <div class="card h-100 shadow-sm border-0" style="transition: transform 0.2s;">
                                     <a t-attf-href="/slides/#{course.id}">
                                         <div t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920'); background-size: cover; background-position: center; height: 160px; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
