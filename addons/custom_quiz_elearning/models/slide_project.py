@@ -117,12 +117,12 @@ class SlideProject(models.Model):
                     
         return res
 
+
 class SlideProjectDeliverable(models.Model):
     _name = 'slide.project.deliverable'
     _description = 'Entregable del Proyecto'
 
     project_id = fields.Many2one('slide.project', string='Proyecto', ondelete='cascade')
-    
     project_channel_id = fields.Many2one(related='project_id.channel_id')
 
     phase_id = fields.Many2one(
@@ -136,6 +136,9 @@ class SlideProjectDeliverable(models.Model):
     
     file_data = fields.Binary(string='Archivo Adjunto', required=True)
     file_name = fields.Char(string='Nombre del Archivo')
+    
+    corrected_file_data = fields.Binary(string='Archivo Corregido')
+    corrected_file_name = fields.Char(string='Nombre del Archivo Corregido')
     
     delivery_date = fields.Datetime(string='Fecha y Hora de Entrega', default=fields.Datetime.now, readonly=True)
     
@@ -151,5 +154,14 @@ class SlideProjectDeliverable(models.Model):
     tutor_id = fields.Many2one(
         'res.users', 
         string='Tutor Evaluador',
-        domain="[('is_tutor', '=', True)]"
+        domain="[('is_tutor', '=', True)]",
+        readonly=True 
     )
+
+    def write(self, vals):
+        campos_correccion = ['state', 'observations', 'corrected_file_data', 'corrected_file_name']
+        
+        if any(campo in vals for campo in campos_correccion):
+            vals['tutor_id'] = self.env.user.id
+                
+        return super(SlideProjectDeliverable, self).write(vals)

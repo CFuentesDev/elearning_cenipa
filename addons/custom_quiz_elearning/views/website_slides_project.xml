@@ -152,6 +152,16 @@
                                         <div t-raw="d_record.observations"/>
                                     </div>
                                 </t>
+                                <t t-if="d_record and d_record.corrected_file_data">
+                                    <div class="mt-3 p-3 bg-white rounded border border-success">
+                                        <strong class="text-dark"><i class="fa fa-check-circle text-success mr-2"></i>Correciones:</strong>
+                                        <p class="text-muted small mb-2">Tu tutor ha adjuntado un archivo con correcciones detalladas.</p>
+                                        
+                                        <a t-attf-href="/web/content?model=slide.project.deliverable&amp;id=#{d_record.id}&amp;field=corrected_file_data&amp;download=true&amp;filename=#{d_record.corrected_file_name}" target="_blank" class="btn btn-sm btn-outline-success font-weight-bold">
+                                            <i class="fa fa-download mr-1"/> Descargar <t t-esc="d_record.corrected_file_name or 'Documento'"/>
+                                        </a>
+                                    </div>
+                                </t>
 
                                 <t t-if="not d_record or d_record.state == 'needs_modification'">
                                     <form action="/slides/project/upload" method="post" enctype="multipart/form-data" class="mt-3 bg-light p-3 rounded border">
