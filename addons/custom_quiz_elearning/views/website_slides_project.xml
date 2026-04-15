@@ -54,15 +54,53 @@
                                 </div>
                                 <div class="form-group mb-4">
                                     <label class="font-weight-bold">Integrantes del Equipo (Disponibles en tu región)</label>
-                                    <select name="participant_ids" multiple="multiple" class="form-control" style="height: 120px;">
+                                    
+                                    <select name="participant_ids" id="participant_select" multiple="multiple" class="form-control" style="width: 100%;">
                                         <t t-foreach="available_partners" t-as="av_partner">
                                             <option t-att-value="av_partner.id"><t t-esc="av_partner.partner_id.name"/></option>
                                         </t>
                                     </select>
-                                    <small class="text-muted">Presiona Ctrl (Windows) o Cmd (Mac) para seleccionar varios.</small>
+                                    
+                                    <small class="text-muted"><i class="fa fa-info-circle mr-1"></i>Puedes buscar por nombre o hacer clic para desplegar la lista.</small>
                                 </div>
+                                
                                 <button type="submit" class="btn btn-primary">Registrar Proyecto</button>
                             </form>
+                            
+                            <script type="text/javascript">
+                                document.addEventListener("DOMContentLoaded", function() {
+                                    var checkJquery = setInterval(function() {
+                                        if (window.jQuery) {
+                                            clearInterval(checkJquery); // Detenemos el reloj
+                                            var $ = window.jQuery;
+                                            
+                                            function initSelect2() {
+                                                $('#participant_select').select2({
+                                                    placeholder: "Selecciona a los integrantes...",
+                                                    allowClear: true,
+                                                    width: '100%'
+                                                });
+                                            }
+
+                                            if ($.fn.select2) {
+                                                initSelect2();
+                                            } else {
+                                                var css = document.createElement('link');
+                                                css.href = "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css";
+                                                css.rel = "stylesheet";
+                                                document.head.appendChild(css);
+
+                                                var script = document.createElement('script');
+                                                script.src = "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js";
+                                                script.onload = function() {
+                                                    initSelect2();
+                                                };
+                                                document.body.appendChild(script);
+                                            }
+                                        }
+                                    }, 100);
+                                });
+                            </script>
                         </div>
                     </t>
 
