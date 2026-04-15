@@ -78,7 +78,12 @@
                                                 $('#participant_select').select2({
                                                     placeholder: "Selecciona a los integrantes...",
                                                     allowClear: true,
-                                                    width: '100%'
+                                                    width: '100%',
+                                                    language: {
+                                                        noResults: function() {
+                                                            return "No se encontraron participantes disponibles";
+                                                        }
+                                                    }
                                                 });
                                             }
 
