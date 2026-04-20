@@ -144,7 +144,7 @@
                             <t t-set="completed_quizzes" t-value="len(partner_slides_done.filtered(lambda p: p.slide_id.question_ids))"/>
                             <t t-set="completed_slides_count" t-value="len(partner_slides_done)"/>
 
-                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                            <div class="col-12 col-md-6 mb-4">
                                 <div class="cenipa-card">
                                     <div class="cenipa-card-header" t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920');">
                                         <div class="cenipa-shape-overlay"></div>
@@ -186,7 +186,7 @@
                             
                             <t t-set="total_quizzes" t-value="len(course.sudo().slide_ids.filtered(lambda s: s.question_ids))"/>
 
-                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                            <div class="col-12 col-md-6 mb-4">
                                 <div class="cenipa-card">
                                     <div class="cenipa-card-header" t-attf-style="background-image: url('/web/image/slide.channel/#{course.id}/image_1920');">
                                         <div class="cenipa-shape-overlay"></div>
