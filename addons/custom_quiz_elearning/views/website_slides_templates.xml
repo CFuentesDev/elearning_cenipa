@@ -102,7 +102,7 @@
                 </t>
                 
                 <t t-else="">
-                    <a t-attf-href="/slides/request_access/#{channel.id}" class="btn btn-primary btn-block font-weight-bold text-white">
+                    <a t-attf-href="/slides/request_access/#{channel.id}" class="btn btn-primary btn-block font-weight-bold text-black">
                         <i class="fa fa-hand-paper-o mr-1"/> Solicitar Acceso al Curso
                     </a>
                 </t>
