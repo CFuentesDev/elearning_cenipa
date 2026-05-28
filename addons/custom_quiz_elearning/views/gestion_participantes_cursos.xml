@@ -66,6 +66,17 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Calificaciones" name="calificaciones">
+                            <field name="academic_record_ids" readonly="1" nolabel="1">
+                                <tree string="Registro Académico" create="0" delete="0">
+                                    <field name="slide_id" string="Contenido"/>
+                                    <field name="slide_type" string="Tipo"/>
+                                    <field name="completed" string="¿Completado?" widget="boolean"/>
+                                    <field name="user_grade" string="Calificación" digits="[6,2]"/>
+                                    <field name="user_attempts" string="Intentos"/>
+                                </tree>
+                            </field>
+                        </page>
                         <page string="Datos Personales" name="datos_personales">
                             <group>
                                 <group>
