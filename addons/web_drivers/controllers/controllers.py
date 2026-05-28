@@ -255,11 +255,14 @@ class CustomMyAccount(CustomerPortal):
                     
                     model_key = field_map.get(form_key)
                     if model_key:
-                        if form_key in m2o_keys and val:
-                            try:
-                                user_dict[model_key] = int(val)
-                            except ValueError:
-                                pass # Ignorar basura
+                        if form_key in m2o_keys:
+                            if val:
+                                try:
+                                    user_dict[model_key] = int(val)
+                                except ValueError:
+                                    pass
+                            else:
+                                user_dict[model_key] = False
                         else:
                             user_dict[model_key] = val
                         
