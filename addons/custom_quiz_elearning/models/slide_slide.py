@@ -51,6 +51,28 @@ class SlideProjectPhase(models.Model):
     )
     channel_id = fields.Many2one('slide.channel', string='Curso', ondelete='cascade')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for record in records:
+            if record.instruction_file_ids:
+                record.instruction_file_ids.sudo().write({
+                    'res_model': self._name,
+                    'res_id': record.id,
+                    'public': True
+                })
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'instruction_file_ids' in vals:
+            for record in self:
+                record.instruction_file_ids.sudo().write({
+                    'res_model': self._name,
+                    'res_id': record.id,
+                    'public': True
+                })
+        return res
 
 class Slide(models.Model):
     _inherit = 'slide.slide'
