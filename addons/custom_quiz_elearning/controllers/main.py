@@ -253,7 +253,7 @@ class WebsiteSlidesCustom(WebsiteSlides):
                     'interaction_time': float(time_watched),
                 })
 
-            # 3. Marcar como completado si el tiempo total acumulado llega a 15 segundos
+            # 3. Marcar como completado si el tiempo total llega a 15 segs Y NO TIENE QUIZ
             slide_partner = env_sudo['slide.slide.partner'].search([
                 ('slide_id', '=', slide_id_int),
                 ('partner_id', '=', partner_id),
@@ -266,7 +266,9 @@ class WebsiteSlidesCustom(WebsiteSlides):
                 ])
                 total_time = sum(all_interactions.mapped('interaction_time'))
                 if total_time >= 15:
-                    slide_partner.write({'completed': True})
+                    # Solo marcamos como completado automáticamente si la lección NO tiene quiz
+                    if not slide.question_ids:
+                        slide_partner.write({'completed': True})
 
         return {'success': True}
 
