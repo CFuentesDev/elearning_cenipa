@@ -236,7 +236,7 @@ class WebsiteSlidesCustom(WebsiteSlides):
         if float(time_watched) > 0:
             # 1. Buscamos desde las 00:00 del día de hoy
             today_start = fields.Datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-            
+
             # 2. Verificamos si ya hay un registro hoy para este usuario y slide
             interaction = env_sudo['slide.video.interaction'].search([
                 ('slide_id', '=', slide_id_int),
@@ -245,15 +245,30 @@ class WebsiteSlidesCustom(WebsiteSlides):
             ], limit=1)
 
             if interaction:
-                # 3A. Si existe, le SUMAMOS el nuevo tiempo al registro existente
                 interaction.interaction_time += float(time_watched)
             else:
-                # 3B. Si es la primera vez que lo ve hoy, creamos el registro
                 env_sudo['slide.video.interaction'].create({
                     'slide_id': slide_id_int,
                     'partner_id': partner_id,
-                    'interaction_time': float(time_watched), 
+                    'interaction_time': float(time_watched),
                 })
+
+            # 3. Marcar como completado si el tiempo total llega a 15 segs Y NO TIENE QUIZ
+            slide_partner = env_sudo['slide.slide.partner'].search([
+                ('slide_id', '=', slide_id_int),
+                ('partner_id', '=', partner_id),
+            ], limit=1)
+
+            if slide_partner and not slide_partner.completed:
+                all_interactions = env_sudo['slide.video.interaction'].search([
+                    ('slide_id', '=', slide_id_int),
+                    ('partner_id', '=', partner_id),
+                ])
+                total_time = sum(all_interactions.mapped('interaction_time'))
+                if total_time >= 15:
+                    # Solo marcamos como completado automáticamente si la lección NO tiene quiz
+                    if not slide.question_ids:
+                        slide_partner.write({'completed': True})
 
         return {'success': True}
 

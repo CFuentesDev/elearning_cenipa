@@ -40,9 +40,9 @@ odoo.define('cenipa.video_tracker', function (require) {
                         self.accumulatedTime += 10; 
                         console.log("⏱️ Acumulado:", self.accumulatedTime);
 
-                        if (self.accumulatedTime >= 30) { 
+                        if (self.accumulatedTime >= 15) {
                             self._sendTimeToServer(self.slideId, self.accumulatedTime);
-                            self.accumulatedTime = 0; 
+                            self.accumulatedTime = 0;
                         }
                     }
                 }, 10000);

@@ -5,3 +5,4 @@ from . import custom_res_users
 from . import slide_enroll_request
 from . import participant_evaluation
 from . import slide_project
+from . import slide_channel_partner
