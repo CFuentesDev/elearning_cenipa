@@ -29,6 +29,11 @@
                                 name="custom_state_id"
                                 string="Estado" />
                         <field
+                                name="secondary_state_ids"
+                                string="Estados Secundarios"
+                                widget="many2many_tags"
+                                options="{'no_create': True}" />
+                        <field
                                 name="custom_municipality_id"
                                 string="Municipio" />
                         <field
