@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_slide_project" model="ir.actions.report">
+        <field name="name">Imprimir Proyecto</field>
+        <field name="model">slide.project</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_quiz_elearning.report_slide_project</field>
+        <field name="report_file">custom_quiz_elearning.report_slide_project</field>
+        <field name="print_report_name">'Proyecto - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_slide_project"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_slide_project">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page apa-format">
+                        <style>
+                            .apa-format {
+                                font-family: "Times New Roman", Times, serif;
+                                font-size: 12pt;
+                                line-height: 1.8;
+                                text-align: left;
+                                color: #333333;
+                            }
+                            .apa-format h1, .apa-format h2, .apa-format h3, .apa-format h4, .apa-format h5, .apa-format h6 {
+                                font-family: "Times New Roman", Times, serif;
+                                color: #111111;
+                            }
+                            .apa-format p, .apa-format span, .apa-format td, .apa-format th {
+                                font-family: "Times New Roman", Times, serif;
+                            }
+                            .apa-format p.indent {
+                                text-indent: 0.5in;
+                                margin-bottom: 0;
+                            }
+                            .apa-format .cover-page {
+                                text-align: center;
+                                margin-top: 2.5in;
+                                margin-bottom: 2in;
+                            }
+                            .apa-format .cover-page h1 {
+                                font-size: 26pt;
+                                font-weight: bold;
+                                text-transform: uppercase;
+                                margin-bottom: 0.3in;
+                                display: inline-block;
+                                padding-bottom: 15px;
+                                border-bottom: 2px solid #2c3e50;
+                                line-height: 1.3;
+                            }
+                            .apa-format .cover-page h3 {
+                                font-size: 16pt;
+                                color: #7f8c8d;
+                                margin-bottom: 1in;
+                            }
+                            .apa-format .cover-page h4 {
+                                font-size: 14pt;
+                                font-weight: bold;
+                                margin-bottom: 10px;
+                                color: #34495e;
+                            }
+                            .apa-format .cover-page ul {
+                                list-style: none;
+                                padding: 0;
+                                margin-bottom: 0.8in;
+                            }
+                            .apa-format .cover-page li {
+                                font-size: 14pt;
+                                color: #2c3e50;
+                            }
+                            .apa-format .phase-title {
+                                font-size: 18pt;
+                                font-weight: bold;
+                                text-transform: uppercase;
+                                border-bottom: 3px solid #2c3e50;
+                                color: #2c3e50;
+                                padding-bottom: 10px;
+                                margin-top: 40px;
+                                margin-bottom: 30px;
+                            }
+                            .apa-format .question-title {
+                                font-weight: bold;
+                                font-size: 14pt;
+                                margin-top: 30px;
+                                margin-bottom: 10px;
+                                color: #34495e;
+                            }
+                            .apa-format .question-answer {
+                                text-indent: 0.5in;
+                                margin-bottom: 20px;
+                                text-align: justify;
+                                background-color: #fdfdfd;
+                                padding: 15px 20px;
+                                border-left: 4px solid #bdc3c7;
+                            }
+                            .apa-format table {
+                                width: 100%;
+                                margin-top: 15px;
+                                margin-bottom: 40px;
+                                border-collapse: collapse;
+                                font-size: 11pt;
+                            }
+                            .apa-format th {
+                                background-color: #f4f6f7;
+                                color: #2c3e50;
+                                font-weight: bold;
+                                border: 1px solid #bdc3c7;
+                                padding: 12px;
+                                text-align: center;
+                                vertical-align: middle;
+                            }
+                            .apa-format td {
+                                border: 1px solid #bdc3c7;
+                                padding: 10px 12px;
+                                vertical-align: top;
+                            }
+                            .apa-format tbody tr:nth-child(even) {
+                                background-color: #fafbfc;
+                            }
+                            .apa-format .ficha-box {
+                                border: 1px solid #e0e0e0;
+                                border-radius: 8px;
+                                padding: 25px;
+                                background-color: #fcfcfc;
+                                box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+                            }
+                            .apa-format .info-item {
+                                margin-bottom: 12px;
+                                padding-bottom: 8px;
+                                border-bottom: 1px dashed #ecf0f1;
+                            }
+                            .apa-format .info-item:last-child {
+                                border-bottom: none;
+                            }
+                            .apa-format .info-label {
+                                font-weight: bold;
+                                color: #2c3e50;
+                            }
+                            .apa-format .info-value {
+                                color: #333333;
+                            }
+                        </style>
+                        <div class="oe_structure"/>
+                        <div class="cover-page">
+                            <h1>“<t t-esc="doc.name"/>”</h1>
+                            <h3>(<t t-esc="doc.state_id.name if doc.state_id else 'Sin Estado'"/>)</h3>
+                            
+                            <div>
+                                <h4>Apellidos y Nombres de los participantes</h4>
+                                <t t-if="doc.participant_ids">
+                                    <ul class="list-unstyled">
+                                        <t t-foreach="doc.participant_ids" t-as="participant">
+                                            <li><t t-esc="participant.partner_id.name"/></li>
+                                        </t>
+                                    </ul>
+                                </t>
+                                <t t-else="">
+                                    <p class="text-muted">No hay participantes registrados.</p>
+                                </t>
+                            </div>
+                            
+                            <div>
+                                <h4>Fecha de Presentación</h4>
+                                <p>
+                                    <t t-if="doc.start_date">
+                                        <t t-esc="doc.start_date.strftime('%B, %Y')"/>
+                                    </t>
+                                    <t t-else="">
+                                        Sin Fecha
+                                    </t>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Salto de página después de la portada -->
+                        <div style="page-break-before: always;"/>
+
+                        <!-- Ficha de Proyecto -->
+                        <h3 class="phase-title">FICHA DE PROYECTO</h3>
+                        
+                        <div class="ficha-box">
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="info-item"><span class="info-label">Curso:</span> <span class="info-value" t-field="doc.channel_id.name"/></div>
+                                    <t t-if="doc.description">
+                                        <div class="info-item"><span class="info-label">Descripción:</span> <span class="info-value" t-field="doc.description"/></div>
+                                    </t>
+                                    <div class="info-item"><span class="info-label">Líder del Proyecto:</span> <span class="info-value" t-field="doc.leader_id.partner_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Estado del Líder:</span> <span class="info-value" t-field="doc.leader_state_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Responsable Coordinador:</span> <span class="info-value" t-field="doc.coordinator_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">C.I Coordinador:</span> <span class="info-value" t-field="doc.coordinator_vat"/></div>
+                                    <div class="info-item"><span class="info-label">Teléfono Coordinador:</span> <span class="info-value" t-field="doc.coordinator_phone"/></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="info-item"><span class="info-label">Fuente de Financiamiento:</span> <span class="info-value" t-field="doc.funding_source"/></div>
+                                    <div class="info-item"><span class="info-label">Monto (Bs):</span> <span class="info-value" t-field="doc.total_amount_current_year"/></div>
+                                    
+                                    <div class="info-item"><span class="info-label">Transformación (7T):</span> <span class="info-value" t-field="doc.transformation_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Eje Histórico:</span> <span class="info-value" t-field="doc.historic_alignment_axis_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Línea Estratégica:</span> <span class="info-value" t-field="doc.strategic_impulse_line_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Foco de Acción:</span> <span class="info-value" t-field="doc.action_focus_id.name"/></div>
+                                    
+                                    <div class="info-item"><span class="info-label">Estado:</span> <span class="info-value" t-field="doc.state_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Municipio:</span> <span class="info-value" t-field="doc.municipality_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Parroquia:</span> <span class="info-value" t-field="doc.parish_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Nombre de Comuna:</span> <span class="info-value" t-field="doc.commune_name"/></div>
+                                    <div class="info-item"><span class="info-label">Código Comunal:</span> <span class="info-value" t-field="doc.commune_code"/></div>
+                                    <t t-if="doc.commune_location">
+                                        <div class="info-item"><span class="info-label">Ubicación Comunal:</span> <span class="info-value" t-field="doc.commune_location"/></div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Salto de página después de la ficha para empezar las fases -->
+                        <div style="page-break-before: always;"/>
+
+                        <!-- Fases -->
+                        <t t-if="doc.channel_id.project_template_id">
+                            <t t-foreach="doc.channel_id.project_template_id.phase_ids.sorted(key=lambda p: p.sequence)" t-as="phase">
+                                <h3 class="phase-title">
+                                    <t t-esc="phase.name"/>
+                                    <t t-set="deliverable" t-value="doc.deliverable_ids.filtered(lambda d: d.phase_id.id == phase.id)"/>
+                                    <t t-if="deliverable">
+                                        <t t-if="deliverable[:1].state == 'delivered'"><span class="badge badge-info float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Entregado</span></t>
+                                        <t t-if="deliverable[:1].state == 'approved'"><span class="badge badge-success float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Aprobado</span></t>
+                                        <t t-if="deliverable[:1].state == 'needs_modification'"><span class="badge badge-warning float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Requiere Modificación</span></t>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge badge-secondary float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Sin Empezar</span>
+                                    </t>
+                                </h3>
+                                <t t-set="phase_fields" t-value="doc.channel_id.project_template_id.field_ids.filtered(lambda f: f.phase_id.id == phase.id).sorted(key=lambda f: f.sequence)"/>
+                                <t t-foreach="phase_fields" t-as="field">
+                                    <t t-if="field.field_type != 'composite'">
+                                        <!-- Pregunta Simple -->
+                                        <t t-set="val" t-value="doc.form_value_ids.filtered(lambda v: v.field_id.id == field.id)"/>
+                                        <div class="question-block">
+                                            <div class="question-title"><t t-esc="field.name"/></div>
+                                            <div class="question-answer">
+                                                <t t-if="val">
+                                                    <t t-esc="val[:1].display_value"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="text-muted"><em>Sin respuesta</em></span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <!-- Tabla Compuesta -->
+                                        <div class="question-title"><t t-esc="field.name"/></div>
+                                        <t t-set="rows" t-value="doc.composite_row_ids.filtered(lambda r: r.field_id.id == field.id)"/>
+                                        <t t-if="not rows">
+                                            <p class="question-answer text-muted"><em>No hay registros en esta tabla.</em></p>
+                                        </t>
+                                        <t t-else="">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <t t-foreach="field.column_ids.filtered(lambda c: not c.is_hidden).sorted(key=lambda c: c.sequence)" t-as="col">
+                                                            <th><t t-esc="col.name"/></th>
+                                                        </t>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="rows" t-as="row">
+                                                        <tr>
+                                                            <t t-foreach="field.column_ids.filtered(lambda c: not c.is_hidden).sorted(key=lambda c: c.sequence)" t-as="col">
+                                                                <t t-set="cell" t-value="row.cell_ids.filtered(lambda cell: cell.column_id.id == col.id)"/>
+                                                                <td><t t-esc="cell[:1].display_value if cell else ''"/></td>
+                                                            </t>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </t>
+                                    </t>
+                                </t>
+                            </t>
+                        </t>
+
+                        <div class="oe_structure"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

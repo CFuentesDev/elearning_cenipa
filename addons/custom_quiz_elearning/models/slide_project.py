@@ -39,9 +39,43 @@ class SlideProject(models.Model):
     _description = 'Proyecto de Curso'
 
     name = fields.Char(string='Nombre del Proyecto', required=True)
-    description = fields.Text(string='Descripción del Proyecto')
+    description = fields.Text(string='Descripción detallada de la situación o realidad actual')
     channel_id = fields.Many2one('slide.channel', string='Curso', required=True)
     
+    # --- Ficha Básica - Parte 1 ---
+    start_date = fields.Date(string='Fecha de inicio del proyecto')
+    funding_source = fields.Char(string='Fuentes de Financiamiento')
+    currency_id = fields.Many2one('res.currency', string='Moneda', default=lambda self: self.env.company.currency_id)
+    total_amount_current_year = fields.Monetary(string='Monto total', currency_field='currency_id')
+    
+    coordinator_id = fields.Many2one('res.partner', string='Responsable Coordinador')
+    coordinator_vat = fields.Char(related='coordinator_id.vat', string='Cédula', readonly=True)
+    coordinator_email = fields.Char(related='coordinator_id.email', string='Correo electrónico', readonly=True)
+    coordinator_phone = fields.Char(related='coordinator_id.phone', string='Teléfono', readonly=True)
+
+    # --- Plan de la Patria (7T) ---
+    transformation_id = fields.Many2one('cenipa.plan.transformation', string='Transformación')
+    historic_alignment_axis_id = fields.Many2one('cenipa.plan.historic_axis', string='Eje de Alineación Histórica', domain="[('transformation_id', '=', transformation_id)]")
+    strategic_impulse_line_id = fields.Many2one('cenipa.plan.strategic_line', string='Línea de Impulso Estratégica', domain="[('historic_axis_id', '=', historic_alignment_axis_id)]")
+    action_focus_id = fields.Many2one('cenipa.plan.action_focus', string='Foco de Acción', domain="[('strategic_line_id', '=', strategic_impulse_line_id)]")
+
+    # --- Localización del Proyecto ---
+    state_id = fields.Many2one('res.country.state', string='Estado', domain="[('country_id.code', '=', 'VE')]")
+    municipality_id = fields.Many2one('res.country.municipality', string='Municipio', domain="[('state_id', '=', state_id)]")
+    parish_id = fields.Many2one('res.country.parish', string='Parroquia', domain="[('municipality_id', '=', municipality_id)]")
+    
+    # --- Localización Comunal ---
+    commune_code = fields.Char(string='Código de la Comuna')
+    commune_name = fields.Char(string='Nombre de la Comuna')
+    commune_location = fields.Text(string='Ubicación Comunal')
+
+    # --- Motor de Formularios (Form Builder) ---
+    phase_id = fields.Many2one('slide.project.phase', string='Fase Actual')
+    form_template_id = fields.Many2one('slide.project.form.template', string='Plantilla de Proyecto')
+    
+    form_value_ids = fields.One2many('slide.project.form.value', 'project_id', string='Respuestas del Formulario')
+    composite_row_ids = fields.One2many('slide.project.form.composite.row', 'project_id', string='Filas de Tablas Compuestas')
+
     leader_id = fields.Many2one(
         'slide.channel.partner', 
         string='Líder del Proyecto',
@@ -80,6 +114,12 @@ class SlideProject(models.Model):
 
     @api.model
     def create(self, vals):
+        if 'phase_id' not in vals and 'channel_id' in vals:
+            channel = self.env['slide.channel'].browse(vals['channel_id'])
+            if channel.project_template_id and channel.project_template_id.phase_ids:
+                first_phase = channel.project_template_id.phase_ids.sorted(key=lambda p: p.sequence)[0]
+                vals['phase_id'] = first_phase.id
+
         project = super(SlideProject, self).create(vals)
         
         if project.leader_id:
@@ -90,6 +130,7 @@ class SlideProject(models.Model):
             miembros.write({'project_state': 'pending'})
             
         return project
+
 
     def write(self, vals):
         participantes_previos = {p.id: p.participant_ids.ids for p in self}
@@ -146,10 +187,39 @@ class SlideProjectDeliverable(models.Model):
         ('delivered', 'Entregado'),
         ('approved', 'Aprobado'),
         ('needs_modification', 'Requiere Modificación'),
-        ('rejected', 'Reprobado')
+        # ('rejected', 'Reprobado')
     ], string='Estado de Corrección', default='delivered')
     
     observations = fields.Html(string='Observaciones')
+    
+    form_value_ids = fields.Many2many(
+        'slide.project.form.value', 
+        'deliverable_form_value_rel', 
+        'deliverable_id', 'value_id',
+        compute='_compute_filtered_values', 
+        store=True,
+        readonly=False, 
+        string='Respuestas Simples'
+    )
+    composite_row_ids = fields.Many2many(
+        'slide.project.form.composite.row', 
+        'deliverable_composite_row_rel', 
+        'deliverable_id', 'row_id',
+        compute='_compute_filtered_values', 
+        store=True,
+        readonly=False, 
+        string='Filas de Tablas'
+    )
+    
+    @api.depends('project_id', 'phase_id', 'project_id.form_value_ids', 'project_id.composite_row_ids')
+    def _compute_filtered_values(self):
+        for rec in self:
+            if rec.project_id and rec.phase_id:
+                rec.form_value_ids = rec.project_id.form_value_ids.filtered(lambda v: v.field_id.phase_id.id == rec.phase_id.id)
+                rec.composite_row_ids = rec.project_id.composite_row_ids.filtered(lambda r: r.field_id.phase_id.id == rec.phase_id.id)
+            else:
+                rec.form_value_ids = False
+                rec.composite_row_ids = False
     
     tutor_id = fields.Many2one(
         'res.users', 
@@ -158,10 +228,67 @@ class SlideProjectDeliverable(models.Model):
         readonly=True 
     )
 
+    @api.onchange('form_value_ids', 'composite_row_ids')
+    def _onchange_evaluation_fields(self):
+        for rec in self:
+            vals = rec.form_value_ids
+            rows = rec.composite_row_ids
+            
+            if not vals and not rows:
+                continue
+                
+            all_approved = True
+            any_interaction = False
+            
+            for v in vals:
+                if not v.is_approved:
+                    all_approved = False
+                if v.is_approved or v.tutor_comment:
+                    any_interaction = True
+                    
+            for r in rows:
+                if not r.is_approved:
+                    all_approved = False
+                if r.is_approved or r.tutor_comment:
+                    any_interaction = True
+                    
+            if all_approved:
+                rec.state = 'approved'
+            elif any_interaction:
+                rec.state = 'needs_modification'
+
     def write(self, vals):
         campos_correccion = ['state', 'observations', 'corrected_file_data', 'corrected_file_name']
         
         if any(campo in vals for campo in campos_correccion):
             vals['tutor_id'] = self.env.user.id
                 
-        return super(SlideProjectDeliverable, self).write(vals)
+        res = super(SlideProjectDeliverable, self).write(vals)
+        
+        for record in self:
+            if record.state in ['needs_modification', 'approved']:
+                missing_comments = False
+                for v in record.form_value_ids:
+                    if not v.is_approved and not v.tutor_comment:
+                        missing_comments = True
+                        break
+                if not missing_comments:
+                    for r in record.composite_row_ids:
+                        if not r.is_approved and not r.tutor_comment:
+                            missing_comments = True
+                            break
+                if missing_comments:
+                    raise ValidationError('Para calificar el entregable, es obligatorio colocar un "Comentario" en todas las líneas o tablas que NO estén marcadas como "Aprobadas".')
+        
+        if 'state' in vals and vals['state'] == 'approved':
+            for record in self:
+                project_sudo = record.project_id.sudo()
+                if project_sudo and record.phase_id and project_sudo.channel_id and project_sudo.channel_id.project_template_id:
+                    phases = project_sudo.channel_id.project_template_id.phase_ids.sorted(key=lambda p: p.sequence)
+                    for i, phase in enumerate(phases):
+                        if phase.id == record.phase_id.id and i + 1 < len(phases):
+                            next_phase = phases[i + 1]
+                            project_sudo.write({'phase_id': next_phase.id})
+                            break
+                            
+        return res

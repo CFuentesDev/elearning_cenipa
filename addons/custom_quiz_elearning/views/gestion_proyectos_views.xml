@@ -18,20 +18,55 @@
         <field name="model">slide.project</field>
         <field name="arch" type="xml">
             <form string="Proyecto">
+                <header>
+                    <button name="%(custom_quiz_elearning.action_report_slide_project)d" type="action" string="Imprimir Proyecto" class="oe_highlight" icon="fa-print"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name" class="oe_edit_only" string="Nombre del Proyecto"/>
                         <h1><field name="name" placeholder="Ej. Proyecto Final E-commerce"/></h1>
                     </div>
                     <group>
-                        <group>
+                        <group string="Datos Básicos">
                             <field name="channel_id" options="{'no_create': True}"/>
+                            <field name="start_date"/>
+                            <field name="phase_id"/>
+                            <field name="form_template_id"/>
                             <field name="description"/>
                             <field name="participant_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         </group>
-                        <group>
+                        <group string="Responsable Coordinador">
                             <field name="leader_id" options="{'no_create': True}"/>
                             <field name="leader_state_id" options="{'no_open': True}"/>
+                            <field name="coordinator_id"/>
+                            <field name="coordinator_vat"/>
+                            <field name="coordinator_phone"/>
+                            <field name="coordinator_email"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Presupuesto">
+                            <field name="funding_source"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_amount_current_year" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group string="Plan de la Patria (7T)">
+                            <field name="transformation_id"/>
+                            <field name="historic_alignment_axis_id"/>
+                            <field name="strategic_impulse_line_id"/>
+                            <field name="action_focus_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Localización Geográfica">
+                            <field name="state_id"/>
+                            <field name="municipality_id"/>
+                            <field name="parish_id"/>
+                        </group>
+                        <group string="Localización Comunal">
+                            <field name="commune_code"/>
+                            <field name="commune_name"/>
+                            <field name="commune_location"/>
                         </group>
                     </group>
                     
@@ -55,29 +90,53 @@
                                 </tree>
                                 
                                 <form>
-                                    <group>
+                                    <sheet>
                                         <group>
-                                            <field name="project_channel_id" invisible="1"/>
-                                            <field name="phase_id" readonly="1"/>
-                                            <field name="author_id" readonly="1"/>
-                                            <field name="delivery_date" readonly="1"/>
+                                            <!-- Columna Izquierda: Contenido -->
+                                            <group string="Datos del Entregable">
+                                                <field name="project_channel_id" invisible="1"/>
+                                                <field name="phase_id" readonly="1"/>
+                                                <field name="author_id" readonly="1"/>
+                                                <field name="delivery_date" readonly="1"/>
+                                                
+                                                <field name="file_name" invisible="1"/>
+                                                <field name="file_data" filename="file_name" widget="binary" readonly="1" attrs="{'invisible': [('file_data', '=', False)]}"/>
+                                            </group>
                                             
-                                            <field name="file_name" invisible="1"/>
-                                            <field name="file_data" filename="file_name" widget="binary" readonly="1"/>
+                                            <!-- Columna Derecha: Evaluación General -->
+                                            <group string="Veredicto Final">
+                                                <field name="state" widget="radio"/>
+                                                <field name="observations" placeholder="Escribe aquí comentarios generales..." nolabel="1" colspan="2"/>
+                                                
+                                                <field name="corrected_file_name" invisible="1"/>
+                                                <field name="corrected_file_data" filename="corrected_file_name" widget="binary" string="Archivo Corregido"/>
+                                                
+                                                <field name="tutor_id" force_save="1" readonly="1"/>
+                                            </group>
                                         </group>
                                         
-                                        <group>
-                                            <field name="state"/>
-                                            
-                                            <field name="corrected_file_name" invisible="1"/>
-                                            <field name="corrected_file_data" filename="corrected_file_name" widget="binary"/>
-                                            
-                                            <field name="tutor_id" force_save="1"/>
-                                        </group>
-                                    </group>
-                                    <group string="Observaciones">
-                                        <field name="observations" nolabel="1"/>
-                                    </group>
+                                        <notebook attrs="{'invisible': [('form_value_ids', '=', []), ('composite_row_ids', '=', [])]}">
+                                            <page string="Revisión Campo por Campo" name="field_review">
+                                                <field name="form_value_ids" domain="[('field_id.phase_id', '=', phase_id)]">
+                                                    <tree editable="bottom" create="0" delete="0" decoration-success="is_approved" decoration-danger="not is_approved">
+                                                        <field name="field_id" readonly="1" string="Pregunta"/>
+                                                        <field name="display_value" readonly="1"/>
+                                                        <field name="is_approved" widget="boolean_toggle"/>
+                                                        <field name="tutor_comment" placeholder="Comentario opcional..."/>
+                                                    </tree>
+                                                </field>
+                                                <separator string="Tablas Dinámicas" attrs="{'invisible': [('composite_row_ids', '=', [])]}"/>
+                                                <field name="composite_row_ids" domain="[('field_id.phase_id', '=', phase_id)]">
+                                                    <tree editable="bottom" create="0" delete="0" decoration-success="is_approved" decoration-danger="not is_approved">
+                                                        <field name="field_id" readonly="1" string="Tabla"/>
+                                                        <field name="display_value" readonly="1"/>
+                                                        <field name="is_approved" widget="boolean_toggle"/>
+                                                        <field name="tutor_comment" placeholder="Comentario opcional..."/>
+                                                    </tree>
+                                                </field>
+                                            </page>
+                                        </notebook>
+                                    </sheet>
                                 </form>
                             </field>
                         </page>

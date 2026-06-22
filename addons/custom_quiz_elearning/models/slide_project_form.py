@@ -1,0 +1,200 @@
+# -*- coding: utf-8 -*-
+from odoo import models, fields, api
+
+class SlideProjectPhase(models.Model):
+    _inherit = 'slide.project.phase'
+
+    predecessor_phase_id = fields.Many2one('slide.project.phase', string='Fase Predecesora')
+
+class SlideProjectFormTemplate(models.Model):
+    _name = 'slide.project.form.template'
+    _description = 'Plantilla de Formulario Dinámico'
+
+    name = fields.Char(string='Nombre de la Plantilla', required=True)
+    phase_ids = fields.One2many('slide.project.phase', 'template_id', string='Fases')
+    field_ids = fields.One2many('slide.project.form.field', 'template_id', string='Campos')
+
+class SlideProjectFormField(models.Model):
+    _name = 'slide.project.form.field'
+    _description = 'Campo de Formulario Dinámico'
+    _order = 'sequence, id'
+
+    template_id = fields.Many2one('slide.project.form.template', string='Plantilla', required=True, ondelete='cascade')
+    phase_id = fields.Many2one('slide.project.phase', string='Fase Asignada')
+    name = fields.Char(string='Etiqueta (Label)', required=True)
+    tab_name = fields.Char(string='Pestaña', default='General', help='Nombre de la pestaña bajo la cual se mostrará este campo.')
+    sequence = fields.Integer(string='Secuencia', default=10)
+    field_type = fields.Selection([
+        ('char', 'Texto Corto'),
+        ('text', 'Texto Multilínea'),
+        ('integer', 'Número Entero'),
+        ('float', 'Número Decimal'),
+        ('date', 'Fecha'),
+        ('email', 'Correo Electrónico'),
+        ('boolean', 'Casilla de Verificación'),
+        ('selection', 'Lista Desplegable'),
+        ('many2one', 'Relación (Odoo)'),
+        ('composite', 'Tabla Compuesta')
+    ], string='Tipo de Campo', required=True)
+    
+    required = fields.Boolean(string='Obligatorio', default=False)
+    
+    # Configuraciones dependientes del tipo
+    target_model_id = fields.Many2one('ir.model', string='Modelo Relacional', help="Modelo de Odoo para el tipo Many2one")
+    domain = fields.Char(string='Dominio', help="Ej: [('sale_ok', '=', True)]")
+    
+    option_ids = fields.One2many('slide.project.form.field.option', 'field_id', string='Opciones (Lista)')
+    column_ids = fields.One2many('slide.project.form.composite.column', 'field_id', string='Columnas (Tabla Compuesta)')
+
+class SlideProjectFormFieldOption(models.Model):
+    _name = 'slide.project.form.field.option'
+    _description = 'Opción de Campo Desplegable'
+    _order = 'sequence, id'
+
+    field_id = fields.Many2one('slide.project.form.field', ondelete='cascade')
+    column_id = fields.Many2one('slide.project.form.composite.column', ondelete='cascade')
+    name = fields.Char(string='Nombre de la Opción', required=True)
+    sequence = fields.Integer(default=10)
+
+class SlideProjectFormCompositeColumn(models.Model):
+    _name = 'slide.project.form.composite.column'
+    _description = 'Columna de Tabla Compuesta'
+    _order = 'sequence, id'
+
+    field_id = fields.Many2one('slide.project.form.field', string='Campo Padre', required=True, ondelete='cascade')
+    name = fields.Char(string='Encabezado', required=True)
+    sequence = fields.Integer(default=10)
+    column_type = fields.Selection([
+        ('char', 'Texto Corto'),
+        ('integer', 'Número Entero'),
+        ('float', 'Número Decimal'),
+        ('selection', 'Lista Desplegable'),
+        ('many2one', 'Relación (Odoo)'),
+        ('correlative_selection', 'Lista Vinculada (Otra Tabla)'),
+        ('auto_sequence', 'Auto-Secuencia'),
+        ('related', 'Campo Relacionado (Auto-completado)')
+    ], string='Tipo de Columna', required=True)
+    
+    target_model_id = fields.Many2one('ir.model', string='Modelo Relacional')
+    parent_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna Padre (Filtro)', help="Usado para dominios dependientes")
+    dynamic_domain = fields.Char(string='Dominio Dinámico', help="Ej: [('product_tmpl_id', '=', {parent_value})]")
+    
+    sequence_format = fields.Char(string='Formato de Secuencia', help='Ejemplo: Act. {0}')
+    
+    allow_quick_create = fields.Boolean(string='Permitir crear Productos', help='Muestra un botón [+] para crear productos si no existen')
+    is_hidden = fields.Boolean(string='Columna Oculta', help='Oculta la columna en la vista de la tabla (útil para campos técnicos o filtros internos)')
+    related_field_name = fields.Char(string='Campo a Extraer', help='Ej: uom_id.name (para extraer la unidad de medida)')
+    
+    correlative_field_id = fields.Many2one('slide.project.form.field', string='Tabla Origen (Correlativa)', domain="[('field_type', '=', 'composite')]")
+    correlative_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna Origen (Correlativa)', domain="[('field_id', '=', correlative_field_id)]")
+    
+    option_ids = fields.One2many('slide.project.form.field.option', 'column_id', string='Opciones (Lista)')
+
+# Modelos para Almacenar Respuestas
+
+class SlideProjectFormValue(models.Model):
+    _name = 'slide.project.form.value'
+    _description = 'Respuesta del Formulario'
+
+    project_id = fields.Many2one('slide.project', string='Proyecto', required=True, ondelete='cascade')
+    field_id = fields.Many2one('slide.project.form.field', string='Definición de Campo', required=True, ondelete='cascade')
+    
+    # Valores dinámicos
+    value_char = fields.Char(string='Texto')
+    value_text = fields.Text(string='Texto Largo')
+    value_integer = fields.Integer(string='Entero')
+    value_float = fields.Float(string='Decimal')
+    value_date = fields.Date(string='Fecha')
+    value_boolean = fields.Boolean(string='Booleano')
+    value_selection_id = fields.Many2one('slide.project.form.field.option', string='Selección')
+    value_reference = fields.Reference(selection='_get_models', string='Referencia Many2one')
+    
+    # Correcciones
+    is_approved = fields.Boolean(string='Aprobado', default=False)
+    tutor_comment = fields.Text(string='Comentario')
+    
+    display_value = fields.Char(string='Respuesta', compute='_compute_display_value')
+
+    @api.depends('field_id.field_type', 'value_char', 'value_text', 'value_integer', 'value_float', 'value_selection_id', 'value_date')
+    def _compute_display_value(self):
+        for rec in self:
+            f_type = rec.field_id.field_type
+            if f_type == 'char':
+                rec.display_value = rec.value_char or ""
+            elif f_type == 'text':
+                rec.display_value = rec.value_text or ""
+            elif f_type == 'integer':
+                rec.display_value = str(rec.value_integer) if rec.value_integer else "0"
+            elif f_type == 'float':
+                rec.display_value = str(rec.value_float) if rec.value_float else "0.0"
+            elif f_type == 'selection':
+                rec.display_value = rec.value_selection_id.name if rec.value_selection_id else ""
+            elif f_type == 'date':
+                rec.display_value = str(rec.value_date) if rec.value_date else ""
+            else:
+                rec.display_value = ""
+
+    @api.model
+    def _get_models(self):
+        models = self.env['ir.model'].search([])
+        return [(model.model, model.name) for model in models]
+
+class SlideProjectFormCompositeRow(models.Model):
+    _name = 'slide.project.form.composite.row'
+    _description = 'Fila de Tabla Compuesta'
+
+    project_id = fields.Many2one('slide.project', string='Proyecto', required=True, ondelete='cascade')
+    field_id = fields.Many2one('slide.project.form.field', string='Campo Tabla', required=True, ondelete='cascade')
+    cell_ids = fields.One2many('slide.project.form.composite.cell', 'row_id', string='Celdas')
+    
+    # Correcciones
+    is_approved = fields.Boolean(string='Aprobado', default=False)
+    tutor_comment = fields.Text(string='Comentario')
+
+    display_value = fields.Char(string='Resumen de Fila', compute='_compute_display_value')
+    
+    @api.depends('cell_ids', 'cell_ids.value_char', 'cell_ids.value_integer', 'cell_ids.value_float', 'cell_ids.value_selection_id')
+    def _compute_display_value(self):
+        for rec in self:
+            cells = rec.cell_ids.sorted(key=lambda c: c.column_id.sequence)
+            vals = []
+            for cell in cells:
+                vals.append(cell.display_value)
+            rec.display_value = " | ".join([v for v in vals if v])
+
+class SlideProjectFormCompositeCell(models.Model):
+    _name = 'slide.project.form.composite.cell'
+    _description = 'Celda de Tabla Compuesta'
+
+    row_id = fields.Many2one('slide.project.form.composite.row', string='Fila', required=True, ondelete='cascade')
+    column_id = fields.Many2one('slide.project.form.composite.column', string='Columna', required=True, ondelete='cascade')
+    
+    value_char = fields.Char(string='Texto')
+    value_integer = fields.Integer(string='Entero')
+    value_float = fields.Float(string='Decimal')
+    value_selection_id = fields.Many2one('slide.project.form.field.option', string='Selección')
+    value_reference = fields.Reference(selection='_get_models', string='Referencia Many2one')
+    
+    display_value = fields.Char(string='Valor a Mostrar', compute='_compute_display_value')
+
+    @api.depends('column_id.column_type', 'value_char', 'value_integer', 'value_float', 'value_selection_id', 'value_reference')
+    def _compute_display_value(self):
+        for rec in self:
+            c_type = rec.column_id.column_type
+            if c_type in ['char', 'correlative_selection', 'related', 'auto_sequence']:
+                rec.display_value = rec.value_char or ""
+            elif c_type == 'integer':
+                rec.display_value = str(rec.value_integer) if rec.value_integer else "0"
+            elif c_type == 'float':
+                rec.display_value = str(rec.value_float) if rec.value_float else "0.0"
+            elif c_type == 'selection':
+                rec.display_value = rec.value_selection_id.name if rec.value_selection_id else ""
+            elif c_type == 'many2one':
+                rec.display_value = rec.value_reference.display_name if rec.value_reference else ""
+            else:
+                rec.display_value = ""
+                
+    @api.model
+    def _get_models(self):
+        models = self.env['ir.model'].search([])
+        return [(model.model, model.name) for model in models]

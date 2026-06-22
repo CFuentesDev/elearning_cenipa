@@ -15,10 +15,12 @@ class SlideChannel(models.Model):
         compute="_compute_custom_has_pending_request"
     )
 
-    project_phase_ids = fields.One2many(
-        'slide.project.phase',
-        'channel_id',
-        string='Fases del Proyecto'
+
+
+    project_template_id = fields.Many2one(
+        'slide.project.form.template',
+        string='Plantilla de Formulario Dinámico',
+        help='Plantilla de campos dinámicos que se usará cuando los participantes creen un proyecto en este curso.'
     )
 
     def _compute_custom_has_pending_request(self):
@@ -49,7 +51,7 @@ class SlideProjectPhase(models.Model):
         'ir.attachment', 
         string='Archivos de Instrucciones'
     )
-    channel_id = fields.Many2one('slide.channel', string='Curso', ondelete='cascade')
+    template_id = fields.Many2one('slide.project.form.template', string='Plantilla', ondelete='cascade')
 
     @api.model_create_multi
     def create(self, vals_list):

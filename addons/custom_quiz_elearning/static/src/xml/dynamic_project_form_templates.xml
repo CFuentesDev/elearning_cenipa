@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="custom_quiz_elearning.DynamicProjectForm" owl="1">
+        <div class="dynamic-project-form bg-white shadow-sm rounded p-4 mt-4 mb-4 border">
+            <h4 class="mb-3 text-primary"><i class="fa fa-wpforms mr-2"></i> <t t-esc="state.phaseName"/></h4>
+            
+            <div t-if="state.loading" class="text-center p-4">
+                <i class="fa fa-spinner fa-spin fa-2x text-muted"></i>
+                <p class="mt-2 text-muted">Cargando formulario de la fase...</p>
+            </div>
+            
+            <div t-if="state.error" class="alert alert-danger">
+                <i class="fa fa-exclamation-triangle mr-2"></i> <t t-esc="state.error"/>
+            </div>
+
+            <form t-if="!state.loading and !state.error" t-on-submit.prevent="submitForm">
+                <div t-if="state.schema.length === 0" class="alert alert-info">
+                    No hay campos configurados para esta fase en la plantilla del curso.
+                </div>
+
+                <t t-foreach="state.schema" t-as="field" t-key="field.id">
+                    <div class="form-group mb-3">
+                        <label t-att-for="'field_' + field.id" class="font-weight-bold">
+                            <t t-esc="field.name"/>
+                            <span t-if="field.required" class="text-danger">*</span>
+                        </label>
+
+                        <!-- Char -->
+                        <t t-if="field.type === 'char'">
+                            <input type="text" class="form-control" 
+                                   t-att-id="'field_' + field.id"
+                                   t-att-required="field.required ? 'required' : undefined"
+                                   t-model="state.values[field.id]" />
+                        </t>
+
+                        <!-- Text -->
+                        <t t-if="field.type === 'text'">
+                            <textarea class="form-control" rows="3"
+                                      t-att-id="'field_' + field.id"
+                                      t-att-required="field.required ? 'required' : undefined"
+                                      t-model="state.values[field.id]"></textarea>
+                        </t>
+
+                        <!-- Integer/Float -->
+                        <t t-if="field.type === 'integer' or field.type === 'float'">
+                            <input type="number" class="form-control" 
+                                   t-att-step="field.type === 'float' ? '0.01' : '1'"
+                                   t-att-id="'field_' + field.id"
+                                   t-att-required="field.required ? 'required' : undefined"
+                                   t-model="state.values[field.id]" />
+                        </t>
+
+                        <!-- Selection -->
+                        <t t-if="field.type === 'selection'">
+                            <select class="form-control"
+                                    t-att-id="'field_' + field.id"
+                                    t-att-required="field.required ? 'required' : undefined"
+                                    t-model="state.values[field.id]">
+                                <option value="">Seleccione una opción...</option>
+                                <t t-foreach="field.options" t-as="opt" t-key="opt.id">
+                                    <option t-att-value="opt.id"><t t-esc="opt.name"/></option>
+                                </t>
+                            </select>
+                        </t>
+                    </div>
+                </t>
+
+                <div class="mt-4" t-if="state.schema.length > 0">
+                    <button type="submit" class="btn btn-primary btn-lg" t-att-disabled="state.saving">
+                        <i class="fa fa-save mr-2" t-if="!state.saving"></i>
+                        <i class="fa fa-spinner fa-spin mr-2" t-if="state.saving"></i>
+                        <t t-esc="state.saving ? 'Guardando...' : 'Guardar Datos'"/>
+                    </button>
+                    <span t-if="state.successMessage" class="text-success ml-3 font-weight-bold" style="font-size: 1.1rem;">
+                        <i class="fa fa-check"></i> <t t-esc="state.successMessage"/>
+                    </span>
+                </div>
+            </form>
+        </div>
+    </t>
+</templates>

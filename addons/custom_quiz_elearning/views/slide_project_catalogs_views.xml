@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menus and Action for Catalogs -->
+    <record id="action_cenipa_plan_transformation" model="ir.actions.act_window">
+        <field name="name">Transformaciones (7T)</field>
+        <field name="res_model">cenipa.plan.transformation</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_cenipa_plan_historic_axis" model="ir.actions.act_window">
+        <field name="name">Ejes Históricos</field>
+        <field name="res_model">cenipa.plan.historic_axis</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_cenipa_plan_strategic_line" model="ir.actions.act_window">
+        <field name="name">Líneas Estratégicas</field>
+        <field name="res_model">cenipa.plan.strategic_line</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_cenipa_plan_action_focus" model="ir.actions.act_window">
+        <field name="name">Focos de Acción</field>
+        <field name="res_model">cenipa.plan.action_focus</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Trees -->
+    <record id="view_plan_transformation_tree" model="ir.ui.view">
+        <field name="name">cenipa.plan.transformation.tree</field>
+        <field name="model">cenipa.plan.transformation</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_plan_historic_axis_tree" model="ir.ui.view">
+        <field name="name">cenipa.plan.historic_axis.tree</field>
+        <field name="model">cenipa.plan.historic_axis</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="transformation_id"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_plan_strategic_line_tree" model="ir.ui.view">
+        <field name="name">cenipa.plan.strategic_line.tree</field>
+        <field name="model">cenipa.plan.strategic_line</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="historic_axis_id"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_plan_action_focus_tree" model="ir.ui.view">
+        <field name="name">cenipa.plan.action_focus.tree</field>
+        <field name="model">cenipa.plan.action_focus</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="strategic_line_id"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <menuitem id="menu_project_catalogs_root" name="Configuración Proyectos" parent="website_slides.website_slides_menu_configuration" sequence="90" groups="custom_quiz_elearning.group_gestion_participantes_admin"/>
+    <menuitem id="menu_plan_transformation" name="Transformaciones (7T)" parent="menu_project_catalogs_root" action="action_cenipa_plan_transformation"/>
+    <menuitem id="menu_plan_historic_axis" name="Ejes Históricos" parent="menu_project_catalogs_root" action="action_cenipa_plan_historic_axis"/>
+    <menuitem id="menu_plan_strategic_line" name="Líneas Estratégicas" parent="menu_project_catalogs_root" action="action_cenipa_plan_strategic_line"/>
+    <menuitem id="menu_plan_action_focus" name="Focos de Acción" parent="menu_project_catalogs_root" action="action_cenipa_plan_action_focus"/>
+</odoo>

@@ -1,0 +1,467 @@
+# -*- coding: utf-8 -*-
+from odoo import http
+from odoo.http import request
+import json
+
+class ProjectFormController(http.Controller):
+
+    @http.route('/project/form/schema', type='json', auth='user', website=True)
+    def get_form_schema(self, project_id, phase_id=None):
+        project = request.env['slide.project'].sudo().browse(int(project_id))
+        if not project.exists():
+            return {'error': 'Proyecto no encontrado'}
+
+        template = project.channel_id.project_template_id
+        if not template:
+            return {'error': 'No hay plantilla configurada para este curso'}
+
+        if phase_id:
+            phase = request.env['slide.project.phase'].sudo().browse(int(phase_id))
+        else:
+            phase = project.phase_id
+
+        if not phase or not phase.exists():
+            return {'error': 'No hay fase activa para este proyecto'}
+
+        fields = request.env['slide.project.form.field'].sudo().search([
+            ('template_id', '=', template.id),
+            ('phase_id', '=', phase.id)
+        ])
+
+        schema = []
+        
+        # Track which fields to fetch values for (current phase + correlative sources)
+        fetch_field_ids = list(fields.ids)
+        for field in fields:
+            field_data = {
+                'id': field.id,
+                'name': field.name,
+                'type': field.field_type,
+                'required': field.required,
+                'sequence': field.sequence,
+                'tab': field.tab_name or 'General',
+            }
+            if field.field_type == 'selection':
+                options = request.env['slide.project.form.field.option'].sudo().search([
+                    ('field_id', '=', field.id)
+                ], order='sequence')
+                field_data['options'] = [{'id': opt.id, 'name': opt.name} for opt in options]
+            elif field.field_type == 'composite':
+                columns = request.env['slide.project.form.composite.column'].sudo().search([
+                    ('field_id', '=', field.id)
+                ], order='sequence')
+                
+                cols_data = []
+                for col in columns:
+                    c_data = {
+                        'id': col.id,
+                        'name': col.name,
+                        'type': col.column_type,
+                        'allow_quick_create': col.allow_quick_create,
+                        'is_hidden': col.is_hidden,
+                        'parent_column_id': col.parent_column_id.id if col.parent_column_id else False,
+                        'related_field_name': col.related_field_name or ''
+                    }
+                    if col.column_type == 'selection':
+                        col_options = request.env['slide.project.form.field.option'].sudo().search([
+                            ('column_id', '=', col.id)
+                        ], order='sequence')
+                        c_data['options'] = [{'id': opt.id, 'name': opt.name} for opt in col_options]
+                    elif col.column_type == 'correlative_selection':
+                        c_data['correlative_field_id'] = col.correlative_field_id.id if col.correlative_field_id else False
+                        c_data['correlative_column_id'] = col.correlative_column_id.id if col.correlative_column_id else False
+                        if col.correlative_field_id:
+                            fetch_field_ids.append(col.correlative_field_id.id)
+                    elif col.column_type == 'auto_sequence':
+                        c_data['sequence_format'] = col.sequence_format or '{0}'
+                    elif col.column_type == 'many2one':
+                        c_data['target_model'] = col.target_model_id.model if col.target_model_id else False
+                        c_data['parent_column_id'] = col.parent_column_id.id if col.parent_column_id else False
+                        c_data['dynamic_domain'] = col.dynamic_domain or ''
+                        
+                        if c_data['target_model']:
+                            try:
+                                Model = request.env[c_data['target_model']].sudo()
+                                records = Model.search([])
+                                opts = []
+                                
+                                parent_field = None
+                                if c_data['dynamic_domain'] and '{parent_value}' in c_data['dynamic_domain']:
+                                    import re
+                                    match = re.search(r"\(\s*['\"]([a-zA-Z0-9_]+)['\"]\s*,\s*['\"]=['\"]\s*,\s*\{parent_value\}\s*\)", c_data['dynamic_domain'])
+                                    if match:
+                                        parent_field = match.group(1)
+                                        
+                                related_cols = [c for c in columns if c.column_type == 'related' and c.parent_column_id.id == col.id]
+                                
+                                # Bulk pre-fetch to avoid N+1 queries
+                                if parent_field:
+                                    try:
+                                        records.mapped(parent_field)
+                                    except Exception:
+                                        pass
+
+                                for rcol in related_cols:
+                                    if rcol.related_field_name:
+                                        try:
+                                            records.mapped(rcol.related_field_name)
+                                        except Exception:
+                                            pass
+
+                                for rec in records:
+                                    opt_data = {'id': str(rec.id), 'name': rec.display_name}
+                                    if parent_field and hasattr(rec, parent_field):
+                                        val = getattr(rec, parent_field)
+                                        if hasattr(val, 'id'):
+                                            opt_data['parent_id'] = str(val.id) if val else ''
+                                        else:
+                                            opt_data['parent_id'] = str(val)
+                                    
+                                    related_vals = {}
+                                    for rcol in related_cols:
+                                        if rcol.related_field_name:
+                                            try:
+                                                val_list = rec.mapped(rcol.related_field_name)
+                                                related_vals[str(rcol.id)] = val_list[0] if val_list else ''
+                                            except Exception:
+                                                related_vals[str(rcol.id)] = ''
+                                    opt_data['related_values'] = related_vals
+                                    
+                                    opts.append(opt_data)
+                                c_data['m2o_options'] = opts
+                            except Exception as e:
+                                import logging
+                                logging.getLogger(__name__).error(f"Error loading many2one options for col {col.name}: {str(e)}", exc_info=True)
+                                c_data['m2o_options'] = []
+                    cols_data.append(c_data)
+                
+                field_data['columns'] = cols_data
+                
+            schema.append(field_data)
+
+        existing_values = request.env['slide.project.form.value'].sudo().search([
+            ('project_id', '=', project.id),
+            ('field_id', 'in', fetch_field_ids)
+        ])
+        
+        values = {}
+        feedback = {}
+        for val in existing_values:
+            if val.field_id.field_type == 'char':
+                values[val.field_id.id] = val.value_char
+            elif val.field_id.field_type == 'text':
+                values[val.field_id.id] = val.value_text
+            elif val.field_id.field_type == 'integer':
+                values[val.field_id.id] = val.value_integer
+            elif val.field_id.field_type == 'float':
+                values[val.field_id.id] = val.value_float
+            elif val.field_id.field_type == 'selection':
+                values[val.field_id.id] = val.value_selection_id.id
+                
+            feedback[val.field_id.id] = {
+                'is_approved': val.is_approved,
+                'tutor_comment': val.tutor_comment or ''
+            }
+
+        composite_rows = request.env['slide.project.form.composite.row'].sudo().search([
+            ('project_id', '=', project.id),
+            ('field_id', 'in', fetch_field_ids)
+        ])
+        
+        composite_values = {}
+        composite_feedback = {}
+        for row in composite_rows:
+            f_id = row.field_id.id
+            if f_id not in composite_values:
+                composite_values[f_id] = []
+                composite_feedback[f_id] = []
+                
+            row_data = {'row_id': row.id, 'cells': {}}
+            for cell in row.cell_ids:
+                if cell.column_id.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related']:
+                    row_data['cells'][str(cell.column_id.id)] = cell.value_char
+                elif cell.column_id.column_type == 'integer':
+                    row_data['cells'][str(cell.column_id.id)] = cell.value_integer
+                elif cell.column_id.column_type == 'float':
+                    row_data['cells'][str(cell.column_id.id)] = cell.value_float
+                elif cell.column_id.column_type == 'selection':
+                    row_data['cells'][str(cell.column_id.id)] = cell.value_selection_id.id
+                elif cell.column_id.column_type == 'many2one':
+                    if cell.value_reference:
+                        row_data['cells'][str(cell.column_id.id)] = cell.value_reference.id
+                    else:
+                        row_data['cells'][str(cell.column_id.id)] = False
+            composite_values[f_id].append(row_data)
+            composite_feedback[f_id].append({
+                'is_approved': row.is_approved,
+                'tutor_comment': row.tutor_comment or ''
+            })
+
+        # Get deliverable state
+        deliverable_state = False
+        deliverable = request.env['slide.project.deliverable'].sudo().search([
+            ('project_id', '=', project.id),
+            ('phase_id', '=', phase.id)
+        ], limit=1)
+        if deliverable:
+            deliverable_state = deliverable.state
+
+        return {
+            'schema': schema,
+            'values': values,
+            'feedback': feedback,
+            'composite_values': composite_values,
+            'composite_feedback': composite_feedback,
+            'phase_name': phase.name,
+            'deliverable_state': deliverable_state
+        }
+
+    @http.route('/project/form/submit', type='json', auth='user', website=True)
+    def submit_form_data(self, project_id, data, composite_data=None):
+        project = request.env['slide.project'].sudo().browse(int(project_id))
+        if not project.exists():
+            return {'success': False, 'error': 'Proyecto no encontrado'}
+
+        for field_id_str, val in data.items():
+            field_id = int(field_id_str)
+            field = request.env['slide.project.form.field'].sudo().browse(field_id)
+            if not field.exists():
+                continue
+
+            existing = request.env['slide.project.form.value'].sudo().search([
+                ('project_id', '=', project.id),
+                ('field_id', '=', field.id)
+            ], limit=1)
+
+            val_dict = {
+                'project_id': project.id,
+                'field_id': field.id,
+            }
+
+            if field.field_type == 'char':
+                val_dict['value_char'] = val
+            elif field.field_type == 'text':
+                val_dict['value_text'] = val
+            elif field.field_type == 'integer':
+                val_dict['value_integer'] = int(val) if val else 0
+            elif field.field_type == 'float':
+                val_dict['value_float'] = float(val) if val else 0.0
+            elif field.field_type == 'selection':
+                val_dict['value_selection_id'] = int(val) if val else False
+
+            if existing:
+                existing.write(val_dict)
+            else:
+                request.env['slide.project.form.value'].sudo().create(val_dict)
+
+        if composite_data:
+            for field_id_str, rows in composite_data.items():
+                field_id = int(field_id_str)
+                field = request.env['slide.project.form.field'].sudo().browse(field_id)
+                if not field.exists() or field.field_type != 'composite':
+                    continue
+                
+                old_rows = request.env['slide.project.form.composite.row'].sudo().search([
+                    ('project_id', '=', project.id),
+                    ('field_id', '=', field.id)
+                ])
+                old_rows.unlink()
+                
+                for row_data in rows:
+                    new_row = request.env['slide.project.form.composite.row'].sudo().create({
+                        'project_id': project.id,
+                        'field_id': field.id
+                    })
+                    for col_id_str, val in row_data.get('cells', {}).items():
+                        col_id = int(col_id_str)
+                        col = request.env['slide.project.form.composite.column'].sudo().browse(col_id)
+                        if not col.exists():
+                            continue
+                            
+                        cell_dict = {
+                            'row_id': new_row.id,
+                            'column_id': col.id
+                        }
+                        if col.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related']:
+                            cell_dict['value_char'] = str(val) if val else ""
+                        elif col.column_type == 'integer':
+                            cell_dict['value_integer'] = int(val) if val else 0
+                        elif col.column_type == 'float':
+                            cell_dict['value_float'] = float(val) if val else 0.0
+                        elif col.column_type == 'selection':
+                            cell_dict['value_selection_id'] = int(val) if val else False
+                        elif col.column_type == 'many2one':
+                            if val and col.target_model_id:
+                                cell_dict['value_reference'] = '%s,%s' % (col.target_model_id.model, val)
+                            else:
+                                cell_dict['value_reference'] = False
+                            
+                        request.env['slide.project.form.composite.cell'].sudo().create(cell_dict)
+
+        return {'success': True}
+
+    @http.route('/project/form/deliver', type='json', auth='user', website=True)
+    def submit_deliverable(self, project_id):
+        project = request.env['slide.project'].sudo().browse(int(project_id))
+        if not project.exists():
+            return {'success': False, 'error': 'Proyecto no encontrado'}
+            
+        phase = project.phase_id
+        if not phase:
+            return {'success': False, 'error': 'El proyecto no tiene una fase activa'}
+            
+        existing = request.env['slide.project.deliverable'].sudo().search([
+            ('project_id', '=', project.id),
+            ('phase_id', '=', phase.id)
+        ], limit=1)
+        
+        if existing and existing.state in ['delivered', 'approved']:
+            return {'success': False, 'error': 'Esta fase ya fue enviada a revisión'}
+            
+        import base64
+        import datetime
+        
+        # Generate a dummy file as proof of submission
+        content = "Formulario Dinámico enviado a revisión el %s.\n\nFase: %s\nProyecto: %s\n\nEste archivo fue autogenerado por el sistema." % (
+            datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            phase.name,
+            project.name
+        )
+        b64_content = base64.b64encode(content.encode('utf-8'))
+        
+        if existing:
+            existing.sudo().write({
+                'state': 'delivered',
+                'file_data': b64_content,
+                'file_name': 'Comprobante_%s.txt' % phase.name.replace(' ', '_')
+            })
+        else:
+            request.env['slide.project.deliverable'].sudo().create({
+                'project_id': project.id,
+                'phase_id': phase.id,
+                'state': 'delivered',
+                'file_data': b64_content,
+                'file_name': 'Comprobante_%s.txt' % phase.name.replace(' ', '_'),
+                'author_id': request.env.user.partner_id.id
+            })
+            
+        return {'success': True}
+
+    @http.route('/project/native/options', type='json', auth='user', website=True)
+    def get_native_options(self, model, domain=None):
+        allowed_models = ['res.country.state', 'res.country.municipality', 'res.country.parish', 
+                          'cenipa.plan.transformation', 'cenipa.plan.historic_axis', 
+                          'cenipa.plan.strategic_line', 'cenipa.plan.action_focus', 'res.currency',
+                          'uom.uom', 'uom.category']
+        if model not in allowed_models:
+            return []
+            
+        domain = domain or []
+        # Filter only VE states if model is state
+        if model == 'res.country.state':
+            domain.append(('country_id.code', '=', 'VE'))
+            
+        records = request.env[model].sudo().search(domain)
+        return [{'id': r.id, 'name': r.name} for r in records]
+
+    @http.route('/project/native/data', type='json', auth='user', website=True)
+    def get_native_data(self, project_id):
+        project = request.env['slide.project'].sudo().browse(int(project_id))
+        if not project.exists():
+            return {}
+            
+        participants = []
+        if project.leader_id:
+            participants.append({
+                'name': project.leader_id.partner_id.name,
+                'email': project.leader_id.partner_email,
+                'is_leader': True
+            })
+        for p in project.participant_ids:
+            if project.leader_id and p.id == project.leader_id.id:
+                continue
+            participants.append({
+                'name': p.partner_id.name,
+                'email': p.partner_email,
+                'is_leader': False
+            })
+
+        return {
+            'transformation_id': project.transformation_id.id or '',
+            'historic_alignment_axis_id': project.historic_alignment_axis_id.id or '',
+            'strategic_impulse_line_id': project.strategic_impulse_line_id.id or '',
+            'action_focus_id': project.action_focus_id.id or '',
+            'state_id': project.state_id.id or '',
+            'municipality_id': project.municipality_id.id or '',
+            'parish_id': project.parish_id.id or '',
+            'commune_code': project.commune_code or '',
+            'commune_name': project.commune_name or '',
+            'commune_location': project.commune_location or '',
+            'start_date': str(project.start_date) if project.start_date else '',
+            'funding_source': project.funding_source or '',
+            'currency_id': project.currency_id.id or '',
+            'total_amount_current_year': project.total_amount_current_year or 0.0,
+            'participants': participants
+        }
+
+    @http.route('/project/native/submit', type='json', auth='user', website=True)
+    def submit_native_data(self, project_id, data):
+        project = request.env['slide.project'].sudo().browse(int(project_id))
+        if not project.exists():
+            return {'success': False}
+            
+        clean_data = {}
+        for k, v in data.items():
+            if k in ['participants', 'leader_name']:
+                continue
+            if k.endswith('_id'):
+                clean_data[k] = int(v) if v else False
+            else:
+                clean_data[k] = v if v else False
+                
+        project.write(clean_data)
+        return {'success': True}
+
+    @http.route('/project/form/create_product', type='json', auth='user', methods=['POST'])
+    def create_product(self, name, uom_category_id=None, list_price=0.0):
+        try:
+            ProductTemplate = request.env['product.template'].sudo()
+            
+            categ = request.env['product.category'].sudo().search([('name', '=', 'Propuestos por Estudiantes')], limit=1)
+            if not categ:
+                categ = request.env['product.category'].sudo().create({'name': 'Propuestos por Estudiantes'})
+            
+            vals = {
+                'name': name,
+                'type': 'consu',
+                'categ_id': categ.id,
+                'list_price': float(list_price) if list_price else 0.0
+            }
+            if uom_category_id:
+                # Find the reference UoM for this category
+                uom = request.env['uom.uom'].sudo().search([
+                    ('category_id', '=', int(uom_category_id)),
+                    ('uom_type', '=', 'reference')
+                ], limit=1)
+                
+                if uom:
+                    vals['uom_id'] = uom.id
+                    vals['uom_po_id'] = uom.id
+                
+            template = ProductTemplate.create(vals)
+            
+            return {
+                'status': 'success',
+                'product_id': str(template.id),
+                'product_name': template.display_name,
+                'related_values': {
+                    'uom_id.category_id.id': template.uom_id.category_id.id if template.uom_id else ''
+                }
+            }
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).error(f"Error creating product: {str(e)}")
+            return {'error': str(e)}
+
+
+
