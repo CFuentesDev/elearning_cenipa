@@ -6,3 +6,6 @@ from . import slide_enroll_request
 from . import participant_evaluation
 from . import slide_project
 from . import slide_channel_partner
+from . import res_partner
+from . import slide_project_catalogs
+from . import slide_project_form

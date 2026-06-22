@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_slide_project_phase" model="ir.actions.act_window">
+        <field name="name">Fases de Proyecto</field>
+        <field name="res_model">slide.project.phase</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="view_slide_project_phase_tree" model="ir.ui.view">
+        <field name="name">slide.project.phase.tree</field>
+        <field name="model">slide.project.phase</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="predecessor_phase_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_slide_project_form_template" model="ir.actions.act_window">
+        <field name="name">Plantillas de Formularios Dinámicos</field>
+        <field name="res_model">slide.project.form.template</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_slide_project_form_template_form" model="ir.ui.view">
+        <field name="name">slide.project.form.template.form</field>
+        <field name="model">slide.project.form.template</field>
+        <field name="arch" type="xml">
+            <form string="Plantilla Dinámica">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nombre de la Plantilla"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <notebook>
+                        <page string="Fases">
+                            <field name="phase_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="instruction"/>
+                                    <field name="instruction_file_ids" widget="many2many_binary" string="Archivos Adjuntos"/>
+                                    <field name="predecessor_phase_id" domain="[('template_id', '=', parent.id)]"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Campos del Formulario">
+                            <field name="field_ids">
+                                <tree>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="tab_name"/>
+                                    <field name="phase_id"/>
+                                    <field name="field_type"/>
+                                    <field name="required"/>
+                                </tree>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="template_id" invisible="1"/>
+                                            <field name="name"/>
+                                            <field name="tab_name"/>
+                                            <field name="phase_id" domain="[('template_id', '=', template_id)]"/>
+                                            <field name="field_type"/>
+                                            <field name="required"/>
+                                        </group>
+                                        <group>
+                                            <field name="target_model_id" attrs="{'invisible': [('field_type', '!=', 'many2one')], 'required': [('field_type', '=', 'many2one')]}"/>
+                                            <field name="domain" attrs="{'invisible': [('field_type', '!=', 'many2one')]}"/>
+                                        </group>
+                                    </group>
+                                    <notebook>
+                                        <page string="Opciones de Selección" attrs="{'invisible': [('field_type', '!=', 'selection')]}">
+                                            <field name="option_ids">
+                                                <tree editable="bottom">
+                                                    <field name="sequence" widget="handle"/>
+                                                    <field name="name"/>
+                                                </tree>
+                                            </field>
+                                        </page>
+                                        <page string="Columnas de la Tabla" attrs="{'invisible': [('field_type', '!=', 'composite')]}">
+                                            <field name="column_ids">
+                                                <tree>
+                                                    <field name="sequence" widget="handle"/>
+                                                    <field name="name"/>
+                                                    <field name="column_type"/>
+                                                </tree>
+                                                <form>
+                                                    <group>
+                                                        <group>
+                                                            <field name="name"/>
+                                                            <field name="column_type"/>
+                                                        </group>
+                                                        <group>
+                                                            <field name="target_model_id" attrs="{'invisible': [('column_type', '!=', 'many2one')], 'required': [('column_type', '=', 'many2one')]}"/>
+                                                            <field name="allow_quick_create" attrs="{'invisible': [('column_type', '!=', 'many2one')]}"/>
+                                                            <field name="is_hidden"/>
+                                                            <field name="parent_column_id" attrs="{'invisible': [('column_type', 'not in', ('many2one', 'related'))]}" domain="[('field_id', '=', parent.id)]"/>
+                                                            <field name="dynamic_domain" attrs="{'invisible': [('column_type', '!=', 'many2one')]}"/>
+                                                            <field name="related_field_name" attrs="{'invisible': [('column_type', '!=', 'related')], 'required': [('column_type', '=', 'related')]}"/>
+                                                            <field name="correlative_field_id" attrs="{'invisible': [('column_type', '!=', 'correlative_selection')], 'required': [('column_type', '=', 'correlative_selection')]}"/>
+                                                            <field name="correlative_column_id" attrs="{'invisible': [('column_type', '!=', 'correlative_selection')], 'required': [('column_type', '=', 'correlative_selection')]}"/>
+                                                            <field name="sequence_format" attrs="{'invisible': [('column_type', '!=', 'auto_sequence')], 'required': [('column_type', '=', 'auto_sequence')]}" placeholder="Ej: Act. {0}"/>
+                                                        </group>
+                                                    </group>
+                                                </form>
+                                            </field>
+                                        </page>
+                                    </notebook>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_project_form_builder" name="Form Builder" parent="menu_project_catalogs_root" sequence="100"/>
+    <menuitem id="menu_project_phases" name="Fases de Proyecto" parent="menu_project_form_builder" action="action_slide_project_phase"/>
+    <menuitem id="menu_project_templates" name="Plantillas de Proyecto" parent="menu_project_form_builder" action="action_slide_project_form_template"/>
+</odoo>

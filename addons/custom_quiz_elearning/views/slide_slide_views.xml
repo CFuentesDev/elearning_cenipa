@@ -55,17 +55,10 @@
             
             <xpath expr="//notebook" position="inside">
                 <page string="Proyecto" name="project_phases">
-                    
-                    <field name="project_phase_ids">
-                        <tree editable="bottom">
-                            <field name="sequence" widget="handle"/>
-                            <field name="name"/>
-                            <field name="instruction"/>
-                            <field name="instruction_file_ids" 
-                                   widget="many2many_binary" 
-                                   string="Archivos de Instrucciones"/>
-                        </tree>
-                    </field>
+                    <group>
+                        <field name="project_template_id" options="{'no_create': True}"/>
+                    </group>
+
                     
                 </page>
             </xpath>
