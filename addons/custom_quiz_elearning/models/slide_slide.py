@@ -39,6 +39,15 @@ class SlideChannel(models.Model):
     def _get_default_enroll_msg(self):
         return _('Solicitar Acceso')
 
+    def action_fix_slide_sections(self):
+        for channel in self:
+            slides = channel.slide_ids.sorted(key=lambda s: (s.sequence, s.is_category, s.id))
+            seq = 10
+            for slide in slides:
+                slide.sequence = seq
+                seq += 10
+        self.mapped('slide_ids')._compute_category_id()
+
 class SlideProjectPhase(models.Model):
     _name = 'slide.project.phase'
     _description = 'Fase del Proyecto'
@@ -79,6 +88,30 @@ class SlideProjectPhase(models.Model):
 
 class Slide(models.Model):
     _inherit = 'slide.slide'
+
+    @api.depends('channel_id.slide_ids.is_category', 'channel_id.slide_ids.sequence')
+    def _compute_category_id(self):
+        """Match section assignment to the backend content list order.
+
+        Odoo's default tie-breaker for equal sequences differs from the
+        content tab list (_order), which can leave published slides linked
+        to the wrong section and show sections as (vacío) on the website.
+        """
+        self.category_id = False
+
+        channel_slides = {}
+        for slide in self:
+            if slide.channel_id.id not in channel_slides:
+                channel_slides[slide.channel_id.id] = slide.channel_id.slide_ids
+
+        for slides in channel_slides.values():
+            current_category = self.env['slide.slide']
+            slide_list = sorted(slides, key=lambda s: (s.sequence, s.is_category, s.id))
+            for slide in slide_list:
+                if slide.is_category:
+                    current_category = slide
+                elif slide.category_id != current_category:
+                    slide.category_id = current_category.id if current_category else False
 
     quiz_attempt_ids = fields.One2many('slide.quiz.attempt', 'slide_id', string="Historial de Intentos")
 
@@ -170,7 +203,7 @@ class SlideVideoInteraction(models.Model):
 
     slide_id = fields.Many2one('slide.slide', string="Contenido", ondelete='cascade')
     partner_id = fields.Many2one('res.partner', string="Participante")
-    interaction_time = fields.Float(string="Segundos acumulados") 
+    interaction_time = fields.Float(string="Segundos acumulados") |
     display_time = fields.Char(string="Tiempo de Interacción", compute='_compute_display_time')
     
     date = fields.Datetime(string="Fecha", default=fields.Datetime.now)
