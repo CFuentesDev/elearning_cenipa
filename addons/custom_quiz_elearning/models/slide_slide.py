@@ -10,6 +10,11 @@ class SlideChannel(models.Model):
             help="No se podrá acceder al contenido B sin haber finalizado el A."
         )
 
+    project_phase_ids = fields.Many2many(
+        'slide.project.phase',
+        string="Fases del Proyecto Dummy"
+    )
+
     custom_has_pending_request = fields.Boolean(
         string="Tiene solicitud pendiente",
         compute="_compute_custom_has_pending_request"
