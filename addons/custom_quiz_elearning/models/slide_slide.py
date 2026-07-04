@@ -203,7 +203,7 @@ class SlideVideoInteraction(models.Model):
 
     slide_id = fields.Many2one('slide.slide', string="Contenido", ondelete='cascade')
     partner_id = fields.Many2one('res.partner', string="Participante")
-    interaction_time = fields.Float(string="Segundos acumulados") |
+    interaction_time = fields.Float(string="Segundos acumulados")
     display_time = fields.Char(string="Tiempo de Interacción", compute='_compute_display_time')
     
     date = fields.Datetime(string="Fecha", default=fields.Datetime.now)
