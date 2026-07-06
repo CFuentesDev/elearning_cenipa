@@ -203,21 +203,23 @@
                 </div>
 
                 <!-- Cedula -->
-                <div class="form-group field-vat">
-                    <label for="vat">Cédula</label>
-                    <div class="input-group">
-                        <select name="doc_type" id="doc_type" class="form-control form-control-sm" style="max-width: 80px;" required="required">
-                            <option value="V">V</option>
-                            <option value="E">E</option>
-                            <option value="J">J</option>
-                            <option value="RIF">RIF</option>
-                        </select>
-                        <input type="text" name="vat" id="vat" class="form-control form-control-sm"
-                            t-att-value="vat or (partner.vat if partner else '')" 
-                            required="required" maxlength="8" pattern="\d{1,8}" 
-                            title="Solo números, máximo 8 caracteres."/>
+                <t t-if="not only_passwords">
+                    <div class="form-group field-vat">
+                        <label for="vat">Cédula</label>
+                        <div class="input-group">
+                            <select name="doc_type" id="doc_type" class="form-control form-control-sm" style="max-width: 80px;" required="required">
+                                <option value="V">V</option>
+                                <option value="E">E</option>
+                                <option value="J">J</option>
+                                <option value="RIF">RIF</option>
+                            </select>
+                            <input type="text" name="vat" id="vat" class="form-control form-control-sm"
+                                t-att-value="vat or (partner.vat if partner else '')" 
+                                required="required" maxlength="8" pattern="\d{1,8}" 
+                                title="Solo números, máximo 8 caracteres."/>
+                        </div>
                     </div>
-                </div>
+                </t>
 
                 <div class="form-group field-password pt-2">
                     <label for="password">Contraseña</label>
@@ -239,8 +241,9 @@
                             class="form-control form-control-sm"
                             required="required" />
                 </div>
-                <div class="form-group field-edu_sel">
-                    <label for="edu_sel">Nivel Educativo</label>
+                <t t-if="not only_passwords">
+                    <div class="form-group field-edu_sel">
+                        <label for="edu_sel">Nivel Educativo</label>
                     <select
                             name="edu_sel"
                             id="edu_sel"
@@ -457,6 +460,7 @@
                         </t>
                     </select>
                 </div>
+                </t>
 
                 <script type="text/javascript">
                     document.addEventListener('DOMContentLoaded', function() {
