@@ -57,7 +57,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.compositeFeedback = result.composite_feedback || {};
                     this.state.phaseName = result.phase_name || '';
                     this.state.deliverableState = result.deliverable_state || false;
-                    this.state.isReadonly = ['delivered', 'approved', 'rejected'].includes(this.state.deliverableState);
+                    this.state.isReadonly = ['delivered'].includes(this.state.deliverableState);
                     this.state.showFeedback = ['approved', 'needs_modification', 'rejected'].includes(this.state.deliverableState);
                     
                     if (this.state.schema) {
@@ -316,7 +316,6 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.showFeedback = false;
                     setTimeout(() => {
                         this.state.successMessage = null;
-                        // Opcional: recargar la página para actualizar la ruta de entregables
                         window.location.reload();
                     }, 2000);
                 } else {
@@ -328,6 +327,41 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             } finally {
                 this.state.saving = false;
             }
+        }
+
+        getHorizontalSum(row, field) {
+            let sum = 0;
+            field.columns.forEach(c => {
+                if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id]) {
+                    sum += parseFloat(row.cells[c.id]) || 0;
+                }
+            });
+            return sum.toFixed(2);
+        }
+
+        getTableVerticalSum(field) {
+            let sum = 0;
+            if (field.target_column_id) {
+                let targetFieldId = null;
+                for (const f of this.state.schema) {
+                    if (f.type === 'composite' && f.columns) {
+                        if (f.columns.some(c => c.id === field.target_column_id)) {
+                            targetFieldId = f.id;
+                            break;
+                        }
+                    }
+                }
+                
+                if (targetFieldId && this.state.compositeValues[targetFieldId]) {
+                    const colId = field.target_column_id;
+                    this.state.compositeValues[targetFieldId].forEach(row => {
+                        if (row.cells[colId]) {
+                            sum += parseFloat(row.cells[colId]) || 0;
+                        }
+                    });
+                }
+            }
+            return sum.toFixed(2);
         }
     }
 
@@ -774,6 +808,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-model="state.values[field.id]" placeholder="0" />
                             </t>
 
+                            <!-- Computed Sum Table -->
+                            <t t-if="field.type === 'computed_sum_table'">
+                                <input type="text" class="form-control custom-input font-weight-bold text-success"
+                                       t-att-id="'field_' + field.id"
+                                       disabled="1"
+                                       t-att-value="this.getTableVerticalSum(field)" />
+                            </t>
+
                             <!-- Selection -->
                             <t t-if="field.type === 'selection'">
                                 <select class="form-control custom-select-input"
@@ -877,6 +919,12 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                            disabled="1"
                                                                            t-model="row.cells[col.id]"/>
                                                                 </t>
+                                                                <t t-if="col.type === 'computed_sum_horizontal'">
+                                                                    <input type="text"
+                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
+                                                                           disabled="1"
+                                                                           t-att-value="this.getHorizontalSum(row, field)"/>
+                                                                </t>
                                                             </td>
                                                         </t>
                                                         <td class="text-center align-middle p-2">
@@ -899,7 +947,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                 </t>
                                             </t>
                                         </tbody>
-                                        <tfoot class="bg-light border-top" t-if="!state.isReadonly">
+                                        <tfoot class="bg-light border-top" t-if="!state.isReadonly and (!field.single_row or !state.compositeValues[field.id] or state.compositeValues[field.id].length === 0)">
                                             <tr>
                                                 <td t-att-colspan="field.columns.length + 1" class="p-2">
                                                     <button type="button" class="btn btn-sm btn-outline-primary font-weight-bold w-100 btn-add-row" t-on-click="() => this.addRow(field.id)">

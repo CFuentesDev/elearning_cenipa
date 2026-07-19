@@ -40,6 +40,8 @@ class ProjectFormController(http.Controller):
                 'required': field.required,
                 'sequence': field.sequence,
                 'tab': field.tab_name or 'General',
+                'single_row': field.single_row,
+                'target_column_id': field.target_column_id.id if field.target_column_id else False,
             }
             if field.field_type == 'selection':
                 options = request.env['slide.project.form.field.option'].sudo().search([
@@ -222,11 +224,15 @@ class ProjectFormController(http.Controller):
         if not project.exists():
             return {'success': False, 'error': 'Proyecto no encontrado'}
 
+        phase = None
         for field_id_str, val in data.items():
             field_id = int(field_id_str)
             field = request.env['slide.project.form.field'].sudo().browse(field_id)
             if not field.exists():
                 continue
+                
+            if not phase:
+                phase = field.phase_id
 
             existing = request.env['slide.project.form.value'].sudo().search([
                 ('project_id', '=', project.id),
@@ -260,6 +266,9 @@ class ProjectFormController(http.Controller):
                 field = request.env['slide.project.form.field'].sudo().browse(field_id)
                 if not field.exists() or field.field_type != 'composite':
                     continue
+                
+                if not phase:
+                    phase = field.phase_id
                 
                 old_rows = request.env['slide.project.form.composite.row'].sudo().search([
                     ('project_id', '=', project.id),
@@ -297,6 +306,14 @@ class ProjectFormController(http.Controller):
                                 cell_dict['value_reference'] = False
                             
                         request.env['slide.project.form.composite.cell'].sudo().create(cell_dict)
+                        
+        if phase:
+            deliverable = request.env['slide.project.deliverable'].sudo().search([
+                ('project_id', '=', project.id),
+                ('phase_id', '=', phase.id)
+            ], limit=1)
+            if deliverable and deliverable.state == 'approved':
+                deliverable.write({'state': 'delivered'})
 
         return {'success': True}
 

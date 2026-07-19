@@ -44,11 +44,16 @@ class SlideProject(models.Model):
     
     # --- Ficha Básica - Parte 1 ---
     start_date = fields.Date(string='Fecha de inicio del proyecto')
-    funding_source = fields.Char(string='Fuentes de Financiamiento')
+    funding_source = fields.Selection([
+        ('publico', 'Público'),
+        ('privado', 'Privado'),
+        ('comunal', 'Comunal'),
+        ('mixto', 'Mixto')
+    ], string='Fuentes de Financiamiento')
     currency_id = fields.Many2one('res.currency', string='Moneda', default=lambda self: self.env.company.currency_id)
     total_amount_current_year = fields.Monetary(string='Monto total', currency_field='currency_id')
     
-    coordinator_id = fields.Many2one('res.partner', string='Responsable Coordinador')
+    coordinator_id = fields.Many2one('res.partner', string='Responsable Tutor')
     coordinator_vat = fields.Char(related='coordinator_id.vat', string='Cédula', readonly=True)
     coordinator_email = fields.Char(related='coordinator_id.email', string='Correo electrónico', readonly=True)
     coordinator_phone = fields.Char(related='coordinator_id.phone', string='Teléfono', readonly=True)
@@ -67,7 +72,16 @@ class SlideProject(models.Model):
     # --- Localización Comunal ---
     commune_code = fields.Char(string='Código de la Comuna')
     commune_name = fields.Char(string='Nombre de la Comuna')
-    commune_location = fields.Text(string='Ubicación Comunal')
+    commune_location = fields.Text(string='Dirección Exacta (ej. Calle Principal, Sector El Sol)')
+    
+    tutor_ids = fields.Many2many(
+        'res.users',
+        'slide_project_tutor_rel',
+        'project_id',
+        'user_id',
+        string='Tutores Asignados',
+        domain="[('is_tutor', '=', True), ('tutor_state_ids', '=', state_id)]"
+    )
 
     # --- Motor de Formularios (Form Builder) ---
     phase_id = fields.Many2one('slide.project.phase', string='Fase Actual')

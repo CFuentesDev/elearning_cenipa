@@ -34,13 +34,16 @@ class SlideProjectFormField(models.Model):
         ('boolean', 'Casilla de Verificación'),
         ('selection', 'Lista Desplegable'),
         ('many2one', 'Relación (Odoo)'),
-        ('composite', 'Tabla Compuesta')
+        ('composite', 'Tabla Compuesta'),
+        ('computed_sum_table', 'Sumatoria Vertical de Tabla')
     ], string='Tipo de Campo', required=True)
     
     required = fields.Boolean(string='Obligatorio', default=False)
+    single_row = fields.Boolean(string='Fila Única (Tablas)', help='Solo permite una fila en la tabla.', default=False)
     
     # Configuraciones dependientes del tipo
     target_model_id = fields.Many2one('ir.model', string='Modelo Relacional', help="Modelo de Odoo para el tipo Many2one")
+    target_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna a Sumar (Para Sumatoria Vertical)')
     domain = fields.Char(string='Dominio', help="Ej: [('sale_ok', '=', True)]")
     
     option_ids = fields.One2many('slide.project.form.field.option', 'field_id', string='Opciones (Lista)')
@@ -72,7 +75,8 @@ class SlideProjectFormCompositeColumn(models.Model):
         ('many2one', 'Relación (Odoo)'),
         ('correlative_selection', 'Lista Vinculada (Otra Tabla)'),
         ('auto_sequence', 'Auto-Secuencia'),
-        ('related', 'Campo Relacionado (Auto-completado)')
+        ('related', 'Campo Relacionado (Auto-completado)'),
+        ('computed_sum_horizontal', 'Sumatoria Horizontal (Misma Fila)')
     ], string='Tipo de Columna', required=True)
     
     target_model_id = fields.Many2one('ir.model', string='Modelo Relacional')
