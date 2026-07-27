@@ -401,6 +401,31 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
             return sum.toFixed(2);
         }
+
+        hasNumericColumn(field) {
+            if (!field || !field.columns) return false;
+            return field.columns.some(c => ['float', 'integer', 'computed_sum_horizontal', 'computed_multiply'].includes(c.type));
+        }
+
+        getColumnVerticalTotal(fieldId, col) {
+            if (!['float', 'integer', 'computed_sum_horizontal', 'computed_multiply'].includes(col.type)) {
+                return '';
+            }
+            let sum = 0;
+            const rows = this.state.compositeValues[fieldId] || [];
+            rows.forEach(row => {
+                if (col.type === 'computed_sum_horizontal') {
+                    const field = this.state.schema.find(f => f.id === fieldId);
+                    sum += this.parseNumber(this.getHorizontalSum(row, field));
+                } else if (col.type === 'computed_multiply') {
+                    const field = this.state.schema.find(f => f.id === fieldId);
+                    sum += this.parseNumber(this.getHorizontalMultiply(row, field));
+                } else if (row.cells[col.id]) {
+                    sum += this.parseNumber(row.cells[col.id]);
+                }
+            });
+            return sum.toFixed(2);
+        }
     }
 
     class NativeProjectData extends Component {
@@ -995,8 +1020,25 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                 </t>
                                             </t>
                                         </tbody>
-                                        <tfoot class="bg-light border-top" t-if="!state.isReadonly and (!field.single_row or !state.compositeValues[field.id] or state.compositeValues[field.id].length === 0)">
-                                            <tr>
+                                        <tfoot class="bg-light border-top">
+                                            <!-- Fila de Totales por Columna -->
+                                            <tr t-if="this.hasNumericColumn(field) and state.compositeValues[field.id] and state.compositeValues[field.id].length > 0" class="bg-white border-bottom font-weight-bold">
+                                                <t t-foreach="field.columns" t-as="col" t-key="col.id">
+                                                    <td class="p-2 align-middle" t-att-class="col_index === 0 ? 'text-left' : 'text-right'">
+                                                        <t t-if="col_index === 0 and col.type !== 'float' and col.type !== 'integer' and col.type !== 'computed_sum_horizontal' and col.type !== 'computed_multiply'">
+                                                            <span class="text-dark font-weight-bold">TOTAL:</span>
+                                                        </t>
+                                                        <t t-if="col.type === 'float' or col.type === 'integer' or col.type === 'computed_sum_horizontal' or col.type === 'computed_multiply'">
+                                                            <span class="badge badge-light p-2 border font-weight-bold text-success" style="font-size: 0.9rem;">
+                                                                <t t-esc="this.getColumnVerticalTotal(field.id, col)"/>
+                                                            </span>
+                                                        </t>
+                                                    </td>
+                                                </t>
+                                                <td class="p-2 text-center align-middle bg-light"></td>
+                                            </tr>
+                                            <!-- Botón Agregar Fila -->
+                                            <tr t-if="!state.isReadonly and (!field.single_row or !state.compositeValues[field.id] or state.compositeValues[field.id].length === 0)">
                                                 <td t-att-colspan="field.columns.length + 1" class="p-2">
                                                     <button type="button" class="btn btn-sm btn-outline-primary font-weight-bold w-100 btn-add-row" t-on-click="() => this.addRow(field.id)">
                                                         <i class="fa fa-plus mr-2"></i> Agregar Nueva Fila
