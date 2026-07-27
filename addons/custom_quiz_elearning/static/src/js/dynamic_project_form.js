@@ -13,6 +13,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             this.state = useState({
                 loading: true,
                 saving: false,
+                isDirty: false,
                 error: null,
                 successMessage: null,
                 schema: [],
@@ -92,7 +93,18 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         setTab(tabName) {
+            if (this.state.isDirty) {
+                if (!confirm("Tienes cambios sin guardar en esta fase. ¿Deseas cambiar de pestaña de todos modos?")) {
+                    return;
+                }
+            }
             this.state.activeTab = tabName;
+        }
+
+        markDirty() {
+            if (!this.state.isReadonly) {
+                this.state.isDirty = true;
+            }
         }
 
         async submitForm(ev) {
@@ -105,12 +117,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
             try {
                 console.log("Iniciando guardado de formulario...");
-                // Eliminar Proxies de OWL que pueden causar problemas en ajax.rpc
                 const dataPayload = JSON.parse(JSON.stringify(this.state.values));
                 const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
-
-                console.log("Payload data:", dataPayload);
-                console.log("Composite Payload:", compositePayload);
 
                 const result = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
@@ -118,9 +126,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     composite_data: compositePayload
                 });
 
-                console.log("Respuesta del servidor:", result);
-
                 if (result.success) {
+                    this.state.isDirty = false;
                     this.state.successMessage = "¡Datos guardados exitosamente!";
                     setTimeout(() => {
                         this.state.successMessage = null;
@@ -144,12 +151,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
             this.state.compositeValues[fieldId].push({ cells: {} });
             this.updateAutoSequences(fieldId);
+            this.markDirty();
         }
 
         removeRow(fieldId, rowIndex) {
             if (this.state.isReadonly) return;
             this.state.compositeValues[fieldId].splice(rowIndex, 1);
             this.updateAutoSequences(fieldId);
+            this.markDirty();
         }
 
         updateAutoSequences(fieldId) {
@@ -329,14 +338,43 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
         }
 
+        parseNumber(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') return val;
+            let str = String(val).trim();
+            if (str.includes(',') && str.includes('.')) {
+                if (str.indexOf('.') < str.indexOf(',')) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            } else if (str.includes(',')) {
+                str = str.replace(',', '.');
+            }
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
+        }
+
         getHorizontalSum(row, field) {
             let sum = 0;
             field.columns.forEach(c => {
                 if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id]) {
-                    sum += parseFloat(row.cells[c.id]) || 0;
+                    sum += this.parseNumber(row.cells[c.id]);
                 }
             });
             return sum.toFixed(2);
+        }
+
+        getHorizontalMultiply(row, field) {
+            let prod = 1;
+            let hasNumber = false;
+            field.columns.forEach(c => {
+                if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id] !== undefined && row.cells[c.id] !== '') {
+                    prod *= this.parseNumber(row.cells[c.id]);
+                    hasNumber = true;
+                }
+            });
+            return hasNumber ? prod.toFixed(2) : "0.00";
         }
 
         getTableVerticalSum(field) {
@@ -356,7 +394,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     const colId = field.target_column_id;
                     this.state.compositeValues[targetFieldId].forEach(row => {
                         if (row.cells[colId]) {
-                            sum += parseFloat(row.cells[colId]) || 0;
+                            sum += this.parseNumber(row.cells[colId]);
                         }
                     });
                 }
@@ -786,6 +824,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-id="'field_' + field.id"
                                        t-att-required="field.required ? 'required' : undefined"
                                        t-att-disabled="state.isReadonly"
+                                       t-on-input="() => this.markDirty()"
                                        t-model="state.values[field.id]" placeholder="Escribe aquí..." />
                             </t>
 
@@ -795,6 +834,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                           t-att-id="'field_' + field.id"
                                           t-att-required="field.required ? 'required' : undefined"
                                           t-att-disabled="state.isReadonly"
+                                          t-on-input="() => this.markDirty()"
                                           t-model="state.values[field.id]" placeholder="Detalla aquí la información..."></textarea>
                             </t>
 
@@ -805,6 +845,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-id="'field_' + field.id"
                                        t-att-required="field.required ? 'required' : undefined"
                                        t-att-disabled="state.isReadonly"
+                                       t-on-input="() => this.markDirty()"
                                        t-model="state.values[field.id]" placeholder="0" />
                             </t>
 
@@ -822,6 +863,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                         t-att-id="'field_' + field.id"
                                         t-att-required="field.required ? 'required' : undefined"
                                         t-att-disabled="state.isReadonly"
+                                        t-on-change="() => this.markDirty()"
                                         t-model="state.values[field.id]">
                                     <option value="" disabled="" selected="">Seleccione una opción...</option>
                                     <t t-foreach="field.options" t-as="opt" t-key="opt.id">
@@ -924,6 +966,12 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
                                                                            disabled="1"
                                                                            t-att-value="this.getHorizontalSum(row, field)"/>
+                                                                </t>
+                                                                <t t-if="col.type === 'computed_multiply'">
+                                                                    <input type="text"
+                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
+                                                                           disabled="1"
+                                                                           t-att-value="this.getHorizontalMultiply(row, field)"/>
                                                                 </t>
                                                             </td>
                                                         </t>

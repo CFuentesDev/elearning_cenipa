@@ -76,7 +76,8 @@ class SlideProjectFormCompositeColumn(models.Model):
         ('correlative_selection', 'Lista Vinculada (Otra Tabla)'),
         ('auto_sequence', 'Auto-Secuencia'),
         ('related', 'Campo Relacionado (Auto-completado)'),
-        ('computed_sum_horizontal', 'Sumatoria Horizontal (Misma Fila)')
+        ('computed_sum_horizontal', 'Sumatoria Horizontal (Misma Fila)'),
+        ('computed_multiply', 'Multiplicación (Col1 x Col2)')
     ], string='Tipo de Columna', required=True)
     
     target_model_id = fields.Many2one('ir.model', string='Modelo Relacional')
