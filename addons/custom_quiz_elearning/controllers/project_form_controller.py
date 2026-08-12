@@ -426,12 +426,14 @@ class ProjectFormController(http.Controller):
                         old_row.unlink()
 
         if phase:
-            deliverable = request.env['slide.project.deliverable'].sudo().search([
+            deliverables = request.env['slide.project.deliverable'].sudo().search([
                 ('project_id', '=', project.id),
                 ('phase_id', '=', phase.id)
-            ], limit=1)
-            if deliverable and deliverable.state == 'approved':
-                deliverable.write({'state': 'delivered'})
+            ])
+            for deliverable in deliverables:
+                if deliverable.state == 'approved':
+                    deliverable.write({'state': 'delivered'})
+                deliverable._compute_filtered_values()
 
         return {'success': True}
 
@@ -491,15 +493,17 @@ class ProjectFormController(http.Controller):
                 'file_data': b64_content,
                 'file_name': file_name
             })
+            existing.sudo()._compute_filtered_values()
         else:
-            request.env['slide.project.deliverable'].sudo().create({
+            deliverable = request.env['slide.project.deliverable'].sudo().create({
                 'project_id': project.id,
                 'phase_id': phase.id,
                 'state': 'delivered',
                 'file_data': b64_content,
                 'file_name': file_name,
-                'author_id': request.env.user.partner_id.id
+                'author_id': request.env.user.id
             })
+            deliverable.sudo()._compute_filtered_values()
             
         return {'success': True}
 

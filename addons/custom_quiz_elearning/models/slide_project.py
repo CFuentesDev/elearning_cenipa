@@ -225,15 +225,17 @@ class SlideProjectDeliverable(models.Model):
         string='Filas de Tablas'
     )
     
-    @api.depends('project_id', 'phase_id', 'project_id.form_value_ids', 'project_id.composite_row_ids')
+    @api.depends('project_id', 'phase_id', 'project_id.form_value_ids', 'project_id.composite_row_ids', 'project_id.form_value_ids.field_id.phase_id', 'project_id.composite_row_ids.field_id.phase_id')
     def _compute_filtered_values(self):
         for rec in self:
             if rec.project_id and rec.phase_id:
-                rec.form_value_ids = rec.project_id.form_value_ids.filtered(lambda v: v.field_id.phase_id.id == rec.phase_id.id)
-                rec.composite_row_ids = rec.project_id.composite_row_ids.filtered(lambda r: r.field_id.phase_id.id == rec.phase_id.id)
+                values = rec.project_id.form_value_ids.filtered(lambda v: not v.field_id.phase_id or v.field_id.phase_id.id == rec.phase_id.id)
+                rows = rec.project_id.composite_row_ids.filtered(lambda r: not r.field_id.phase_id or r.field_id.phase_id.id == rec.phase_id.id)
+                rec.form_value_ids = [(6, 0, values.ids)]
+                rec.composite_row_ids = [(6, 0, rows.ids)]
             else:
-                rec.form_value_ids = False
-                rec.composite_row_ids = False
+                rec.form_value_ids = [(5, 0, 0)]
+                rec.composite_row_ids = [(5, 0, 0)]
     
     tutor_id = fields.Many2one(
         'res.users', 
