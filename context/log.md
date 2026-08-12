@@ -113,3 +113,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Corrección de Eventos de Selección y Captura de Valores en Formulario Dinámico
 * Se añadieron las funciones onSimpleInput y onSimpleSelectionChange en dynamic_project_form.js para actualizar de forma reactiva y directa el objeto state.values[field.id] al interactuar con campos de selección (Sector, Sub-sector, etc.), resolviendo el falso positivo de campos vacíos al enviar a revisión.
+
+
+## [2026-08-11] Persistencia de Todos los Campos de la Fase para Evaluación del Tutor
+* Se modificó submit_form_data en project_form_controller.py para forzar la creación de un registro slide.project.form.value para absolutamente todos los campos no compuestas de la fase activa (incluso si no fueron enviados en el payload). Además, se ajustó display_value en slide_project_form.py para retornar (Sin Respuesta) en casillas vacías.
