@@ -97,3 +97,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Guía de Diagnóstico y Solución para Error de Columna Tras Git Pull
 * Se creó context/odoo_module_upgrade_troubleshooting.md documentando la causa raíz del error UndefinedColumn: project_template_id y los comandos para actualizar el módulo custom_quiz_elearning en entornos de Calidad/Producción.
+
+
+## [2026-08-11] Inclusión de Pestaña Opciones de Selección en Formulario de Columnas Compuestas
+* Se añadió el notebook con la pestaña Opciones de Selección (option_ids) en la vista de formulario modal de slide.project.form.composite.column para permitir agregar y gestionar opciones cuando el tipo de columna es Lista Desplegable.
