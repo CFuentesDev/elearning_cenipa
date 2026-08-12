@@ -229,7 +229,7 @@ class SlideProjectDeliverable(models.Model):
     def _compute_filtered_values(self):
         for rec in self:
             if rec.project_id and rec.phase_id:
-                template = rec.project_id.form_template_id
+                template = rec.project_id.form_template_id or (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id)
                 if template:
                     phase_fields = self.env['slide.project.form.field'].sudo().search([
                         ('template_id', '=', template.id),
