@@ -579,6 +579,16 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
         }
 
+        onSimpleInput(ev, fieldId) {
+            this.state.values[fieldId] = ev.target.value;
+            this.markDirty();
+        }
+
+        onSimpleSelectionChange(ev, fieldId) {
+            this.state.values[fieldId] = ev.target.value;
+            this.markDirty();
+        }
+
         async submitNativeData() {
             this.state.saving = true;
             this.state.successMessage = null;
@@ -884,7 +894,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-id="'field_' + field.id"
                                        t-att-required="field.required ? 'required' : undefined"
                                        t-att-disabled="state.isReadonly"
-                                       t-on-input="() => this.markDirty()"
+                                       t-on-input="(ev) => this.onSimpleInput(ev, field.id)"
+                                       t-att-value="state.values[field.id] || ''"
                                        t-model="state.values[field.id]" placeholder="Escribe aquí..." />
                             </t>
 
@@ -894,7 +905,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                           t-att-id="'field_' + field.id"
                                           t-att-required="field.required ? 'required' : undefined"
                                           t-att-disabled="state.isReadonly"
-                                          t-on-input="() => this.markDirty()"
+                                          t-on-input="(ev) => this.onSimpleInput(ev, field.id)"
                                           t-model="state.values[field.id]" placeholder="Detalla aquí la información..."></textarea>
                             </t>
 
@@ -905,7 +916,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-id="'field_' + field.id"
                                        t-att-required="field.required ? 'required' : undefined"
                                        t-att-disabled="state.isReadonly"
-                                       t-on-input="() => this.markDirty()"
+                                       t-on-input="(ev) => this.onSimpleInput(ev, field.id)"
+                                       t-att-value="state.values[field.id] || ''"
                                        t-model="state.values[field.id]" placeholder="0" />
                             </t>
 
@@ -923,11 +935,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                         t-att-id="'field_' + field.id"
                                         t-att-required="field.required ? 'required' : undefined"
                                         t-att-disabled="state.isReadonly"
-                                        t-on-change="() => this.markDirty()"
-                                        t-model="state.values[field.id]">
-                                    <option value="" disabled="" selected="">Seleccione una opción...</option>
+                                        t-on-change="(ev) => this.onSimpleSelectionChange(ev, field.id)"
+                                        t-att-value="state.values[field.id] || ''">
+                                    <option value="">Seleccione una opción...</option>
                                     <t t-foreach="field.options" t-as="opt" t-key="opt.id">
-                                        <option t-att-value="opt.id"><t t-esc="opt.name"/></option>
+                                        <option t-att-value="opt.id" t-att-selected="state.values[field.id] == opt.id ? 'selected' : undefined">
+                                            <t t-esc="opt.name"/>
+                                        </option>
                                     </t>
                                 </select>
                             </t>
