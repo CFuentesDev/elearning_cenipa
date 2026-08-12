@@ -347,6 +347,32 @@ class ProjectFormController(http.Controller):
         if native_vals:
             project.write(native_vals)
 
+        # Garantizar que todos los campos no compuestas de la fase activa tengan un registro en slide.project.form.value
+        target_phase = phase or project.phase_id
+        if target_phase and project.form_template_id:
+            all_phase_fields = request.env['slide.project.form.field'].sudo().search([
+                ('template_id', '=', project.form_template_id.id),
+                ('phase_id', '=', target_phase.id),
+                ('field_type', '!=', 'composite')
+            ])
+            for f in all_phase_fields:
+                f_id_str = str(f.id)
+                if f_id_str not in data:
+                    existing = request.env['slide.project.form.value'].sudo().search([
+                        ('project_id', '=', project.id),
+                        ('field_id', '=', f.id)
+                    ], limit=1)
+                    if not existing:
+                        request.env['slide.project.form.value'].sudo().create({
+                            'project_id': project.id,
+                            'field_id': f.id,
+                            'value_char': "",
+                            'value_text': "",
+                            'value_integer': 0,
+                            'value_float': 0.0,
+                            'value_selection_id': False
+                        })
+
         if composite_data:
             for field_id_str, rows in composite_data.items():
                 try:

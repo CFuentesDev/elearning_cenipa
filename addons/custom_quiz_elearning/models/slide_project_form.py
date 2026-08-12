@@ -126,19 +126,19 @@ class SlideProjectFormValue(models.Model):
         for rec in self:
             f_type = rec.field_id.field_type
             if f_type == 'char':
-                rec.display_value = rec.value_char or ""
+                rec.display_value = rec.value_char or "(Sin Respuesta)"
             elif f_type == 'text':
-                rec.display_value = rec.value_text or ""
+                rec.display_value = rec.value_text or "(Sin Respuesta)"
             elif f_type == 'integer':
-                rec.display_value = str(rec.value_integer) if rec.value_integer else "0"
+                rec.display_value = str(rec.value_integer) if rec.value_integer is not False and rec.value_integer is not None else "0"
             elif f_type == 'float':
-                rec.display_value = str(rec.value_float) if rec.value_float else "0.0"
+                rec.display_value = str(rec.value_float) if rec.value_float is not False and rec.value_float is not None else "0.0"
             elif f_type == 'selection':
-                rec.display_value = rec.value_selection_id.name if rec.value_selection_id else ""
+                rec.display_value = rec.value_selection_id.name if rec.value_selection_id else "(Sin Respuesta)"
             elif f_type == 'date':
-                rec.display_value = str(rec.value_date) if rec.value_date else ""
+                rec.display_value = str(rec.value_date) if rec.value_date else "(Sin Respuesta)"
             else:
-                rec.display_value = ""
+                rec.display_value = "(Sin Respuesta)"
 
     @api.model
     def _get_models(self):
