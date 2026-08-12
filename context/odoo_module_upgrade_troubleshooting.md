@@ -27,10 +27,10 @@ Ejecutar el comando de actualización del módulo `custom_quiz_elearning` especi
 
 ```bash
 # Si Odoo se ejecuta dentro de un contenedor Docker (ej. cenipa-web-1):
-docker exec -it cenipa-web-1 odoo -u custom_quiz_elearning -d main --stop-after-init
+docker exec -it cenipa-web-1 odoo -c /etc/odoo/odoo.conf -u custom_quiz_elearning -d main --stop-after-init
 
-# O si se ejecuta como servicio en el servidor host:
-odoo -c /etc/odoo/odoo.conf -u custom_quiz_elearning -d main --stop-after-init
+# O si se requiere especificar credenciales explícitas de la BD:
+docker exec -it cenipa-web-1 odoo -c /etc/odoo/odoo.conf --db_host db --db_user odoo --db_password odoo -u custom_quiz_elearning -d main --stop-after-init
 ```
 
 Luego, reiniciar el servicio/contenedor de Odoo:
