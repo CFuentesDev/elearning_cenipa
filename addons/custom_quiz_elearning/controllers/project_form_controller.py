@@ -173,7 +173,22 @@ class ProjectFormController(http.Controller):
             ('field_id', 'in', fetch_field_ids)
         ])
         
-        values = {}
+        values = {
+            'start_date': str(project.start_date) if project.start_date else '',
+            'funding_source': project.funding_source or '',
+            'currency_id': project.currency_id.id if project.currency_id else '',
+            'total_amount_current_year': project.total_amount_current_year or 0.0,
+            'transformation_id': project.transformation_id.id if project.transformation_id else '',
+            'historic_alignment_axis_id': project.historic_alignment_axis_id.id if project.historic_alignment_axis_id else '',
+            'strategic_impulse_line_id': project.strategic_impulse_line_id.id if project.strategic_impulse_line_id else '',
+            'action_focus_id': project.action_focus_id.id if project.action_focus_id else '',
+            'state_id': project.state_id.id if project.state_id else '',
+            'municipality_id': project.municipality_id.id if project.municipality_id else '',
+            'parish_id': project.parish_id.id if project.parish_id else '',
+            'commune_code': project.commune_code or '',
+            'commune_name': project.commune_name or '',
+            'commune_location': project.commune_location or ''
+        }
         feedback = {}
         for val in existing_values:
             if val.field_id.field_type == 'char':
@@ -256,8 +271,37 @@ class ProjectFormController(http.Controller):
             return {'success': False, 'error': err_msg}
 
         phase = None
+        native_field_names = [
+            'start_date', 'funding_source', 'currency_id', 'total_amount_current_year',
+            'transformation_id', 'historic_alignment_axis_id', 'strategic_impulse_line_id',
+            'action_focus_id', 'state_id', 'municipality_id', 'parish_id',
+            'commune_code', 'commune_name', 'commune_location'
+        ]
+        native_vals = {}
+
         for field_id_str, val in data.items():
-            field_id = int(field_id_str)
+            if field_id_str in native_field_names:
+                if field_id_str in ['transformation_id', 'historic_alignment_axis_id', 'strategic_impulse_line_id', 'action_focus_id', 'state_id', 'municipality_id', 'parish_id', 'currency_id']:
+                    try:
+                        native_vals[field_id_str] = int(val) if val else False
+                    except (ValueError, TypeError):
+                        native_vals[field_id_str] = False
+                elif field_id_str == 'total_amount_current_year':
+                    try:
+                        native_vals[field_id_str] = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
+                    except (ValueError, TypeError):
+                        native_vals[field_id_str] = 0.0
+                elif field_id_str == 'start_date':
+                    native_vals[field_id_str] = val if val else False
+                else:
+                    native_vals[field_id_str] = str(val) if val else ""
+                continue
+
+            try:
+                field_id = int(field_id_str)
+            except (ValueError, TypeError):
+                continue
+
             field = request.env['slide.project.form.field'].sudo().browse(field_id)
             if not field.exists():
                 continue
@@ -300,9 +344,15 @@ class ProjectFormController(http.Controller):
             else:
                 request.env['slide.project.form.value'].sudo().create(val_dict)
 
+        if native_vals:
+            project.write(native_vals)
+
         if composite_data:
             for field_id_str, rows in composite_data.items():
-                field_id = int(field_id_str)
+                try:
+                    field_id = int(field_id_str)
+                except (ValueError, TypeError):
+                    continue
                 field = request.env['slide.project.form.field'].sudo().browse(field_id)
                 if not field.exists() or field.field_type != 'composite':
                     continue
