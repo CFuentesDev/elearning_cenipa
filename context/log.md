@@ -125,3 +125,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Refinamiento de Validación de Campos Obligatorios y Manejo de Excepciones RPC
 * Se ajustó la comprobación de campos requeridos por tipo específico en project_form_controller.py para evitar interferencia de valores por defecto de enteros y flotantes. Asimismo, se mejoró la captura de excepciones en dynamic_project_form.js para reportar el mensaje detallado devuelto por la API.
+
+
+## [2026-08-11] Formateo de Errores JS y Mantenimiento de Visibilidad del Formulario
+* Se creó la función formatErrorMessage en dynamic_project_form.js para convertir objetos de error JSON-RPC en cadenas de texto legibles evitando el texto [object Object]. Además, se mantuvo el formulario visible bajo la alerta de error.
