@@ -10,6 +10,8 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 ## Consultas de Mantenimiento y Auditoría
 - **[Diagnóstico y Corrección de Quizzes sin Calificación por Video Previo](quiz_video_fix.md):**
   Fórmula y scripts ORM / SQL para identificar y resetear participantes con `completed = True` en lecciones de video a las que se les añadió quiz posteriormente sin haber presentado la evaluación.
+- **[Solución a Columna Inexistente tras git pull en Odoo](odoo_module_upgrade_troubleshooting.md):**
+  Instrucciones para resolver `UndefinedColumn: column slide_channel.project_template_id does not exist` mediante la actualización del módulo `custom_quiz_elearning` en servidores de calidad/producción.
 
 ## Registro de Cambios
 - Ver [log.md](file:///home/cfuentesdev/Documents/cenipa/context/log.md)

@@ -93,3 +93,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Creación de Script XML-RPC y Carga de Plantilla de Proyecto
 * Se creó y ejecutó con éxito addons/load_template_xmlrpc.py para estructurar y cargar la Plantilla Oficial: Proyecto de Diplomado con 5 fases, 28 campos dinámicos y tablas compuestas en Odoo mediante el puerto XML-RPC 9069.
+
+
+## [2026-08-11] Guía de Diagnóstico y Solución para Error de Columna Tras Git Pull
+* Se creó context/odoo_module_upgrade_troubleshooting.md documentando la causa raíz del error UndefinedColumn: project_template_id y los comandos para actualizar el módulo custom_quiz_elearning en entornos de Calidad/Producción.
