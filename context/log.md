@@ -141,3 +141,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Instanciación Automática de Preguntas Faltantes al Computar Entregables
 * Se añadió dentro de _compute_filtered_values en slide_project.py la verificación y creación automática de registros slide.project.form.value para cualquier pregunta no respondida de la fase. Esto garantiza que al abrir un entregable existente en el backend aparezcan la totalidad de los campos.
+
+
+## [2026-08-11] Agregado Fallback de Plantilla y Script de Actualización para Entregables Existentes
+* Se añadió en _compute_filtered_values de slide_project.py el fallback a channel_id.project_template_id para proyectos donde form_template_id no estuviese asignado explícitamente, garantizando que el auto-poblado de campos vacíos funcione en todos los entregables. Se proveyó el comando odoo shell para recomputar entregables existentes en producción.
