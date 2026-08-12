@@ -344,7 +344,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 });
 
                 if (!saveResult.success) {
-                    this.state.error = saveResult.error || "Error al guardar los datos antes de enviar.";
+                    this.state.error = this.formatErrorMessage(saveResult.error || "Error al guardar los datos antes de enviar.");
                     return;
                 }
 
@@ -363,19 +363,11 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                         window.location.reload();
                     }, 2000);
                 } else {
-                    this.state.error = deliverResult.error || "Error al enviar la fase a revisión.";
+                    this.state.error = this.formatErrorMessage(deliverResult.error || "Error al enviar la fase a revisión.");
                 }
             } catch (error) {
                 console.error("Error submitting deliverable:", error);
-                let errMsg = "Error al enviar la fase a revisión.";
-                if (error && error.data && error.data.message) {
-                    errMsg = error.data.message;
-                } else if (error && error.message) {
-                    errMsg = error.message;
-                } else if (typeof error === 'string') {
-                    errMsg = error;
-                }
-                this.state.error = errMsg;
+                this.state.error = this.formatErrorMessage(error);
             } finally {
                 this.state.saving = false;
             }
@@ -584,6 +576,24 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 this.state.values.parish_id = '';
                 this.state.options.parishes = [];
                 if (val) await this.loadDependent('parish_id');
+            }
+        }
+
+        formatErrorMessage(err) {
+            if (!err) return "Error en la operación.";
+            if (typeof err === 'string') return err;
+            if (err.data && err.data.message) {
+                if (typeof err.data.message === 'string') return err.data.message;
+                if (err.data.message.message && typeof err.data.message.message === 'string') return err.data.message.message;
+            }
+            if (err.message && typeof err.message === 'string') return err.message;
+            if (err.error && err.error.data && err.error.data.message) {
+                return err.error.data.message;
+            }
+            try {
+                return JSON.stringify(err);
+            } catch (e) {
+                return String(err);
             }
         }
 
@@ -817,7 +827,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 <span class="font-weight-bold"><t t-esc="state.error"/></span>
             </div>
 
-            <form t-if="!state.loading and !state.error">
+            <form t-if="!state.loading">
                 <div t-if="state.schema.length === 0" class="alert custom-alert-info shadow-sm border-0">
                     <i class="fa fa-info-circle mr-2"></i> No hay campos configurados para esta fase en la plantilla del curso.
                 </div>
