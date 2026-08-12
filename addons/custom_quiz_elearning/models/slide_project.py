@@ -275,26 +275,28 @@ class SlideProjectDeliverable(models.Model):
 
     def write(self, vals):
         campos_correccion = ['state', 'observations', 'corrected_file_data', 'corrected_file_name']
+        is_tutor_action = any(campo in vals for campo in campos_correccion)
         
-        if any(campo in vals for campo in campos_correccion):
+        if is_tutor_action:
             vals['tutor_id'] = self.env.user.id
                 
         res = super(SlideProjectDeliverable, self).write(vals)
         
-        for record in self:
-            if record.state in ['needs_modification', 'approved']:
-                missing_comments = False
-                for v in record.form_value_ids:
-                    if not v.is_approved and not v.tutor_comment:
-                        missing_comments = True
-                        break
-                if not missing_comments:
-                    for r in record.composite_row_ids:
-                        if not r.is_approved and not r.tutor_comment:
+        if is_tutor_action:
+            for record in self:
+                if record.state in ['needs_modification', 'approved']:
+                    missing_comments = False
+                    for v in record.form_value_ids:
+                        if not v.is_approved and not v.tutor_comment:
                             missing_comments = True
                             break
-                if missing_comments:
-                    raise ValidationError('Para calificar el entregable, es obligatorio colocar un "Comentario" en todas las líneas o tablas que NO estén marcadas como "Aprobadas".')
+                    if not missing_comments:
+                        for r in record.composite_row_ids:
+                            if not r.is_approved and not r.tutor_comment:
+                                missing_comments = True
+                                break
+                    if missing_comments:
+                        raise ValidationError('Para calificar el entregable, es obligatorio colocar un "Comentario" en todas las líneas o tablas que NO estén marcadas como "Aprobadas".')
         
         if 'state' in vals and vals['state'] == 'approved':
             for record in self:
