@@ -117,3 +117,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Persistencia de Todos los Campos de la Fase para Evaluación del Tutor
 * Se modificó submit_form_data en project_form_controller.py para forzar la creación de un registro slide.project.form.value para absolutamente todos los campos no compuestas de la fase activa (incluso si no fueron enviados en el payload). Además, se ajustó display_value en slide_project_form.py para retornar (Sin Respuesta) en casillas vacías.
+
+
+## [2026-08-11] Corrección de Error TypeError onSimpleSelectionChange en QWeb Template
+* Se eliminaron las llamadas t-on-change y t-on-input con funciones flecha en la plantilla QWeb de dynamic_project_form.js que causaban que OWL intentara buscar el método en la variable local del bucle (this_244) en lugar del componente. Se restableció t-model limpio de OWL.
