@@ -121,3 +121,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Corrección de Error TypeError onSimpleSelectionChange en QWeb Template
 * Se eliminaron las llamadas t-on-change y t-on-input con funciones flecha en la plantilla QWeb de dynamic_project_form.js que causaban que OWL intentara buscar el método en la variable local del bucle (this_244) en lugar del componente. Se restableció t-model limpio de OWL.
+
+
+## [2026-08-11] Refinamiento de Validación de Campos Obligatorios y Manejo de Excepciones RPC
+* Se ajustó la comprobación de campos requeridos por tipo específico en project_form_controller.py para evitar interferencia de valores por defecto de enteros y flotantes. Asimismo, se mejoró la captura de excepciones en dynamic_project_form.js para reportar el mensaje detallado devuelto por la API.
