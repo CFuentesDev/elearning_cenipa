@@ -101,3 +101,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Inclusión de Pestaña Opciones de Selección en Formulario de Columnas Compuestas
 * Se añadió el notebook con la pestaña Opciones de Selección (option_ids) en la vista de formulario modal de slide.project.form.composite.column para permitir agregar y gestionar opciones cuando el tipo de columna es Lista Desplegable.
+
+
+## [2026-08-11] Corrección de Guardado y Carga de Campos Nativas en Form Builder
+* Se corrigió en project_form_controller.py la conversión de IDs de campo con try-except y la persistencia de campos nativos de slide.project (fecha, ubicación, 7T, etc.) en submit_form_data y su recuperación en get_form_schema.
