@@ -109,3 +109,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Corrección de Enlace de Valores y Filas en Entregables del Proyecto
 * Se actualizó la función _compute_filtered_values en slide_project.py usando tuplas Many2many (6, 0, ids) y recomputando automáticamente los entregables al guardar y enviar formularios en project_form_controller.py. También se corrigió el enlace author_id a res.users.
+
+
+## [2026-08-11] Corrección de Eventos de Selección y Captura de Valores en Formulario Dinámico
+* Se añadieron las funciones onSimpleInput y onSimpleSelectionChange en dynamic_project_form.js para actualizar de forma reactiva y directa el objeto state.values[field.id] al interactuar con campos de selección (Sector, Sub-sector, etc.), resolviendo el falso positivo de campos vacíos al enviar a revisión.
