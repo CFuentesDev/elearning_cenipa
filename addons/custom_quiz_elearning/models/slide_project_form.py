@@ -93,6 +93,7 @@ class SlideProjectFormCompositeColumn(models.Model):
     correlative_field_id = fields.Many2one('slide.project.form.field', string='Tabla Origen (Correlativa)', domain="[('field_type', '=', 'composite')]")
     correlative_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna Origen (Correlativa)', domain="[('field_id', '=', correlative_field_id)]")
     
+    required = fields.Boolean(string='Obligatorio', default=False)
     option_ids = fields.One2many('slide.project.form.field.option', 'column_id', string='Opciones (Lista)')
 
 # Modelos para Almacenar Respuestas

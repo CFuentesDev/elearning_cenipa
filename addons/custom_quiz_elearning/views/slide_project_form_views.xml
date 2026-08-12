@@ -91,6 +91,7 @@
                                                         <group>
                                                             <field name="name"/>
                                                             <field name="column_type"/>
+                                                            <field name="required"/>
                                                         </group>
                                                         <group>
                                                             <field name="target_model_id" attrs="{'invisible': [('column_type', '!=', 'many2one')], 'required': [('column_type', '=', 'many2one')]}"/>

@@ -458,6 +458,43 @@ class ProjectFormController(http.Controller):
         
         if existing and existing.state in ['delivered', 'approved']:
             return {'success': False, 'error': 'Esta fase ya fue enviada a revisión'}
+
+        # Validar campos obligatorios de la fase activa
+        required_fields = request.env['slide.project.form.field'].sudo().search([
+            ('template_id', '=', project.form_template_id.id),
+            ('phase_id', '=', phase.id),
+            ('required', '=', True)
+        ])
+
+        missing_fields = []
+        for field in required_fields:
+            if field.field_type == 'composite':
+                rows = request.env['slide.project.form.composite.row'].sudo().search([
+                    ('project_id', '=', project.id),
+                    ('field_id', '=', field.id)
+                ])
+                if not rows:
+                    missing_fields.append(f'"{field.name}" (Tabla sin registros)')
+                else:
+                    req_cols = field.column_ids.filtered(lambda c: c.required)
+                    for r_idx, row in enumerate(rows, start=1):
+                        for col in req_cols:
+                            cell = request.env['slide.project.form.composite.cell'].sudo().search([
+                                ('row_id', '=', row.id),
+                                ('column_id', '=', col.id)
+                            ], limit=1)
+                            if not cell or (not cell.value_char and cell.value_integer is False and cell.value_float is False and not cell.value_selection_id and not cell.value_reference):
+                                missing_fields.append(f'Columna "{col.name}" en la fila {r_idx} de "{field.name}"')
+            else:
+                val = request.env['slide.project.form.value'].sudo().search([
+                    ('project_id', '=', project.id),
+                    ('field_id', '=', field.id)
+                ], limit=1)
+                if not val or (not val.value_char and not val.value_text and val.value_integer is False and val.value_float is False and not val.value_selection_id):
+                    missing_fields.append(f'"{field.name}"')
+
+        if missing_fields:
+            return {'success': False, 'error': 'No se puede enviar a revisión. Los siguientes campos son obligatorios: %s' % ', '.join(missing_fields)}
             
         import base64
         import datetime

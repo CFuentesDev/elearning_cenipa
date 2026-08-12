@@ -299,6 +299,41 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             this.state.error = null;
 
             try {
+                // Validar campos requeridos en la fase actual antes de enviar
+                const missingRequired = [];
+                for (const field of this.state.schema) {
+                    if (field.required) {
+                        if (field.type === 'composite') {
+                            const rows = this.state.compositeValues[field.id];
+                            if (!rows || rows.length === 0) {
+                                missingRequired.push(`"${field.name}" (Debe agregar al menos una fila)`);
+                            } else {
+                                const reqCols = (field.columns || []).filter(c => c.required);
+                                for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+                                    const row = rows[rIdx];
+                                    for (const col of reqCols) {
+                                        const cellVal = row.cells ? row.cells[col.id] : null;
+                                        if (cellVal === null || cellVal === undefined || String(cellVal).trim() === '') {
+                                            missingRequired.push(`Columna "${col.name}" en la fila ${rIdx + 1} de "${field.name}"`);
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            const val = this.state.values[field.id];
+                            if (val === null || val === undefined || String(val).trim() === '') {
+                                missingRequired.push(`"${field.name}"`);
+                            }
+                        }
+                    }
+                }
+
+                if (missingRequired.length > 0) {
+                    this.state.error = `No se puede enviar a revisión. Los siguientes campos son obligatorios: ${missingRequired.join(', ')}`;
+                    this.state.saving = false;
+                    return;
+                }
+
                 // First, save the form data
                 const dataPayload = JSON.parse(JSON.stringify(this.state.values));
                 const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
