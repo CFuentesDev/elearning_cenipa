@@ -1,12 +1,30 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781447
+    // CACHE_BUST_ID: 1781449
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
     const { Component, tags } = owl;
     const { xml } = tags;
     const { useState, onWillStart } = owl.hooks;
+
+    function formatErrorMessage(err) {
+        if (!err) return "Error en la operación.";
+        if (typeof err === 'string') return err;
+        if (err.data && err.data.message) {
+            if (typeof err.data.message === 'string') return err.data.message;
+            if (err.data.message.message && typeof err.data.message.message === 'string') return err.data.message.message;
+        }
+        if (err.message && typeof err.message === 'string') return err.message;
+        if (err.error && err.error.data && err.error.data.message) {
+            return err.error.data.message;
+        }
+        try {
+            return JSON.stringify(err);
+        } catch (e) {
+            return String(err);
+        }
+    }
 
     class DynamicProjectForm extends Component {
         setup() {
@@ -344,7 +362,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 });
 
                 if (!saveResult.success) {
-                    this.state.error = this.formatErrorMessage(saveResult.error || "Error al guardar los datos antes de enviar.");
+                    this.state.error = formatErrorMessage(saveResult.error || "Error al guardar los datos antes de enviar.");
                     return;
                 }
 
@@ -363,11 +381,11 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                         window.location.reload();
                     }, 2000);
                 } else {
-                    this.state.error = this.formatErrorMessage(deliverResult.error || "Error al enviar la fase a revisión.");
+                    this.state.error = formatErrorMessage(deliverResult.error || "Error al enviar la fase a revisión.");
                 }
             } catch (error) {
                 console.error("Error submitting deliverable:", error);
-                this.state.error = this.formatErrorMessage(error);
+                this.state.error = formatErrorMessage(error);
             } finally {
                 this.state.saving = false;
             }
