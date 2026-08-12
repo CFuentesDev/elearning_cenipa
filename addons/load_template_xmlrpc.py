@@ -6,38 +6,42 @@ Carga la 'Plantilla Oficial: Proyecto de Diplomado' con sus 5 Fases y todos sus 
 """
 
 import sys
+import os
+import argparse
 import xmlrpc.client
 import logging
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 logger = logging.getLogger(__name__)
 
-# Configuración de Conexión XML-RPC
-URL = 'http://localhost:9069'
-DB = 'main'
-USER = 'main'
-PASSWORD = 'admin_password_123'
+def parse_args():
+    parser = argparse.ArgumentParser(description='Carga la plantilla de proyecto en Odoo vía XML-RPC.')
+    parser.add_argument('--url', default=os.getenv('ODOO_URL', 'http://localhost:9069'), help='URL del servidor Odoo (default: http://localhost:9069)')
+    parser.add_argument('--db', default=os.getenv('ODOO_DB', 'main'), help='Nombre de la base de datos (default: main)')
+    parser.add_argument('--user', default=os.getenv('ODOO_USER', 'main'), help='Usuario de Odoo (default: main)')
+    parser.add_argument('--password', default=os.getenv('ODOO_PASSWORD', 'admin_password_123'), help='Contraseña de usuario de Odoo')
+    return parser.parse_args()
 
-def connect():
-    logger.info(f"Conectando a {URL} (DB: {DB}, User: {USER})...")
-    common = xmlrpc.client.ServerProxy(f'{URL}/xmlrpc/2/common')
-    uid = common.authenticate(DB, USER, PASSWORD, {})
+def connect(url, db, user, password):
+    logger.info(f"Conectando a {url} (DB: {db}, User: {user})...")
+    common = xmlrpc.client.ServerProxy(f'{url}/xmlrpc/2/common')
+    uid = common.authenticate(db, user, password, {})
     if not uid:
         logger.error("Error de autenticación en Odoo XML-RPC. Verifique credenciales.")
         sys.exit(1)
     logger.info(f"Autenticado exitosamente en Odoo via XML-RPC. UID: {uid}")
-    models = xmlrpc.client.ServerProxy(f'{URL}/xmlrpc/2/object')
+    models = xmlrpc.client.ServerProxy(f'{url}/xmlrpc/2/object')
     return uid, models
 
-def run_xmlrpc_load():
-    uid, models = connect()
+def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', password='admin_password_123'):
+    uid, models = connect(url, db, user, password)
 
     def execute(model, method, args=None, kwargs=None):
         if args is None:
             args = []
         if kwargs is None:
             kwargs = {}
-        return models.execute_kw(DB, uid, PASSWORD, model, method, args, kwargs)
+        return models.execute_kw(db, uid, password, model, method, args, kwargs)
 
     # 1. Obtener Canal (Curso)
     channels = execute('slide.channel', 'search_read', [[('name', 'ilike', 'prueba')]], {'fields': ['id', 'name'], 'limit': 1})
@@ -282,4 +286,5 @@ def run_xmlrpc_load():
     logger.info("==========================================")
 
 if __name__ == '__main__':
-    run_xmlrpc_load()
+    args = parse_args()
+    run_xmlrpc_load(url=args.url, db=args.db, user=args.user, password=args.password)
