@@ -229,6 +229,25 @@ class SlideProjectDeliverable(models.Model):
     def _compute_filtered_values(self):
         for rec in self:
             if rec.project_id and rec.phase_id:
+                template = rec.project_id.form_template_id
+                if template:
+                    phase_fields = self.env['slide.project.form.field'].sudo().search([
+                        ('template_id', '=', template.id),
+                        ('phase_id', '=', rec.phase_id.id),
+                        ('field_type', '!=', 'composite')
+                    ])
+                    existing_field_ids = rec.project_id.form_value_ids.mapped('field_id.id')
+                    for f in phase_fields:
+                        if f.id not in existing_field_ids:
+                            self.env['slide.project.form.value'].sudo().create({
+                                'project_id': rec.project_id.id,
+                                'field_id': f.id,
+                                'value_char': "",
+                                'value_text': "",
+                                'value_integer': 0,
+                                'value_float': 0.0,
+                                'value_selection_id': False
+                            })
                 values = rec.project_id.form_value_ids.filtered(lambda v: not v.field_id.phase_id or v.field_id.phase_id.id == rec.phase_id.id)
                 rows = rec.project_id.composite_row_ids.filtered(lambda r: not r.field_id.phase_id or r.field_id.phase_id.id == rec.phase_id.id)
                 rec.form_value_ids = [(6, 0, values.ids)]
