@@ -1,0 +1,95 @@
+# Context Log
+
+Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
+
+
+
+## [2026-08-11] Diagnóstico y Corrección de Quizzes en Lecciones de Video
+* Documentada consulta ORM y SQL para identificar participantes con video completado y quiz pendiente por asignación posterior.
+
+
+## [2026-08-11] Optimización Consulta SQL Grafana
+* Actualizada consulta SQL de Grafana para partir de slide_channel_partner con LEFT JOIN a slide_quiz_grade e incluir el 100% de estudiantes inscritos.
+
+
+## [2026-08-11] Unificación de Participantes mediante CTE UNION
+* Actualizada consulta SQL de Grafana mediante UNION entre slide_channel_partner y slide_slide_partner para capturar al 100% de los estudiantes del tablero Participantes por Estado.
+
+
+## [2026-08-11] Corrección de Filtrado de Grafana (Caso DAVID ALCOCER)
+* Agregada prevención contra variables 'All' o vacías en Grafana y vinculación con slide_enroll_request para evitar filtrados de estudiantes.
+
+
+## [2026-08-11] Diagnóstico de Registro Específico (DAVID ALCOCER)
+* Añadidos scripts SQL de diagnóstico atómico para auditar partner_id, channel_id y estado de DAVID ALCOCER directamente en PostgreSQL.
+
+
+## [2026-08-11] Soporte Multi-curso en Grafana (Agrupamiento por partner_id)
+* Sustituido agrupamiento por (partner_id, channel_id) a (partner_id) para evitar registros omitidos en estudiantes inscritos en múltiples cursos.
+
+
+## [2026-08-11] Consulta basada directamente en slide_slide_partner
+* Cambiado el origen de la consulta a slide_slide_partner para garantizar paridad 100% de registros con el panel de Interacciones por Estado.
+
+
+## [2026-08-11] Ajuste de Promedio sobre 20 y Clasificación por Curso en Grafana
+* Documentada consulta SQL con AVG(sqg.grade) para escala de 0 a 20 y filtrado explícito por sc.name para evitar filas duplicadas entre cursos.
+
+
+## [2026-08-11] Unión Definitiva CTE e Integración Promedio sobre 20
+* Combinada la tabla course_participants (slide_channel_partner UNION slide_slide_partner) con AVG(sqg.grade) para reflejar los 9 participantes del tablero superior.
+
+
+## [2026-08-11] Consulta Multi-Curso Flexible Grafana
+* Permitido el valor 'Todos' en variable $Curso para desplegar a los participantes en sus respectivos cursos correspondientes.
+
+
+## [2026-08-11] Consulta Grafana sin cláusula WHERE
+* Eliminadas todas las condiciones WHERE para listar el 100% de estudiantes de todos los cursos y estados.
+
+
+## [2026-08-11] Inclusión de Participantes Sin Estado (Caso DAVID ALCOCER)
+* Agregada condición OR rgs.name IS NULL para preservar a participantes sin estado asignado en Odoo cuando se filtra por región en Grafana.
+
+
+## [2026-08-11] Integración res_users.custom_state_id en Grafana
+* Identificado que el estado en CENIPA se almacena en res_users.custom_state_id; integrada vinculación COALESCE(ru.custom_state_id, rp.state_id) para paridad completa de estados.
+
+
+## [2026-08-11] Integración FiltroEdad en Consulta Grafana
+* Añadida la condición $FiltroEdad calculando la edad con EXTRACT(YEAR FROM AGE(COALESCE(ru.custom_dob, rp.user_dob))).
+
+
+## [2026-08-11] Corrección de Sintaxis SQL 42601 Grafana
+* Sustituido el operador desentrecomillado :raw por la comprobación explícita 'Todos' IN ($FiltroEdad) para evitar errores cerca de la palabra 'de'.
+
+
+## [2026-08-11] Consulta Nativa Grafana PostgreSQL con FiltroEdad
+* Documentada la consulta SQL usando las variables nativas $Curso, $Estado y $FiltroEdad para la fuente de datos PostgreSQL en Grafana.
+
+
+## [2026-08-11] Solución Error 42601 con :singlequote en Grafana
+* Aplicado el formateador ${Curso:singlequote} y ${Estado:singlequote} para obligar a Grafana a entrecomillar los nombres de curso con la palabra 'de'.
+
+
+## [2026-08-11] Actualización FiltroEdad Multiformato Grafana
+* Añadida la condición CASE para mapear la edad en PostgreSQL a rangos (15-30, Jóvenes, 31-50, Adultos, 50+) comparada con ${FiltroEdad:singlequote}.
+
+
+## [2026-08-11] Integración Total de Variables Dashboard Grafana
+* Ajustadas las cláusulas WHERE para adoptar estrictamente la sintaxis de $Curso, $Estado, ${FiltroEdad:raw}, ${participante} y ${cedula} del panel de referencia.
+
+
+## [2026-08-11] Comparativa de Consultas Grafana (Top 3 vs General)
+* Asentadas las diferencias de lógica, filtrado de edad, CTE de participantes y cálculo de notas entre CalculoPromedios y la consulta general.
+
+
+## [2026-08-11] Corrección Consulta Gráfico Top 3 por Estado
+* Incorportadas las correcciones de ru.custom_state_id, course_participants, FiltroEdad, promedio sobre 20 y limpieza de cédula manteniendo la salida Candidato vs Promedio.
+
+## [2026-08-11] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-08-11] Creación de Script XML-RPC y Carga de Plantilla de Proyecto
+* Se creó y ejecutó con éxito addons/load_template_xmlrpc.py para estructurar y cargar la Plantilla Oficial: Proyecto de Diplomado con 5 fases, 28 campos dinámicos y tablas compuestas en Odoo mediante el puerto XML-RPC 9069.

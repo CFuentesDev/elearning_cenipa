@@ -11,3 +11,6 @@ odoo_csv_import/connection.conf
 data/*
 
 *.pyc
+.agents
+*.dump
+addons/scratch/

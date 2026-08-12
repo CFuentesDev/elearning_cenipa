@@ -879,7 +879,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                 <input type="text" class="form-control custom-input font-weight-bold text-success"
                                        t-att-id="'field_' + field.id"
                                        disabled="1"
-                                       t-att-value="this.getTableVerticalSum(field)" />
+                                       t-att-value="getTableVerticalSum(field)" />
                             </t>
 
                             <!-- Selection -->
@@ -990,13 +990,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
                                                                            disabled="1"
-                                                                           t-att-value="this.getHorizontalSum(row, field)"/>
+                                                                           t-att-value="getHorizontalSum(row, field)"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'computed_multiply'">
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
                                                                            disabled="1"
-                                                                           t-att-value="this.getHorizontalMultiply(row, field)"/>
+                                                                           t-att-value="getHorizontalMultiply(row, field)"/>
                                                                 </t>
                                                             </td>
                                                         </t>
@@ -1022,7 +1022,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                         </tbody>
                                         <tfoot class="bg-light border-top">
                                             <!-- Fila de Totales por Columna -->
-                                            <tr t-if="this.hasNumericColumn(field) and state.compositeValues[field.id] and state.compositeValues[field.id].length > 0" class="bg-white border-bottom font-weight-bold">
+                                            <tr t-if="hasNumericColumn(field) and state.compositeValues[field.id] and state.compositeValues[field.id].length > 0" class="bg-white border-bottom font-weight-bold">
                                                 <t t-foreach="field.columns" t-as="col" t-key="col.id">
                                                     <td class="p-2 align-middle" t-att-class="col_index === 0 ? 'text-left' : 'text-right'">
                                                         <t t-if="col_index === 0 and col.type !== 'float' and col.type !== 'integer' and col.type !== 'computed_sum_horizontal' and col.type !== 'computed_multiply'">
@@ -1030,7 +1030,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                         </t>
                                                         <t t-if="col.type === 'float' or col.type === 'integer' or col.type === 'computed_sum_horizontal' or col.type === 'computed_multiply'">
                                                             <span class="badge badge-light p-2 border font-weight-bold text-success" style="font-size: 0.9rem;">
-                                                                <t t-esc="this.getColumnVerticalTotal(field.id, col)"/>
+                                                                <t t-esc="getColumnVerticalTotal(field.id, col)"/>
                                                             </span>
                                                         </t>
                                                     </td>
