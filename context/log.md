@@ -133,3 +133,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Declaración Independiente de formatErrorMessage e Invalidación de Caché Asset JS
 * Se declaró formatErrorMessage como función libre fuera de la clase Componente e incrementó CACHE_BUST_ID en dynamic_project_form.js para evitar errores de contexto this.formatErrorMessage en navegadores con bundles JS en caché.
+
+
+## [2026-08-11] Delimitación de Regla de Validación de Comentarios Obligatorios en Entregables
+* Se modificó write() en SlideProjectDeliverable para condicionar la regla de Comentario obligatorio únicamente cuando la escritura provenga de acciones de corrección del tutor (is_tutor_action), evitando bloqueos ValidationError en guardados y re-cálculos automáticos del estudiante.
