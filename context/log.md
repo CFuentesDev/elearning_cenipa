@@ -129,3 +129,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Formateo de Errores JS y Mantenimiento de Visibilidad del Formulario
 * Se creó la función formatErrorMessage en dynamic_project_form.js para convertir objetos de error JSON-RPC en cadenas de texto legibles evitando el texto [object Object]. Además, se mantuvo el formulario visible bajo la alerta de error.
+
+
+## [2026-08-11] Declaración Independiente de formatErrorMessage e Invalidación de Caché Asset JS
+* Se declaró formatErrorMessage como función libre fuera de la clase Componente e incrementó CACHE_BUST_ID en dynamic_project_form.js para evitar errores de contexto this.formatErrorMessage en navegadores con bundles JS en caché.
