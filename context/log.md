@@ -105,3 +105,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Corrección de Guardado y Carga de Campos Nativas en Form Builder
 * Se corrigió en project_form_controller.py la conversión de IDs de campo con try-except y la persistencia de campos nativos de slide.project (fecha, ubicación, 7T, etc.) en submit_form_data y su recuperación en get_form_schema.
+
+
+## [2026-08-11] Corrección de Enlace de Valores y Filas en Entregables del Proyecto
+* Se actualizó la función _compute_filtered_values en slide_project.py usando tuplas Many2many (6, 0, ids) y recomputando automáticamente los entregables al guardar y enviar formularios en project_form_controller.py. También se corrigió el enlace author_id a res.users.
