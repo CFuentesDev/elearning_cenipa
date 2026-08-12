@@ -137,3 +137,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Delimitación de Regla de Validación de Comentarios Obligatorios en Entregables
 * Se modificó write() en SlideProjectDeliverable para condicionar la regla de Comentario obligatorio únicamente cuando la escritura provenga de acciones de corrección del tutor (is_tutor_action), evitando bloqueos ValidationError en guardados y re-cálculos automáticos del estudiante.
+
+
+## [2026-08-11] Instanciación Automática de Preguntas Faltantes al Computar Entregables
+* Se añadió dentro de _compute_filtered_values en slide_project.py la verificación y creación automática de registros slide.project.form.value para cualquier pregunta no respondida de la fase. Esto garantiza que al abrir un entregable existente en el backend aparezcan la totalidad de los campos.
