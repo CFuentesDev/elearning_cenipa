@@ -367,7 +367,15 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error submitting deliverable:", error);
-                this.state.error = "Error de conexión al enviar a revisión.";
+                let errMsg = "Error al enviar la fase a revisión.";
+                if (error && error.data && error.data.message) {
+                    errMsg = error.data.message;
+                } else if (error && error.message) {
+                    errMsg = error.message;
+                } else if (typeof error === 'string') {
+                    errMsg = error;
+                }
+                this.state.error = errMsg;
             } finally {
                 this.state.saving = false;
             }

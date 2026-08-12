@@ -509,14 +509,32 @@ class ProjectFormController(http.Controller):
                                 ('row_id', '=', row.id),
                                 ('column_id', '=', col.id)
                             ], limit=1)
-                            if not cell or (not cell.value_char and cell.value_integer is False and cell.value_float is False and not cell.value_selection_id and not cell.value_reference):
+                            is_empty = False
+                            if not cell:
+                                is_empty = True
+                            elif col.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related'] and (not cell.value_char or not cell.value_char.strip()):
+                                is_empty = True
+                            elif col.column_type == 'selection' and not cell.value_selection_id:
+                                is_empty = True
+                            elif col.column_type == 'many2one' and not cell.value_reference:
+                                is_empty = True
+                            if is_empty:
                                 missing_fields.append(f'Columna "{col.name}" en la fila {r_idx} de "{field.name}"')
             else:
                 val = request.env['slide.project.form.value'].sudo().search([
                     ('project_id', '=', project.id),
                     ('field_id', '=', field.id)
                 ], limit=1)
-                if not val or (not val.value_char and not val.value_text and val.value_integer is False and val.value_float is False and not val.value_selection_id):
+                is_empty = False
+                if not val:
+                    is_empty = True
+                elif field.field_type == 'char' and (not val.value_char or not val.value_char.strip()):
+                    is_empty = True
+                elif field.field_type == 'text' and (not val.value_text or not val.value_text.strip()):
+                    is_empty = True
+                elif field.field_type == 'selection' and not val.value_selection_id:
+                    is_empty = True
+                if is_empty:
                     missing_fields.append(f'"{field.name}"')
 
         if missing_fields:
