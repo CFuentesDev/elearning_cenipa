@@ -57,6 +57,33 @@ Una vez agregada la columna en la base de datos, proceder a actualizar el módul
 
 Una vez actualizado el módulo, se puede ejecutar el script XML-RPC [load_template_xmlrpc.py](file:///home/cfuentesdev/Documents/cenipa/addons/load_template_xmlrpc.py) apuntando a la URL y credenciales del servidor de calidad para autogenerar la estructura de la plantilla de proyecto.
 
+### Opción 3: Limpieza de Vistas Obsoletas en PostgreSQL (`ParseError: El campo X no existe`)
+
+Si al actualizar el módulo aparece un error de validación de vista similar a:
+```text
+odoo.tools.convert.ParseError: while parsing /mnt/extra-addons/custom_quiz_elearning/views/slide_slide_views.xml
+El campo "project_phase_ids" no existe en el modelo "slide.channel"
+View error context: {'view': ir.ui.view(2061,)}
+```
+
+Esto sucede porque la base de datos conserva la arquitectura XML antigua de la vista (registrada previamente en la tabla `ir_ui_view`).
+
+**Solución mediante SQL:**
+
+Ejecutar la eliminación de las vistas desactualizadas directamente en la base de datos para que Odoo las vuelva a generar desde los archivos XML del disco:
+
+```bash
+# 1. Eliminar registros de vistas heredadas obsoletas de la base de datos
+docker exec -it cenipa-db-1 psql -U odooUser -d main -c "DELETE FROM ir_ui_view WHERE name LIKE '%slide.channel.form.inherit%';"
+docker exec -it cenipa-db-1 psql -U odooUser -d main -c "DELETE FROM ir_model_data WHERE module = 'custom_quiz_elearning' AND name LIKE 'view_slide_channel_form_inherit%';"
+
+# 2. Ejecutar la actualización del módulo
+docker exec -it cenipa-web-1 odoo -c /etc/odoo/odoo.conf --db_host db --db_user odooUser --db_password Trustless0-Gradation3-Founder7-Rink2 -u custom_quiz_elearning -d main --stop-after-init
+
+# 3. Reiniciar el contenedor
+docker compose restart web
+```
+
 ---
 - [Volver al Índice General de Documentación](index.md)
 
