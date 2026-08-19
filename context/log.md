@@ -145,3 +145,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-11] Agregado Fallback de Plantilla y Script de Actualización para Entregables Existentes
 * Se añadió en _compute_filtered_values de slide_project.py el fallback a channel_id.project_template_id para proyectos donde form_template_id no estuviese asignado explícitamente, garantizando que el auto-poblado de campos vacíos funcione en todos los entregables. Se proveyó el comando odoo shell para recomputar entregables existentes en producción.
+
+
+## [2026-08-18] Deploy a producción: Merge develop a main y push remoto
+* Se sincronizó la rama develop con main integrando los 30+ commits de formularios dinámicos, cálculo automático de entregables, generación QWeb/PDF, validaciones y soporte XML-RPC.\n* Se incluyeron en el repositorio el diagrama interactivo de integración CENIPA-SIRENA (context/diagrams/cenipa-sirena-integration.html) y el script de seed (addons/seed_data.py).\n* Se ejecutó el push exitoso a origin/main y origin/develop en GitHub.
