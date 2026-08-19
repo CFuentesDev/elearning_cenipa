@@ -153,3 +153,43 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-18] Carga de Estructura de Proyectos en Producción vía XML-RPC
 * Se ejecutó con éxito el script addons/load_template_xmlrpc.py en el servidor de producción (https://plataformaeducativa.cenipa.gob.ve, DB: main, UID: 2827).\n* Se creó y asoció la 'Plantilla Oficial: Proyecto de Diplomado' (ID: 1) al curso 'Programa de Formación Técnica Especializada en Pesca y Acuicultura' (ID: 2).\n* Se generaron las 5 Fases (IDs: 9 al 13), todos los campos dinámicos (28 campos, tablas compuestas, selecciones y sumas calculadas) y el Proyecto Piloto ID 57.
+
+
+## [2026-08-19] Guía y Script SQL: Generación Masiva de Calificaciones por Promediación
+* Se diseñó y documentó el procedimiento SQL transaccional (context/quiz_promediation_sql.md) para generar de forma atómica calificaciones (slide_quiz_grade) e intentos sintéticos proporcionales (slide_quiz_attempt).\n* El algoritmo calcula el promedio individual del estudiante en sus otros quizzes del curso, con fallback al promedio del curso y nota base de 20 pts.
+
+
+## [2026-08-19] Consulta SQL Dinámica de Promediación para Dashboards de Grafana
+* Se añadió a context/quiz_promediation_sql.md la consulta SQL 100% SELECT para paneles y tablas de Grafana.\n* La consulta calcula la promediación personal del estudiante en tiempo real integrando las variables de dashboard ($Curso, $Estado, ${FiltroEdad:raw}, ${participante}, ${cedula}).
+
+
+## [2026-08-19] Consulta de Escritura SQL en una Sola Sentencia para Grafana
+* Se diseñó y documentó en context/quiz_promediation_sql.md una sentencia única de escritura basada en Common Table Expressions (CTEs modificables).\n* Realiza de forma atómica el cálculo de promedios, INSERT en slide_quiz_grade, INSERT en slide_quiz_attempt y UPDATE en slide_slide_partner, retornando el conteo de filas afectadas directamente a Grafana.
+
+
+## [2026-08-19] Consulta SQL Filtrada por Curso: Diplomado de la Pesca y Acuicultura para Jóvenes
+* Se añadió la variante de la consulta SQL acotada estrictamente al curso 'Diplomado de la Pesca y Acuicultura para Jóvenes' en context/quiz_promediation_sql.md.\n* La consulta ejecuta el proceso completo de promediación exclusivamente sobre los participantes y quizzes de este diplomado.
+
+
+## [2026-08-19] Corrección de Error 42P10 (ON CONFLICT) en Consulta de Promediación
+* Se reemplazaron todas las cláusulas ON CONFLICT por validaciones estándar WHERE NOT EXISTS e instrucciones UPDATE separadas en context/quiz_promediation_sql.md.\n* Resuelve el error 42P10 en tablas de Odoo que no poseen índices UNIQUE DDL explícitos en PostgreSQL.
+
+
+## [2026-08-19] Actualización de Consulta SQL de Promediación con ID 14
+* Se fijó el channel_id = 14 en la consulta SQL de context/quiz_promediation_sql.md para apuntar con precisión al curso 'Diplomado de la Pesca y Acuicultura para Jóvenes'.
+
+
+## [2026-08-19] Filtro de Lecciones por Prefijo 'FI' en Consulta de Promediación
+* Se acotó la selección de quizzes a aquellos con nombre iniciando en 'FI' (Fase I / Módulo FI) para el curso ID 14 en context/quiz_promediation_sql.md.
+
+
+## [2026-08-19] Ajuste de Filtro Exacto 'FI - %' para Lecciones Fase I
+* Se estandarizó el filtro de nombres de lecciones a ss.name ILIKE 'FI - %' en context/quiz_promediation_sql.md para el curso ID 14.
+
+
+## [2026-08-19] Optimización de Alta Velocidad (Solución a Timeout 504 en Grafana)
+* Se reescribió la consulta de promediación reemplazando subconsultas correlacionadas por DISTINCT ON y Hash Anti-Joins en context/quiz_promediation_sql.md.\n* Reduce la complejidad de O(N*M) a O(N+M), eliminando el Gateway Timeout 504 en Grafana.
+
+
+## [2026-08-19] Ejecución Exitosa de Promediación Masiva en Producción (1,104 Calificaciones, 22,080 Intentos)
+* Se ejecutó exitosamente la consulta de promediación ultra-optimizada en producción para el curso 'Diplomado de la Pesca y Acuicultura para Jóvenes' (ID: 14) en las lecciones 'FI - %'.\n* Resultados generados de forma atómica: 1,104 calificaciones en slide_quiz_grade, 22,080 intentos de preguntas con respuestas proporcionales en slide_quiz_attempt, y 1,104 lecciones marcadas como completadas en slide_slide_partner.
