@@ -149,3 +149,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-18] Deploy a producción: Merge develop a main y push remoto
 * Se sincronizó la rama develop con main integrando los 30+ commits de formularios dinámicos, cálculo automático de entregables, generación QWeb/PDF, validaciones y soporte XML-RPC.\n* Se incluyeron en el repositorio el diagrama interactivo de integración CENIPA-SIRENA (context/diagrams/cenipa-sirena-integration.html) y el script de seed (addons/seed_data.py).\n* Se ejecutó el push exitoso a origin/main y origin/develop en GitHub.
+
+
+## [2026-08-18] Carga de Estructura de Proyectos en Producción vía XML-RPC
+* Se ejecutó con éxito el script addons/load_template_xmlrpc.py en el servidor de producción (https://plataformaeducativa.cenipa.gob.ve, DB: main, UID: 2827).\n* Se creó y asoció la 'Plantilla Oficial: Proyecto de Diplomado' (ID: 1) al curso 'Programa de Formación Técnica Especializada en Pesca y Acuicultura' (ID: 2).\n* Se generaron las 5 Fases (IDs: 9 al 13), todos los campos dinámicos (28 campos, tablas compuestas, selecciones y sumas calculadas) y el Proyecto Piloto ID 57.
