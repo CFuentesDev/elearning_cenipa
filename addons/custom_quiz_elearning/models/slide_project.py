@@ -44,11 +44,16 @@ class SlideProject(models.Model):
     
     # --- Ficha Básica - Parte 1 ---
     start_date = fields.Date(string='Fecha de inicio del proyecto')
-    funding_source = fields.Char(string='Fuentes de Financiamiento')
+    funding_source = fields.Selection([
+        ('publico', 'Público'),
+        ('privado', 'Privado'),
+        ('comunal', 'Comunal'),
+        ('mixto', 'Mixto')
+    ], string='Fuentes de Financiamiento')
     currency_id = fields.Many2one('res.currency', string='Moneda', default=lambda self: self.env.company.currency_id)
     total_amount_current_year = fields.Monetary(string='Monto total', currency_field='currency_id')
     
-    coordinator_id = fields.Many2one('res.partner', string='Responsable Coordinador')
+    coordinator_id = fields.Many2one('res.partner', string='Responsable Tutor')
     coordinator_vat = fields.Char(related='coordinator_id.vat', string='Cédula', readonly=True)
     coordinator_email = fields.Char(related='coordinator_id.email', string='Correo electrónico', readonly=True)
     coordinator_phone = fields.Char(related='coordinator_id.phone', string='Teléfono', readonly=True)
@@ -67,7 +72,16 @@ class SlideProject(models.Model):
     # --- Localización Comunal ---
     commune_code = fields.Char(string='Código de la Comuna')
     commune_name = fields.Char(string='Nombre de la Comuna')
-    commune_location = fields.Text(string='Ubicación Comunal')
+    commune_location = fields.Text(string='Dirección Exacta (ej. Calle Principal, Sector El Sol)')
+    
+    tutor_ids = fields.Many2many(
+        'res.users',
+        'slide_project_tutor_rel',
+        'project_id',
+        'user_id',
+        string='Tutores Asignados',
+        domain="[('is_tutor', '=', True), ('tutor_state_ids', '=', state_id)]"
+    )
 
     # --- Motor de Formularios (Form Builder) ---
     phase_id = fields.Many2one('slide.project.phase', string='Fase Actual')
@@ -211,15 +225,36 @@ class SlideProjectDeliverable(models.Model):
         string='Filas de Tablas'
     )
     
-    @api.depends('project_id', 'phase_id', 'project_id.form_value_ids', 'project_id.composite_row_ids')
+    @api.depends('project_id', 'phase_id', 'project_id.form_value_ids', 'project_id.composite_row_ids', 'project_id.form_value_ids.field_id.phase_id', 'project_id.composite_row_ids.field_id.phase_id')
     def _compute_filtered_values(self):
         for rec in self:
             if rec.project_id and rec.phase_id:
-                rec.form_value_ids = rec.project_id.form_value_ids.filtered(lambda v: v.field_id.phase_id.id == rec.phase_id.id)
-                rec.composite_row_ids = rec.project_id.composite_row_ids.filtered(lambda r: r.field_id.phase_id.id == rec.phase_id.id)
+                template = rec.project_id.form_template_id or (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id)
+                if template:
+                    phase_fields = self.env['slide.project.form.field'].sudo().search([
+                        ('template_id', '=', template.id),
+                        ('phase_id', '=', rec.phase_id.id),
+                        ('field_type', '!=', 'composite')
+                    ])
+                    existing_field_ids = rec.project_id.form_value_ids.mapped('field_id.id')
+                    for f in phase_fields:
+                        if f.id not in existing_field_ids:
+                            self.env['slide.project.form.value'].sudo().create({
+                                'project_id': rec.project_id.id,
+                                'field_id': f.id,
+                                'value_char': "",
+                                'value_text': "",
+                                'value_integer': 0,
+                                'value_float': 0.0,
+                                'value_selection_id': False
+                            })
+                values = rec.project_id.form_value_ids.filtered(lambda v: not v.field_id.phase_id or v.field_id.phase_id.id == rec.phase_id.id)
+                rows = rec.project_id.composite_row_ids.filtered(lambda r: not r.field_id.phase_id or r.field_id.phase_id.id == rec.phase_id.id)
+                rec.form_value_ids = [(6, 0, values.ids)]
+                rec.composite_row_ids = [(6, 0, rows.ids)]
             else:
-                rec.form_value_ids = False
-                rec.composite_row_ids = False
+                rec.form_value_ids = [(5, 0, 0)]
+                rec.composite_row_ids = [(5, 0, 0)]
     
     tutor_id = fields.Many2one(
         'res.users', 
@@ -259,26 +294,28 @@ class SlideProjectDeliverable(models.Model):
 
     def write(self, vals):
         campos_correccion = ['state', 'observations', 'corrected_file_data', 'corrected_file_name']
+        is_tutor_action = any(campo in vals for campo in campos_correccion)
         
-        if any(campo in vals for campo in campos_correccion):
+        if is_tutor_action:
             vals['tutor_id'] = self.env.user.id
                 
         res = super(SlideProjectDeliverable, self).write(vals)
         
-        for record in self:
-            if record.state in ['needs_modification', 'approved']:
-                missing_comments = False
-                for v in record.form_value_ids:
-                    if not v.is_approved and not v.tutor_comment:
-                        missing_comments = True
-                        break
-                if not missing_comments:
-                    for r in record.composite_row_ids:
-                        if not r.is_approved and not r.tutor_comment:
+        if is_tutor_action:
+            for record in self:
+                if record.state in ['needs_modification', 'approved']:
+                    missing_comments = False
+                    for v in record.form_value_ids:
+                        if not v.is_approved and not v.tutor_comment:
                             missing_comments = True
                             break
-                if missing_comments:
-                    raise ValidationError('Para calificar el entregable, es obligatorio colocar un "Comentario" en todas las líneas o tablas que NO estén marcadas como "Aprobadas".')
+                    if not missing_comments:
+                        for r in record.composite_row_ids:
+                            if not r.is_approved and not r.tutor_comment:
+                                missing_comments = True
+                                break
+                    if missing_comments:
+                        raise ValidationError('Para calificar el entregable, es obligatorio colocar un "Comentario" en todas las líneas o tablas que NO estén marcadas como "Aprobadas".')
         
         if 'state' in vals and vals['state'] == 'approved':
             for record in self:

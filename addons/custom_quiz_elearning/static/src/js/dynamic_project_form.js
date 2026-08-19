@@ -1,6 +1,6 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781447
+    // CACHE_BUST_ID: 1781449
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -8,11 +8,30 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     const { xml } = tags;
     const { useState, onWillStart } = owl.hooks;
 
+    function formatErrorMessage(err) {
+        if (!err) return "Error en la operación.";
+        if (typeof err === 'string') return err;
+        if (err.data && err.data.message) {
+            if (typeof err.data.message === 'string') return err.data.message;
+            if (err.data.message.message && typeof err.data.message.message === 'string') return err.data.message.message;
+        }
+        if (err.message && typeof err.message === 'string') return err.message;
+        if (err.error && err.error.data && err.error.data.message) {
+            return err.error.data.message;
+        }
+        try {
+            return JSON.stringify(err);
+        } catch (e) {
+            return String(err);
+        }
+    }
+
     class DynamicProjectForm extends Component {
         setup() {
             this.state = useState({
                 loading: true,
                 saving: false,
+                isDirty: false,
                 error: null,
                 successMessage: null,
                 schema: [],
@@ -57,7 +76,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.compositeFeedback = result.composite_feedback || {};
                     this.state.phaseName = result.phase_name || '';
                     this.state.deliverableState = result.deliverable_state || false;
-                    this.state.isReadonly = ['delivered', 'approved', 'rejected'].includes(this.state.deliverableState);
+                    this.state.isReadonly = ['delivered'].includes(this.state.deliverableState);
                     this.state.showFeedback = ['approved', 'needs_modification', 'rejected'].includes(this.state.deliverableState);
                     
                     if (this.state.schema) {
@@ -92,7 +111,18 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         setTab(tabName) {
+            if (this.state.isDirty) {
+                if (!confirm("Tienes cambios sin guardar en esta fase. ¿Deseas cambiar de pestaña de todos modos?")) {
+                    return;
+                }
+            }
             this.state.activeTab = tabName;
+        }
+
+        markDirty() {
+            if (!this.state.isReadonly) {
+                this.state.isDirty = true;
+            }
         }
 
         async submitForm(ev) {
@@ -105,12 +135,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
             try {
                 console.log("Iniciando guardado de formulario...");
-                // Eliminar Proxies de OWL que pueden causar problemas en ajax.rpc
                 const dataPayload = JSON.parse(JSON.stringify(this.state.values));
                 const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
-
-                console.log("Payload data:", dataPayload);
-                console.log("Composite Payload:", compositePayload);
 
                 const result = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
@@ -118,9 +144,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     composite_data: compositePayload
                 });
 
-                console.log("Respuesta del servidor:", result);
-
                 if (result.success) {
+                    this.state.isDirty = false;
                     this.state.successMessage = "¡Datos guardados exitosamente!";
                     setTimeout(() => {
                         this.state.successMessage = null;
@@ -144,12 +169,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
             this.state.compositeValues[fieldId].push({ cells: {} });
             this.updateAutoSequences(fieldId);
+            this.markDirty();
         }
 
         removeRow(fieldId, rowIndex) {
             if (this.state.isReadonly) return;
             this.state.compositeValues[fieldId].splice(rowIndex, 1);
             this.updateAutoSequences(fieldId);
+            this.markDirty();
         }
 
         updateAutoSequences(fieldId) {
@@ -290,6 +317,41 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             this.state.error = null;
 
             try {
+                // Validar campos requeridos en la fase actual antes de enviar
+                const missingRequired = [];
+                for (const field of this.state.schema) {
+                    if (field.required) {
+                        if (field.type === 'composite') {
+                            const rows = this.state.compositeValues[field.id];
+                            if (!rows || rows.length === 0) {
+                                missingRequired.push(`"${field.name}" (Debe agregar al menos una fila)`);
+                            } else {
+                                const reqCols = (field.columns || []).filter(c => c.required);
+                                for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+                                    const row = rows[rIdx];
+                                    for (const col of reqCols) {
+                                        const cellVal = row.cells ? row.cells[col.id] : null;
+                                        if (cellVal === null || cellVal === undefined || String(cellVal).trim() === '') {
+                                            missingRequired.push(`Columna "${col.name}" en la fila ${rIdx + 1} de "${field.name}"`);
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            const val = this.state.values[field.id];
+                            if (val === null || val === undefined || String(val).trim() === '') {
+                                missingRequired.push(`"${field.name}"`);
+                            }
+                        }
+                    }
+                }
+
+                if (missingRequired.length > 0) {
+                    this.state.error = `No se puede enviar a revisión. Los siguientes campos son obligatorios: ${missingRequired.join(', ')}`;
+                    this.state.saving = false;
+                    return;
+                }
+
                 // First, save the form data
                 const dataPayload = JSON.parse(JSON.stringify(this.state.values));
                 const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
@@ -300,7 +362,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 });
 
                 if (!saveResult.success) {
-                    this.state.error = saveResult.error || "Error al guardar los datos antes de enviar.";
+                    this.state.error = formatErrorMessage(saveResult.error || "Error al guardar los datos antes de enviar.");
                     return;
                 }
 
@@ -316,18 +378,106 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.showFeedback = false;
                     setTimeout(() => {
                         this.state.successMessage = null;
-                        // Opcional: recargar la página para actualizar la ruta de entregables
                         window.location.reload();
                     }, 2000);
                 } else {
-                    this.state.error = deliverResult.error || "Error al enviar la fase a revisión.";
+                    this.state.error = formatErrorMessage(deliverResult.error || "Error al enviar la fase a revisión.");
                 }
             } catch (error) {
                 console.error("Error submitting deliverable:", error);
-                this.state.error = "Error de conexión al enviar a revisión.";
+                this.state.error = formatErrorMessage(error);
             } finally {
                 this.state.saving = false;
             }
+        }
+
+        parseNumber(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') return val;
+            let str = String(val).trim();
+            if (str.includes(',') && str.includes('.')) {
+                if (str.indexOf('.') < str.indexOf(',')) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            } else if (str.includes(',')) {
+                str = str.replace(',', '.');
+            }
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
+        }
+
+        getHorizontalSum(row, field) {
+            let sum = 0;
+            field.columns.forEach(c => {
+                if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id]) {
+                    sum += this.parseNumber(row.cells[c.id]);
+                }
+            });
+            return sum.toFixed(2);
+        }
+
+        getHorizontalMultiply(row, field) {
+            let prod = 1;
+            let hasNumber = false;
+            field.columns.forEach(c => {
+                if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id] !== undefined && row.cells[c.id] !== '') {
+                    prod *= this.parseNumber(row.cells[c.id]);
+                    hasNumber = true;
+                }
+            });
+            return hasNumber ? prod.toFixed(2) : "0.00";
+        }
+
+        getTableVerticalSum(field) {
+            let sum = 0;
+            if (field.target_column_id) {
+                let targetFieldId = null;
+                for (const f of this.state.schema) {
+                    if (f.type === 'composite' && f.columns) {
+                        if (f.columns.some(c => c.id === field.target_column_id)) {
+                            targetFieldId = f.id;
+                            break;
+                        }
+                    }
+                }
+                
+                if (targetFieldId && this.state.compositeValues[targetFieldId]) {
+                    const colId = field.target_column_id;
+                    this.state.compositeValues[targetFieldId].forEach(row => {
+                        if (row.cells[colId]) {
+                            sum += this.parseNumber(row.cells[colId]);
+                        }
+                    });
+                }
+            }
+            return sum.toFixed(2);
+        }
+
+        hasNumericColumn(field) {
+            if (!field || !field.columns) return false;
+            return field.columns.some(c => ['float', 'integer', 'computed_sum_horizontal', 'computed_multiply'].includes(c.type));
+        }
+
+        getColumnVerticalTotal(fieldId, col) {
+            if (!['float', 'integer', 'computed_sum_horizontal', 'computed_multiply'].includes(col.type)) {
+                return '';
+            }
+            let sum = 0;
+            const rows = this.state.compositeValues[fieldId] || [];
+            rows.forEach(row => {
+                if (col.type === 'computed_sum_horizontal') {
+                    const field = this.state.schema.find(f => f.id === fieldId);
+                    sum += this.parseNumber(this.getHorizontalSum(row, field));
+                } else if (col.type === 'computed_multiply') {
+                    const field = this.state.schema.find(f => f.id === fieldId);
+                    sum += this.parseNumber(this.getHorizontalMultiply(row, field));
+                } else if (row.cells[col.id]) {
+                    sum += this.parseNumber(row.cells[col.id]);
+                }
+            });
+            return sum.toFixed(2);
         }
     }
 
@@ -444,6 +594,24 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 this.state.values.parish_id = '';
                 this.state.options.parishes = [];
                 if (val) await this.loadDependent('parish_id');
+            }
+        }
+
+        formatErrorMessage(err) {
+            if (!err) return "Error en la operación.";
+            if (typeof err === 'string') return err;
+            if (err.data && err.data.message) {
+                if (typeof err.data.message === 'string') return err.data.message;
+                if (err.data.message.message && typeof err.data.message.message === 'string') return err.data.message.message;
+            }
+            if (err.message && typeof err.message === 'string') return err.message;
+            if (err.error && err.error.data && err.error.data.message) {
+                return err.error.data.message;
+            }
+            try {
+                return JSON.stringify(err);
+            } catch (e) {
+                return String(err);
             }
         }
 
@@ -677,7 +845,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 <span class="font-weight-bold"><t t-esc="state.error"/></span>
             </div>
 
-            <form t-if="!state.loading and !state.error">
+            <form t-if="!state.loading">
                 <div t-if="state.schema.length === 0" class="alert custom-alert-info shadow-sm border-0">
                     <i class="fa fa-info-circle mr-2"></i> No hay campos configurados para esta fase en la plantilla del curso.
                 </div>
@@ -774,6 +942,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-model="state.values[field.id]" placeholder="0" />
                             </t>
 
+                            <!-- Computed Sum Table -->
+                            <t t-if="field.type === 'computed_sum_table'">
+                                <input type="text" class="form-control custom-input font-weight-bold text-success"
+                                       t-att-id="'field_' + field.id"
+                                       disabled="1"
+                                       t-att-value="getTableVerticalSum(field)" />
+                            </t>
+
                             <!-- Selection -->
                             <t t-if="field.type === 'selection'">
                                 <select class="form-control custom-select-input"
@@ -781,7 +957,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                         t-att-required="field.required ? 'required' : undefined"
                                         t-att-disabled="state.isReadonly"
                                         t-model="state.values[field.id]">
-                                    <option value="" disabled="" selected="">Seleccione una opción...</option>
+                                    <option value="">Seleccione una opción...</option>
                                     <t t-foreach="field.options" t-as="opt" t-key="opt.id">
                                         <option t-att-value="opt.id"><t t-esc="opt.name"/></option>
                                     </t>
@@ -877,6 +1053,18 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                            disabled="1"
                                                                            t-model="row.cells[col.id]"/>
                                                                 </t>
+                                                                <t t-if="col.type === 'computed_sum_horizontal'">
+                                                                    <input type="text"
+                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
+                                                                           disabled="1"
+                                                                           t-att-value="getHorizontalSum(row, field)"/>
+                                                                </t>
+                                                                <t t-if="col.type === 'computed_multiply'">
+                                                                    <input type="text"
+                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
+                                                                           disabled="1"
+                                                                           t-att-value="getHorizontalMultiply(row, field)"/>
+                                                                </t>
                                                             </td>
                                                         </t>
                                                         <td class="text-center align-middle p-2">
@@ -899,8 +1087,25 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                 </t>
                                             </t>
                                         </tbody>
-                                        <tfoot class="bg-light border-top" t-if="!state.isReadonly">
-                                            <tr>
+                                        <tfoot class="bg-light border-top">
+                                            <!-- Fila de Totales por Columna -->
+                                            <tr t-if="hasNumericColumn(field) and state.compositeValues[field.id] and state.compositeValues[field.id].length > 0" class="bg-white border-bottom font-weight-bold">
+                                                <t t-foreach="field.columns" t-as="col" t-key="col.id">
+                                                    <td class="p-2 align-middle" t-att-class="col_index === 0 ? 'text-left' : 'text-right'">
+                                                        <t t-if="col_index === 0 and col.type !== 'float' and col.type !== 'integer' and col.type !== 'computed_sum_horizontal' and col.type !== 'computed_multiply'">
+                                                            <span class="text-dark font-weight-bold">TOTAL:</span>
+                                                        </t>
+                                                        <t t-if="col.type === 'float' or col.type === 'integer' or col.type === 'computed_sum_horizontal' or col.type === 'computed_multiply'">
+                                                            <span class="badge badge-light p-2 border font-weight-bold text-success" style="font-size: 0.9rem;">
+                                                                <t t-esc="getColumnVerticalTotal(field.id, col)"/>
+                                                            </span>
+                                                        </t>
+                                                    </td>
+                                                </t>
+                                                <td class="p-2 text-center align-middle bg-light"></td>
+                                            </tr>
+                                            <!-- Botón Agregar Fila -->
+                                            <tr t-if="!state.isReadonly and (!field.single_row or !state.compositeValues[field.id] or state.compositeValues[field.id].length === 0)">
                                                 <td t-att-colspan="field.columns.length + 1" class="p-2">
                                                     <button type="button" class="btn btn-sm btn-outline-primary font-weight-bold w-100 btn-add-row" t-on-click="() => this.addRow(field.id)">
                                                         <i class="fa fa-plus mr-2"></i> Agregar Nueva Fila

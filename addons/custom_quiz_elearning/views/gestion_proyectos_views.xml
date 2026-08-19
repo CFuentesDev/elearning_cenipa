@@ -35,10 +35,11 @@
                             <field name="description"/>
                             <field name="participant_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         </group>
-                        <group string="Responsable Coordinador">
+                        <group string="Responsable Tutor">
                             <field name="leader_id" options="{'no_create': True}"/>
                             <field name="leader_state_id" options="{'no_open': True}"/>
                             <field name="coordinator_id"/>
+                            <field name="tutor_ids" widget="many2many_tags"/>
                             <field name="coordinator_vat"/>
                             <field name="coordinator_phone"/>
                             <field name="coordinator_email"/>

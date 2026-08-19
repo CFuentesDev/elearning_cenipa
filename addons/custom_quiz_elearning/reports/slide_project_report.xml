@@ -189,7 +189,7 @@
                                     </t>
                                     <div class="info-item"><span class="info-label">Líder del Proyecto:</span> <span class="info-value" t-field="doc.leader_id.partner_id.name"/></div>
                                     <div class="info-item"><span class="info-label">Estado del Líder:</span> <span class="info-value" t-field="doc.leader_state_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Responsable Coordinador:</span> <span class="info-value" t-field="doc.coordinator_id.name"/></div>
+                                    <div class="info-item"><span class="info-label">Responsable Tutor:</span> <span class="info-value" t-field="doc.coordinator_id.name"/></div>
                                     <div class="info-item"><span class="info-label">C.I Coordinador:</span> <span class="info-value" t-field="doc.coordinator_vat"/></div>
                                     <div class="info-item"><span class="info-label">Teléfono Coordinador:</span> <span class="info-value" t-field="doc.coordinator_phone"/></div>
                                 </div>

@@ -5,11 +5,38 @@ import json
 
 class ProjectFormController(http.Controller):
 
+    def _check_project_access(self, project):
+        user = request.env.user
+        if not user or user._is_public():
+            return False, 'Debes iniciar sesión para realizar esta acción'
+        
+        if user.has_group('base.group_system') or user.has_group('custom_quiz_elearning.group_gestion_participantes_admin'):
+            return True, None
+
+        if project.leader_id and project.leader_id.partner_id and user.partner_id == project.leader_id.partner_id:
+            return True, None
+
+        if user in project.tutor_ids:
+            return True, None
+
+        channel_partners = request.env['slide.channel.partner'].sudo().search([
+            ('channel_id', '=', project.channel_id.id),
+            ('partner_id', '=', user.partner_id.id)
+        ])
+        if channel_partners:
+            return True, None
+
+        return False, 'No tienes permiso para acceder a este proyecto'
+
     @http.route('/project/form/schema', type='json', auth='user', website=True)
     def get_form_schema(self, project_id, phase_id=None):
         project = request.env['slide.project'].sudo().browse(int(project_id))
         if not project.exists():
             return {'error': 'Proyecto no encontrado'}
+
+        has_access, err_msg = self._check_project_access(project)
+        if not has_access:
+            return {'error': err_msg}
 
         template = project.channel_id.project_template_id
         if not template:
@@ -40,6 +67,8 @@ class ProjectFormController(http.Controller):
                 'required': field.required,
                 'sequence': field.sequence,
                 'tab': field.tab_name or 'General',
+                'single_row': field.single_row,
+                'target_column_id': field.target_column_id.id if field.target_column_id else False,
             }
             if field.field_type == 'selection':
                 options = request.env['slide.project.form.field.option'].sudo().search([
@@ -144,7 +173,22 @@ class ProjectFormController(http.Controller):
             ('field_id', 'in', fetch_field_ids)
         ])
         
-        values = {}
+        values = {
+            'start_date': str(project.start_date) if project.start_date else '',
+            'funding_source': project.funding_source or '',
+            'currency_id': project.currency_id.id if project.currency_id else '',
+            'total_amount_current_year': project.total_amount_current_year or 0.0,
+            'transformation_id': project.transformation_id.id if project.transformation_id else '',
+            'historic_alignment_axis_id': project.historic_alignment_axis_id.id if project.historic_alignment_axis_id else '',
+            'strategic_impulse_line_id': project.strategic_impulse_line_id.id if project.strategic_impulse_line_id else '',
+            'action_focus_id': project.action_focus_id.id if project.action_focus_id else '',
+            'state_id': project.state_id.id if project.state_id else '',
+            'municipality_id': project.municipality_id.id if project.municipality_id else '',
+            'parish_id': project.parish_id.id if project.parish_id else '',
+            'commune_code': project.commune_code or '',
+            'commune_name': project.commune_name or '',
+            'commune_location': project.commune_location or ''
+        }
         feedback = {}
         for val in existing_values:
             if val.field_id.field_type == 'char':
@@ -222,11 +266,48 @@ class ProjectFormController(http.Controller):
         if not project.exists():
             return {'success': False, 'error': 'Proyecto no encontrado'}
 
+        has_access, err_msg = self._check_project_access(project)
+        if not has_access:
+            return {'success': False, 'error': err_msg}
+
+        phase = None
+        native_field_names = [
+            'start_date', 'funding_source', 'currency_id', 'total_amount_current_year',
+            'transformation_id', 'historic_alignment_axis_id', 'strategic_impulse_line_id',
+            'action_focus_id', 'state_id', 'municipality_id', 'parish_id',
+            'commune_code', 'commune_name', 'commune_location'
+        ]
+        native_vals = {}
+
         for field_id_str, val in data.items():
-            field_id = int(field_id_str)
+            if field_id_str in native_field_names:
+                if field_id_str in ['transformation_id', 'historic_alignment_axis_id', 'strategic_impulse_line_id', 'action_focus_id', 'state_id', 'municipality_id', 'parish_id', 'currency_id']:
+                    try:
+                        native_vals[field_id_str] = int(val) if val else False
+                    except (ValueError, TypeError):
+                        native_vals[field_id_str] = False
+                elif field_id_str == 'total_amount_current_year':
+                    try:
+                        native_vals[field_id_str] = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
+                    except (ValueError, TypeError):
+                        native_vals[field_id_str] = 0.0
+                elif field_id_str == 'start_date':
+                    native_vals[field_id_str] = val if val else False
+                else:
+                    native_vals[field_id_str] = str(val) if val else ""
+                continue
+
+            try:
+                field_id = int(field_id_str)
+            except (ValueError, TypeError):
+                continue
+
             field = request.env['slide.project.form.field'].sudo().browse(field_id)
             if not field.exists():
                 continue
+                
+            if not phase:
+                phase = field.phase_id
 
             existing = request.env['slide.project.form.value'].sudo().search([
                 ('project_id', '=', project.id),
@@ -239,64 +320,146 @@ class ProjectFormController(http.Controller):
             }
 
             if field.field_type == 'char':
-                val_dict['value_char'] = val
+                val_dict['value_char'] = str(val) if val else ""
             elif field.field_type == 'text':
-                val_dict['value_text'] = val
+                val_dict['value_text'] = str(val) if val else ""
             elif field.field_type == 'integer':
-                val_dict['value_integer'] = int(val) if val else 0
+                try:
+                    val_dict['value_integer'] = int(val) if val is not None and str(val).strip() != "" else 0
+                except (ValueError, TypeError):
+                    val_dict['value_integer'] = 0
             elif field.field_type == 'float':
-                val_dict['value_float'] = float(val) if val else 0.0
+                try:
+                    val_dict['value_float'] = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
+                except (ValueError, TypeError):
+                    val_dict['value_float'] = 0.0
             elif field.field_type == 'selection':
-                val_dict['value_selection_id'] = int(val) if val else False
+                try:
+                    val_dict['value_selection_id'] = int(val) if val else False
+                except (ValueError, TypeError):
+                    val_dict['value_selection_id'] = False
 
             if existing:
                 existing.write(val_dict)
             else:
                 request.env['slide.project.form.value'].sudo().create(val_dict)
 
+        if native_vals:
+            project.write(native_vals)
+
+        # Garantizar que todos los campos no compuestas de la fase activa tengan un registro en slide.project.form.value
+        target_phase = phase or project.phase_id
+        if target_phase and project.form_template_id:
+            all_phase_fields = request.env['slide.project.form.field'].sudo().search([
+                ('template_id', '=', project.form_template_id.id),
+                ('phase_id', '=', target_phase.id),
+                ('field_type', '!=', 'composite')
+            ])
+            for f in all_phase_fields:
+                f_id_str = str(f.id)
+                if f_id_str not in data:
+                    existing = request.env['slide.project.form.value'].sudo().search([
+                        ('project_id', '=', project.id),
+                        ('field_id', '=', f.id)
+                    ], limit=1)
+                    if not existing:
+                        request.env['slide.project.form.value'].sudo().create({
+                            'project_id': project.id,
+                            'field_id': f.id,
+                            'value_char': "",
+                            'value_text': "",
+                            'value_integer': 0,
+                            'value_float': 0.0,
+                            'value_selection_id': False
+                        })
+
         if composite_data:
             for field_id_str, rows in composite_data.items():
-                field_id = int(field_id_str)
+                try:
+                    field_id = int(field_id_str)
+                except (ValueError, TypeError):
+                    continue
                 field = request.env['slide.project.form.field'].sudo().browse(field_id)
                 if not field.exists() or field.field_type != 'composite':
                     continue
                 
-                old_rows = request.env['slide.project.form.composite.row'].sudo().search([
+                if not phase:
+                    phase = field.phase_id
+                
+                existing_rows = request.env['slide.project.form.composite.row'].sudo().search([
                     ('project_id', '=', project.id),
                     ('field_id', '=', field.id)
                 ])
-                old_rows.unlink()
-                
+                existing_row_map = {row.id: row for row in existing_rows}
+                kept_row_ids = set()
+
                 for row_data in rows:
-                    new_row = request.env['slide.project.form.composite.row'].sudo().create({
-                        'project_id': project.id,
-                        'field_id': field.id
-                    })
+                    incoming_row_id = row_data.get('row_id')
+                    if incoming_row_id and int(incoming_row_id) in existing_row_map:
+                        target_row = existing_row_map[int(incoming_row_id)]
+                        kept_row_ids.add(target_row.id)
+                    else:
+                        target_row = request.env['slide.project.form.composite.row'].sudo().create({
+                            'project_id': project.id,
+                            'field_id': field.id
+                        })
+                        kept_row_ids.add(target_row.id)
+
                     for col_id_str, val in row_data.get('cells', {}).items():
                         col_id = int(col_id_str)
                         col = request.env['slide.project.form.composite.column'].sudo().browse(col_id)
                         if not col.exists():
                             continue
                             
-                        cell_dict = {
-                            'row_id': new_row.id,
-                            'column_id': col.id
-                        }
-                        if col.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related']:
-                            cell_dict['value_char'] = str(val) if val else ""
+                        existing_cell = request.env['slide.project.form.composite.cell'].sudo().search([
+                            ('row_id', '=', target_row.id),
+                            ('column_id', '=', col.id)
+                        ], limit=1)
+
+                        cell_dict = {}
+                        if col.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related', 'computed_sum_horizontal', 'computed_multiply']:
+                            cell_dict['value_char'] = str(val) if val is not None else ""
                         elif col.column_type == 'integer':
-                            cell_dict['value_integer'] = int(val) if val else 0
+                            try:
+                                cell_dict['value_integer'] = int(val) if val is not None and str(val).strip() != "" else 0
+                            except (ValueError, TypeError):
+                                cell_dict['value_integer'] = 0
                         elif col.column_type == 'float':
-                            cell_dict['value_float'] = float(val) if val else 0.0
+                            try:
+                                cell_dict['value_float'] = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
+                            except (ValueError, TypeError):
+                                cell_dict['value_float'] = 0.0
                         elif col.column_type == 'selection':
-                            cell_dict['value_selection_id'] = int(val) if val else False
+                            try:
+                                cell_dict['value_selection_id'] = int(val) if val else False
+                            except (ValueError, TypeError):
+                                cell_dict['value_selection_id'] = False
                         elif col.column_type == 'many2one':
                             if val and col.target_model_id:
                                 cell_dict['value_reference'] = '%s,%s' % (col.target_model_id.model, val)
                             else:
                                 cell_dict['value_reference'] = False
-                            
-                        request.env['slide.project.form.composite.cell'].sudo().create(cell_dict)
+
+                        if existing_cell:
+                            existing_cell.write(cell_dict)
+                        else:
+                            cell_dict['row_id'] = target_row.id
+                            cell_dict['column_id'] = col.id
+                            request.env['slide.project.form.composite.cell'].sudo().create(cell_dict)
+
+                for old_row_id, old_row in existing_row_map.items():
+                    if old_row_id not in kept_row_ids:
+                        old_row.unlink()
+
+        if phase:
+            deliverables = request.env['slide.project.deliverable'].sudo().search([
+                ('project_id', '=', project.id),
+                ('phase_id', '=', phase.id)
+            ])
+            for deliverable in deliverables:
+                if deliverable.state == 'approved':
+                    deliverable.write({'state': 'delivered'})
+                deliverable._compute_filtered_values()
 
         return {'success': True}
 
@@ -306,6 +469,10 @@ class ProjectFormController(http.Controller):
         if not project.exists():
             return {'success': False, 'error': 'Proyecto no encontrado'}
             
+        has_access, err_msg = self._check_project_access(project)
+        if not has_access:
+            return {'success': False, 'error': err_msg}
+
         phase = project.phase_id
         if not phase:
             return {'success': False, 'error': 'El proyecto no tiene una fase activa'}
@@ -317,33 +484,107 @@ class ProjectFormController(http.Controller):
         
         if existing and existing.state in ['delivered', 'approved']:
             return {'success': False, 'error': 'Esta fase ya fue enviada a revisión'}
+
+        # Validar campos obligatorios de la fase activa
+        required_fields = request.env['slide.project.form.field'].sudo().search([
+            ('template_id', '=', project.form_template_id.id),
+            ('phase_id', '=', phase.id),
+            ('required', '=', True)
+        ])
+
+        missing_fields = []
+        for field in required_fields:
+            if field.field_type == 'composite':
+                rows = request.env['slide.project.form.composite.row'].sudo().search([
+                    ('project_id', '=', project.id),
+                    ('field_id', '=', field.id)
+                ])
+                if not rows:
+                    missing_fields.append(f'"{field.name}" (Tabla sin registros)')
+                else:
+                    req_cols = field.column_ids.filtered(lambda c: c.required)
+                    for r_idx, row in enumerate(rows, start=1):
+                        for col in req_cols:
+                            cell = request.env['slide.project.form.composite.cell'].sudo().search([
+                                ('row_id', '=', row.id),
+                                ('column_id', '=', col.id)
+                            ], limit=1)
+                            is_empty = False
+                            if not cell:
+                                is_empty = True
+                            elif col.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related'] and (not cell.value_char or not cell.value_char.strip()):
+                                is_empty = True
+                            elif col.column_type == 'selection' and not cell.value_selection_id:
+                                is_empty = True
+                            elif col.column_type == 'many2one' and not cell.value_reference:
+                                is_empty = True
+                            if is_empty:
+                                missing_fields.append(f'Columna "{col.name}" en la fila {r_idx} de "{field.name}"')
+            else:
+                val = request.env['slide.project.form.value'].sudo().search([
+                    ('project_id', '=', project.id),
+                    ('field_id', '=', field.id)
+                ], limit=1)
+                is_empty = False
+                if not val:
+                    is_empty = True
+                elif field.field_type == 'char' and (not val.value_char or not val.value_char.strip()):
+                    is_empty = True
+                elif field.field_type == 'text' and (not val.value_text or not val.value_text.strip()):
+                    is_empty = True
+                elif field.field_type == 'selection' and not val.value_selection_id:
+                    is_empty = True
+                if is_empty:
+                    missing_fields.append(f'"{field.name}"')
+
+        if missing_fields:
+            return {'success': False, 'error': 'No se puede enviar a revisión. Los siguientes campos son obligatorios: %s' % ', '.join(missing_fields)}
             
         import base64
         import datetime
-        
-        # Generate a dummy file as proof of submission
-        content = "Formulario Dinámico enviado a revisión el %s.\n\nFase: %s\nProyecto: %s\n\nEste archivo fue autogenerado por el sistema." % (
-            datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            phase.name,
-            project.name
-        )
-        b64_content = base64.b64encode(content.encode('utf-8'))
-        
+        import logging
+
+        _logger = logging.getLogger(__name__)
+
+        b64_content = False
+        file_ext = 'pdf'
+        try:
+            report_action = request.env.ref('custom_quiz_elearning.action_report_slide_project', raise_if_not_found=False)
+            if report_action:
+                pdf_content, _ = report_action.sudo()._render_qweb_pdf([project.id])
+                b64_content = base64.b64encode(pdf_content)
+        except Exception as e:
+            _logger.warning("No se pudo generar el PDF del reporte: %s", str(e))
+            b64_content = False
+
+        if not b64_content:
+            content = "Formulario Dinámico enviado a revisión el %s.\n\nFase: %s\nProyecto: %s\n\nEste archivo fue autogenerado por el sistema." % (
+                datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                phase.name,
+                project.name
+            )
+            b64_content = base64.b64encode(content.encode('utf-8'))
+            file_ext = 'txt'
+
+        file_name = 'Comprobante_%s.%s' % (phase.name.replace(' ', '_'), file_ext)
+
         if existing:
             existing.sudo().write({
                 'state': 'delivered',
                 'file_data': b64_content,
-                'file_name': 'Comprobante_%s.txt' % phase.name.replace(' ', '_')
+                'file_name': file_name
             })
+            existing.sudo()._compute_filtered_values()
         else:
-            request.env['slide.project.deliverable'].sudo().create({
+            deliverable = request.env['slide.project.deliverable'].sudo().create({
                 'project_id': project.id,
                 'phase_id': phase.id,
                 'state': 'delivered',
                 'file_data': b64_content,
-                'file_name': 'Comprobante_%s.txt' % phase.name.replace(' ', '_'),
-                'author_id': request.env.user.partner_id.id
+                'file_name': file_name,
+                'author_id': request.env.user.id
             })
+            deliverable.sudo()._compute_filtered_values()
             
         return {'success': True}
 

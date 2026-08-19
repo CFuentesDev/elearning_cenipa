@@ -23,6 +23,15 @@ class ResUsers(models.Model):
         string='Participantes asignados'
     )
 
+    # 3. Estados asignados al tutor
+    tutor_state_ids = fields.Many2many(
+        'res.country.state',
+        'tutor_res_country_state_rel',
+        'tutor_id',
+        'state_id',
+        string='Estados Asignados (Tutor)'
+    )
+
     @api.model
     def create(self, vals):
         user = super(ResUsers, self).create(vals)

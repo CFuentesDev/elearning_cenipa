@@ -39,7 +39,7 @@ def run(env):
         })
 
     # Helper para Campos
-    def create_field(phase, name, type='char', seq=10, required=False, target_model=None):
+    def create_field(phase, name, type='char', seq=10, required=False, target_model=None, single_row=False, target_column=None):
         return env['slide.project.form.field'].create({
             'template_id': template.id,
             'phase_id': phase.id,
@@ -47,7 +47,9 @@ def run(env):
             'field_type': type,
             'sequence': seq,
             'required': required,
-            'target_model_id': target_model.id if target_model else False
+            'target_model_id': target_model.id if target_model else False,
+            'single_row': single_row,
+            'target_column_id': target_column.id if target_column else False
         })
         
     def add_options(field, options):
@@ -80,9 +82,10 @@ def run(env):
     phase1 = create_phase('Fase I: Datos Generales', 10)
     
     f_sector = create_field(phase1, 'Sector', 'selection', 10)
-    add_options(f_sector, ['Pesca y Acuicultura', 'Agroalimentario', 'Industrial', 'Otros'])
+    add_options(f_sector, ['Pesca y Acuicultura'])
     
-    create_field(phase1, 'Sub-sector', 'char', 20)
+    f_subsector = create_field(phase1, 'Sub-sector', 'selection', 20)
+    add_options(f_subsector, ['Pesca Sostenible', 'Acuicultura Marina', 'Piscicultura Continental', 'Cadena de Valor'])
     
     # Aliados
     f_aliados = create_field(phase1, 'Relación con posibles aliados', 'composite', 30)
@@ -91,6 +94,9 @@ def run(env):
     create_column(f_aliados, 'Dirección', 'char', 30)
     col_cadena = create_column(f_aliados, 'Cadena de Valor', 'selection', 40)
     add_column_options(col_cadena, ['Piscícultura Continental', 'Acuícultura Marina', 'Pesca Sostenible', 'Otro'])
+    
+    col_alianza = create_column(f_aliados, 'Tipo de Alianza', 'selection', 50)
+    add_column_options(col_alianza, ['Financiera', 'Estratégica', 'Institucional', 'Tecnológica', 'Comercial'])
     
     # Empleos y Beneficiarios
     create_field(phase1, 'Empleos Masculinos Generados', 'integer', 40)
@@ -127,11 +133,11 @@ def run(env):
     create_field(phase2, 'Unidad de Medida', 'char', 90)
     
     # Distribucion Mensual
-    f_dist = create_field(phase2, 'Distribución de la Meta Física del Proyecto', 'composite', 100)
-    create_column(f_dist, 'Descripción', 'char', 10)
+    f_dist = create_field(phase2, 'Distribución de la Meta Física del Proyecto', 'composite', 100, single_row=True)
     meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
     for i, mes in enumerate(meses):
         create_column(f_dist, mes, 'float', 20 + (i*10))
+    create_column(f_dist, 'Total', 'computed_sum_horizontal', 200)
 
 
     # ==========================================
@@ -189,7 +195,9 @@ def run(env):
     create_column(f_act, 'Unidad de Medida', 'char', 30)
     create_column(f_act, 'Meta Física', 'float', 40)
     create_column(f_act, 'Empleos Directos', 'integer', 50)
-    create_column(f_act, 'Monto', 'float', 60)
+    col_monto = create_column(f_act, 'Monto', 'float', 60)
+    
+    create_field(phase5, 'Cantidad total del Proyecto (Monto)', 'computed_sum_table', 15, target_column=col_monto)
     
     f_gastos = create_field(phase5, 'Desglose de Gastos por Actividad', 'composite', 20)
     create_column(f_gastos, 'Identificador Actividad', 'char', 10)

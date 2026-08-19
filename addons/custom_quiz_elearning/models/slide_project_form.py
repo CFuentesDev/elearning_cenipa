@@ -34,13 +34,16 @@ class SlideProjectFormField(models.Model):
         ('boolean', 'Casilla de Verificación'),
         ('selection', 'Lista Desplegable'),
         ('many2one', 'Relación (Odoo)'),
-        ('composite', 'Tabla Compuesta')
+        ('composite', 'Tabla Compuesta'),
+        ('computed_sum_table', 'Sumatoria Vertical de Tabla')
     ], string='Tipo de Campo', required=True)
     
     required = fields.Boolean(string='Obligatorio', default=False)
+    single_row = fields.Boolean(string='Fila Única (Tablas)', help='Solo permite una fila en la tabla.', default=False)
     
     # Configuraciones dependientes del tipo
     target_model_id = fields.Many2one('ir.model', string='Modelo Relacional', help="Modelo de Odoo para el tipo Many2one")
+    target_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna a Sumar (Para Sumatoria Vertical)')
     domain = fields.Char(string='Dominio', help="Ej: [('sale_ok', '=', True)]")
     
     option_ids = fields.One2many('slide.project.form.field.option', 'field_id', string='Opciones (Lista)')
@@ -72,7 +75,9 @@ class SlideProjectFormCompositeColumn(models.Model):
         ('many2one', 'Relación (Odoo)'),
         ('correlative_selection', 'Lista Vinculada (Otra Tabla)'),
         ('auto_sequence', 'Auto-Secuencia'),
-        ('related', 'Campo Relacionado (Auto-completado)')
+        ('related', 'Campo Relacionado (Auto-completado)'),
+        ('computed_sum_horizontal', 'Sumatoria Horizontal (Misma Fila)'),
+        ('computed_multiply', 'Multiplicación (Col1 x Col2)')
     ], string='Tipo de Columna', required=True)
     
     target_model_id = fields.Many2one('ir.model', string='Modelo Relacional')
@@ -88,6 +93,7 @@ class SlideProjectFormCompositeColumn(models.Model):
     correlative_field_id = fields.Many2one('slide.project.form.field', string='Tabla Origen (Correlativa)', domain="[('field_type', '=', 'composite')]")
     correlative_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna Origen (Correlativa)', domain="[('field_id', '=', correlative_field_id)]")
     
+    required = fields.Boolean(string='Obligatorio', default=False)
     option_ids = fields.One2many('slide.project.form.field.option', 'column_id', string='Opciones (Lista)')
 
 # Modelos para Almacenar Respuestas
@@ -120,19 +126,19 @@ class SlideProjectFormValue(models.Model):
         for rec in self:
             f_type = rec.field_id.field_type
             if f_type == 'char':
-                rec.display_value = rec.value_char or ""
+                rec.display_value = rec.value_char or "(Sin Respuesta)"
             elif f_type == 'text':
-                rec.display_value = rec.value_text or ""
+                rec.display_value = rec.value_text or "(Sin Respuesta)"
             elif f_type == 'integer':
-                rec.display_value = str(rec.value_integer) if rec.value_integer else "0"
+                rec.display_value = str(rec.value_integer) if rec.value_integer is not False and rec.value_integer is not None else "0"
             elif f_type == 'float':
-                rec.display_value = str(rec.value_float) if rec.value_float else "0.0"
+                rec.display_value = str(rec.value_float) if rec.value_float is not False and rec.value_float is not None else "0.0"
             elif f_type == 'selection':
-                rec.display_value = rec.value_selection_id.name if rec.value_selection_id else ""
+                rec.display_value = rec.value_selection_id.name if rec.value_selection_id else "(Sin Respuesta)"
             elif f_type == 'date':
-                rec.display_value = str(rec.value_date) if rec.value_date else ""
+                rec.display_value = str(rec.value_date) if rec.value_date else "(Sin Respuesta)"
             else:
-                rec.display_value = ""
+                rec.display_value = "(Sin Respuesta)"
 
     @api.model
     def _get_models(self):

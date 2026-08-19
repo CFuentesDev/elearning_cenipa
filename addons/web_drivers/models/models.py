@@ -73,6 +73,14 @@ class ResUsers(models.Model):
         string="Estado",
         domain="[('country_id', '=?', custom_country_id)]",
     )
+    secondary_state_ids = fields.Many2many(
+        "res.country.state",
+        "res_users_secondary_state_rel",
+        "user_id",
+        "state_id",
+        string="Estados Secundarios",
+        domain="[('country_id', '=?', custom_country_id), ('id', '!=', custom_state_id)]",
+    )
 
     custom_municipality_id = fields.Many2one(
         "res.country.municipality",

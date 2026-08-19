@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Integración CENIPA · Sistema SIRENA</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --color-paper: #f8f9fa;
+            --color-paper-card: #ffffff;
+            --color-ink: #1a202c;
+            --color-muted: #4a5568;
+            --color-accent: #eb6c36;
+            --color-teal: #007791;
+            --color-blue: #2b6cb0;
+            --color-rule: rgba(45, 49, 66, 0.12);
+            --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+            --font-serif: 'Instrument Serif', Georgia, serif;
+            --font-mono: 'Geist Mono', ui-monospace, monospace;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-paper);
+            color: var(--color-ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: var(--color-paper-card);
+            border: 1px solid var(--color-rule);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-teal);
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.75rem, 2.5vw + 1rem, 2.35rem);
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            color: var(--color-ink);
+            margin-bottom: 0.35rem;
+        }
+
+        .subtitle {
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            color: var(--color-muted);
+            margin-bottom: 1.75rem;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--color-rule);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .card-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--color-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .card h3 {
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .card ul {
+            list-style: none;
+            font-size: 0.85rem;
+            color: var(--color-muted);
+            line-height: 1.5;
+        }
+
+        .card ul li {
+            margin-bottom: 0.35rem;
+            position: relative;
+            padding-left: 0.9rem;
+        }
+
+        .card ul li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--color-teal);
+        }
+
+        .footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-rule);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--color-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <p class="eyebrow">PLAN INSTITUCIONAL CENIPA · SIRENA PUNTO 9</p>
+        <h1>Integración de Investigaciones Científicas CENIPA en SIRENA</h1>
+        <p class="subtitle">Estrategia Tecnológica para la Creación de Módulos y Migración de Data Científica (Límite:
+            26 de Agosto de 2026)</p>
+
+        <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" role="img"
+            aria-labelledby="cenipa-arch-title cenipa-arch-desc">
+            <title id="cenipa-arch-title">Integración de Módulos Científicos CENIPA en SIRENA</title>
+            <desc id="cenipa-arch-desc">Diagrama del proceso de integración de CENIPA en SIRENA mostrando la recolección
+                de proyectos de investigación, el desarrollo conjunto de módulos con Andrea Amadonia y Héctor López, y
+                el registro final en SIRENA.</desc>
+
+            <defs>
+                <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.08)" />
+                </pattern>
+                <marker id="arrow-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#007791" />
+                </marker>
+                <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#eb6c36" />
+                </marker>
+            </defs>
+
+            <rect width="100%" height="100%" fill="#ffffff" rx="8" />
+            <rect width="100%" height="100%" fill="url(#dots)" opacity="0.6" />
+
+            <!-- Zone 1: Activos Científicos CENIPA (x=20, y=50, w=270, h=360) -->
+            <rect x="20" y="50" width="270" height="360" rx="8" fill="rgba(0,119,145,0.03)"
+                stroke="rgba(0,119,145,0.20)" stroke-width="1" />
+            <text x="36" y="74" fill="#007791" font-size="8" font-family="'Geist Mono', monospace"
+                letter-spacing="0.14em">1. ACTIVOS & INVENTARIO CENIPA</text>
+
+            <!-- Zone 2: Coordinación & Módulos SIRENA (x=330, y=50, w=340, h=360) -->
+            <rect x="330" y="50" width="340" height="360" rx="8" fill="rgba(235,108,54,0.04)"
+                stroke="rgba(235,108,54,0.25)" stroke-width="1" />
+            <text x="346" y="74" fill="#eb6c36" font-size="8" font-family="'Geist Mono', monospace"
+                letter-spacing="0.14em">2. DESARROLLO CONJUNTO MÓDULOS</text>
+
+            <!-- Zone 3: SIRENA Producción (x=710, y=50, w=270, h=360) -->
+            <rect x="710" y="50" width="270" height="360" rx="8" fill="rgba(43,108,176,0.03)"
+                stroke="rgba(43,108,176,0.20)" stroke-width="1" />
+            <text x="726" y="74" fill="#2b6cb0" font-size="8" font-family="'Geist Mono', monospace"
+                letter-spacing="0.14em">3. REGISTRO EN PRODUCCIÓN SIRENA</text>
+
+            <!-- Node 1: Proyectos de Investigación -->
+            <rect x="40" y="96" width="230" height="64" rx="6" fill="#ffffff" stroke="#007791" stroke-width="1.2" />
+            <rect x="48" y="104" width="70" height="12" rx="2" fill="transparent" stroke="rgba(0,119,145,0.4)"
+                stroke-width="0.8" />
+            <text x="83" y="113" fill="#007791" font-size="7" font-family="'Geist Mono', monospace"
+                text-anchor="middle">PROYECTOS</text>
+            <text x="155" y="132" fill="#1a202c" font-size="11" font-weight="600" text-anchor="middle">Proyectos
+                Pesqueros y Acuícolas</text>
+            <text x="155" y="148" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">Líneas, Metodología y Equipos</text>
+
+            <!-- Node 2: Ensayos & Datos Científicos -->
+            <rect x="40" y="184" width="230" height="64" rx="6" fill="#ffffff" stroke="#007791" stroke-width="1.2" />
+            <rect x="48" y="192" width="60" height="12" rx="2" fill="transparent" stroke="rgba(0,119,145,0.4)"
+                stroke-width="0.8" />
+            <text x="78" y="201" fill="#007791" font-size="7" font-family="'Geist Mono', monospace"
+                text-anchor="middle">ENSAYOS</text>
+            <text x="155" y="220" fill="#1a202c" font-size="11" font-weight="600" text-anchor="middle">Ensayos,
+                Biometría y Muestreos</text>
+            <text x="155" y="236" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">Laboratorio, Calidad Agua, Especies</text>
+
+            <!-- Node 3: Histórico e Informes Técnico-Científicos -->
+            <rect x="40" y="272" width="230" height="64" rx="6" fill="#ffffff" stroke="#007791" stroke-width="1.2" />
+            <rect x="48" y="280" width="64" height="12" rx="2" fill="transparent" stroke="rgba(0,119,145,0.4)"
+                stroke-width="0.8" />
+            <text x="80" y="289" fill="#007791" font-size="7" font-family="'Geist Mono', monospace"
+                text-anchor="middle">HISTÓRICO</text>
+            <text x="155" y="308" fill="#1a202c" font-size="11" font-weight="600" text-anchor="middle">Publicaciones y
+                Transferencia</text>
+            <text x="155" y="324" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">Boletines, Patentes y Protocolos</text>
+
+            <!-- Node 4: Mesa de Trabajo Puntos Focales SIRENA (Focal) -->
+            <rect x="350" y="96" width="300" height="84" rx="6" fill="rgba(235,108,54,0.12)" stroke="#eb6c36"
+                stroke-width="1.2" />
+            <rect x="358" y="104" width="80" height="12" rx="2" fill="transparent" stroke="rgba(235,108,54,0.4)"
+                stroke-width="0.8" />
+            <text x="398" y="113" fill="#eb6c36" font-size="7" font-family="'Geist Mono', monospace"
+                text-anchor="middle">COORDINACIÓN</text>
+            <text x="500" y="132" fill="#1a202c" font-size="11" font-weight="600" text-anchor="middle">Andrea Amadonia &
+                Héctor López</text>
+            <text x="500" y="150" fill="#eb6c36" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle" font-weight="600">Puntos Focales del Sistema SIRENA</text>
+            <text x="500" y="165" fill="#4a5568" font-size="8" font-family="'Geist Mono', monospace"
+                text-anchor="middle">Alineación de Modelos ORM y API</text>
+
+            <!-- Node 5: Módulo de Gestión de Investigaciones CENIPA -->
+            <rect x="350" y="210" width="300" height="74" rx="6" fill="#ffffff" stroke="#eb6c36" stroke-width="1.2" />
+            <rect x="358" y="218" width="60" height="12" rx="2" fill="transparent" stroke="rgba(235,108,54,0.4)"
+                stroke-width="0.8" />
+            <text x="388" y="227" fill="#eb6c36" font-size="7" font-family="'Geist Mono', monospace"
+                text-anchor="middle">MÓDULO</text>
+            <text x="500" y="246" fill="#1a202c" font-size="11" font-weight="600" text-anchor="middle">Módulo CENIPA en
+                SIRENA</text>
+            <text x="500" y="264" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">`cenipa.research.project` / `finding`</text>
+
+            <!-- Node 6: ETL Ingesta Científica -->
+            <rect x="350" y="306" width="300" height="74" rx="6" fill="#ffffff" stroke="#eb6c36" stroke-width="1.2" />
+            <rect x="358" y="314" width="54" height="12" rx="2" fill="transparent" stroke="rgba(235,108,54,0.4)"
+                stroke-width="0.8" />
+            <text x="385" y="323" fill="#eb6c36" font-size="7" font-family="'Geist Mono', monospace"
+                text-anchor="middle">INGESTA</text>
+            <text x="500" y="342" fill="#1a202c" font-size="11" font-weight="600" text-anchor="middle">Script Migración
+                Data CENIPA</text>
+            <text x="500" y="360" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">Carga masiva de investigaciones pasadas</text>
+
+            <!-- Node 7: SIRENA Base de Datos Central -->
+            <rect x="730" y="130" width="230" height="230" rx="6" fill="rgba(43,108,176,0.08)" stroke="#2b6cb0"
+                stroke-width="1.2" />
+            <text x="845" y="160" fill="#2b6cb0" font-size="12" font-weight="600" text-anchor="middle">SISTEMA
+                SIRENA</text>
+            <text x="845" y="180" fill="#1a202c" font-size="10" font-weight="600" text-anchor="middle">Repositorio
+                Científico</text>
+            <text x="845" y="210" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">✔ Proyectos Registrados</text>
+            <text x="845" y="235" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">✔ Ensayos & Resultados</text>
+            <text x="845" y="260" fill="#4a5568" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle">✔ Transferencia Tecnológica</text>
+            <text x="845" y="285" fill="#eb6c36" font-size="8.5" font-family="'Geist Mono', monospace"
+                text-anchor="middle" font-weight="600">✔ Consulta Despacho Ministro</text>
+            <text x="845" y="330" fill="#2b6cb0" font-size="8" font-family="'Geist Mono', monospace"
+                text-anchor="middle">100% OPERATIVO AL 26 AGO</text>
+
+            <!-- Connectors -->
+            <path d="M 270 128 L 350 128" fill="none" stroke="#007791" stroke-width="1.2"
+                marker-end="url(#arrow-teal)" />
+            <path d="M 270 216 L 310 216 C 318 216 318 247 326 247 L 350 247" fill="none" stroke="#007791"
+                stroke-width="1.2" marker-end="url(#arrow-teal)" />
+            <path d="M 270 304 L 310 304 C 318 304 318 343 326 343 L 350 343" fill="none" stroke="#007791"
+                stroke-width="1.2" marker-end="url(#arrow-teal)" />
+
+            <path d="M 500 180 L 500 210" fill="none" stroke="#eb6c36" stroke-width="1.2"
+                marker-end="url(#arrow-accent)" />
+            <path d="M 500 284 L 500 306" fill="none" stroke="#eb6c36" stroke-width="1.2"
+                marker-end="url(#arrow-accent)" />
+
+            <path d="M 650 247 L 730 247" fill="none" stroke="#eb6c36" stroke-width="1.2"
+                marker-end="url(#arrow-accent)" />
+            <path d="M 650 343 L 690 343 C 698 343 698 280 706 280 L 730 280" fill="none" stroke="#eb6c36"
+                stroke-width="1.2" marker-end="url(#arrow-accent)" />
+
+        </svg>
+
+        <div class="cards-grid">
+            <div class="card">
+                <p class="card-eyebrow">PASO 1 · MÓDULOS DE INVESTIGACIÓN</p>
+                <h3>Diseño de Modelos Científicos</h3>
+                <ul>
+                    <li>Definición de entidades: Proyectos, Líneas de Investigación, Ensayos y Resultados.</li>
+                    <li>Alineación directa con Andrea Amadonia y Héctor López (SIRENA).</li>
+                    <li>Formularios interactivos para investigadores de CENIPA.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <p class="card-eyebrow">PASO 2 · MIGRACIÓN DE HISTÓRICO</p>
+                <h3>Carga Masiva de Data CENIPA</h3>
+                <ul>
+                    <li>Inventario de investigaciones, publicaciones y ensayos pasados.</li>
+                    <li>Ejecución de script ETL para migrar la data al backend de SIRENA.</li>
+                    <li>Resguardo de los archivos y bases de datos originales de CENIPA.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <p class="card-eyebrow">PASO 3 · USO & CAPACITACIÓN</p>
+                <h3>Formación Interna 100%</h3>
+                <ul>
+                    <li>Capacitación al personal científico e investigadores del CENIPA.</li>
+                    <li>100% de uso activo y carga continua en SIRENA antes del 31 de Agosto.</li>
+                    <li>Visualización de resultados para las decisiones del Ministro.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span>CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA (CENIPA)</span>
+            <span>CUMPLIMIENTO ORDEN PRESIDENCIAL · PUNTO 9</span>
+        </div>
+    </div>
+</body>
+
+</html>
