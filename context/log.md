@@ -391,3 +391,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Optimización de Concurrencia de Video y Sanitización de Financiamiento
 * Se aplicó incremento atómico SQL directo en slide.video.interaction para evitar bloqueos por transacciones concurrentes (could not serialize access) y se adaptó funding_source como selector con sanitización estricta en el controlador para prevenir errores de validación Selection.
+
+
+## [2026-08-24] Soporte HTTP para Ruta /slides/channel/join
+* Se añadió un manejador HTTP en controllers/main.py para permitir que /slides/channel/join reciba tanto llamadas JSON-RPC (AJAX) como peticiones directas HTTP GET/POST, evitando excepciones 400 BadRequest y redireccionando limpiamente al curso.
