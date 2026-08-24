@@ -361,6 +361,56 @@
                     transform: translateY(-1px);
                     box-shadow: 0 6px 20px rgba(0, 180, 216, 0.42);
                 }
+
+                /* BADGES Y PILLS DEL BOLETÍN ACADÉMICO */
+                .cenipa-grade-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 800;
+                    font-size: 0.84rem;
+                    padding: 0.35rem 0.85rem;
+                    border-radius: 50px;
+                    letter-spacing: 0.2px;
+                    white-space: nowrap;
+                }
+                .cenipa-grade-badge.grade-approved {
+                    background-color: #ecfdf5;
+                    color: #065f46;
+                    border: 1px solid #a7f3d0;
+                }
+                .cenipa-grade-badge.grade-rejected {
+                    background-color: #fef2f2;
+                    color: #991b1b;
+                    border: 1px solid #fecaca;
+                }
+
+                .cenipa-status-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 800;
+                    font-size: 0.74rem;
+                    padding: 0.32rem 0.85rem;
+                    border-radius: 50px;
+                    letter-spacing: 0.3px;
+                    text-transform: uppercase;
+                    white-space: nowrap;
+                }
+                .cenipa-status-pill.pill-approved {
+                    background-color: #10b981;
+                    color: #ffffff;
+                    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+                }
+                .cenipa-status-pill.pill-rejected {
+                    background-color: #ef4444;
+                    color: #ffffff;
+                    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+                }
+                .cenipa-status-pill.pill-missing {
+                    background-color: #94a3b8;
+                    color: #ffffff;
+                }
             </style>
 
             <div class="cenipa-portal-wrapper py-3">
@@ -852,70 +902,104 @@
                                         <!-- MODAL DE BOLETÍN DE CALIFICACIONES DEL CURSO -->
                                         <div class="modal fade" t-attf-id="modal_grades_#{channel.id}" tabindex="-1" aria-hidden="true">
                                             <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-                                                <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 20px 45px rgba(0,0,0,0.2);">
+                                                <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(11, 25, 41, 0.22); overflow: hidden;">
                                                     
-                                                    <div class="modal-header text-white" style="background: linear-gradient(135deg, #0b1929 0%, #023e8a 100%); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 1.5rem 1.75rem;">
+                                                    <!-- Cabecera Institucional del Boletín -->
+                                                    <div class="modal-header text-white" style="background: linear-gradient(135deg, #0b1929 0%, #023e8a 100%); padding: 1.5rem 1.75rem; border-bottom: 2px solid #00b4d8;">
                                                         <div class="d-flex align-items-center">
-                                                            <div class="rounded-circle bg-white text-primary p-2 me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
-                                                                <i class="fa fa-graduation-cap" style="font-size: 1.3rem; color: #023e8a !important;"/>
+                                                            <div class="rounded-circle bg-white text-primary p-2 me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; min-width: 48px;">
+                                                                <i class="fa fa-graduation-cap" style="font-size: 1.35rem; color: #023e8a !important;"/>
                                                             </div>
                                                             <div>
-                                                                <h5 class="modal-title font-weight-bold mb-0 text-white" style="font-weight: 800;">
+                                                                <h5 class="modal-title font-weight-bold mb-0 text-white" style="font-weight: 800; letter-spacing: -0.2px;">
                                                                     Boletín de Calificaciones
                                                                 </h5>
-                                                                <small class="text-white-50"><t t-esc="channel.name"/></small>
+                                                                <div class="text-white-50 mt-0" style="font-size: 0.86rem; font-weight: 500;">
+                                                                    <t t-esc="channel.name"/>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close"/>
+                                                        <button type="button" class="btn btn-sm text-white" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
+                                                            <i class="fa fa-times" style="font-size: 0.95rem;"/>
+                                                        </button>
                                                     </div>
 
                                                     <div class="modal-body p-4" style="background-color: #f8fafc;">
                                                         
-                                                        <!-- Cards de Resumen en el Modal -->
+                                                        <!-- Cards de Resumen Académico -->
                                                         <div class="row g-3 mb-4">
                                                             <div class="col-md-4 col-12">
-                                                                <div class="bg-white p-3 rounded-12 border shadow-sm text-center">
-                                                                    <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.72rem;">Promedio General</small>
-                                                                    <h3 class="font-weight-bold mb-0 mt-1" t-attf-style="color: #{'#10b981' if cdata['avg_grade'] and cdata['avg_grade'] &gt;= 10 else '#ef4444' if cdata['avg_grade'] is not None else '#64748b'};">
-                                                                        <t t-if="cdata['avg_grade'] is not None"><t t-esc="'%.2f' % cdata['avg_grade']"/><small style="font-size: 0.9rem;">/20</small></t>
-                                                                        <t t-else="">N/A</t>
-                                                                    </h3>
+                                                                <div class="p-3 rounded-16 text-center h-100 shadow-sm" style="background: #ecfdf5; border: 1px solid #a7f3d0;">
+                                                                    <small class="text-uppercase font-weight-bold" style="font-size: 0.7rem; letter-spacing: 0.6px; color: #065f46;">Promedio Acumulado</small>
+                                                                    <div class="d-flex align-items-baseline justify-content-center mt-1">
+                                                                        <span class="font-weight-bold" style="font-size: 1.65rem; font-weight: 900; color: #065f46;">
+                                                                            <t t-if="cdata['avg_grade'] is not None"><t t-esc="'%.2f' % cdata['avg_grade']"/></t>
+                                                                            <t t-else="">-</t>
+                                                                        </span>
+                                                                        <span style="font-size: 0.85rem; font-weight: 700; color: #047857;" class="ms-1">/ 20</span>
+                                                                    </div>
+                                                                    <div class="mt-1" style="font-size: 0.74rem; font-weight: 700;">
+                                                                        <span t-if="cdata['avg_grade'] and cdata['avg_grade'] &gt;= 10" class="text-success">
+                                                                            <i class="fa fa-check-circle me-1"/> Condición: Aprobado
+                                                                        </span>
+                                                                        <span t-elif="cdata['avg_grade'] is not None" class="text-danger">
+                                                                            <i class="fa fa-exclamation-triangle me-1"/> En Recuperación
+                                                                        </span>
+                                                                        <span t-else="" class="text-muted">
+                                                                            Sin evaluaciones
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-4 col-12">
-                                                                <div class="bg-white p-3 rounded-12 border shadow-sm text-center">
-                                                                    <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.72rem;">Progreso del Curso</small>
-                                                                    <h3 class="font-weight-bold text-primary mb-0 mt-1" style="color: #00b4d8 !important;">
-                                                                        <t t-esc="cdata['progress']"/>%
-                                                                    </h3>
+                                                                <div class="p-3 rounded-16 text-center h-100 shadow-sm" style="background: #f0f9ff; border: 1px solid #bae6fd;">
+                                                                    <small class="text-uppercase font-weight-bold" style="font-size: 0.7rem; letter-spacing: 0.6px; color: #0369a1;">Quizzes Evaluados</small>
+                                                                    <div class="d-flex align-items-baseline justify-content-center mt-1">
+                                                                        <span class="font-weight-bold" style="font-size: 1.65rem; font-weight: 900; color: #0369a1;">
+                                                                            <t t-esc="cdata['graded_count']"/>
+                                                                        </span>
+                                                                        <span style="font-size: 0.85rem; font-weight: 700; color: #0284c7;" class="ms-1">/ <t t-esc="cdata['total_evaluable']"/></span>
+                                                                    </div>
+                                                                    <div class="mt-1 text-primary" style="font-size: 0.74rem; font-weight: 700; color: #0284c7 !important;">
+                                                                        <i class="fa fa-tasks me-1"/> Evaluaciones Totales
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-4 col-12">
-                                                                <div class="bg-white p-3 rounded-12 border shadow-sm text-center">
-                                                                    <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.72rem;">Quizzes Evaluados</small>
-                                                                    <h3 class="font-weight-bold text-dark mb-0 mt-1">
-                                                                        <t t-esc="cdata['graded_count']"/> / <t t-esc="cdata['total_evaluable']"/>
-                                                                    </h3>
+                                                                <div class="p-3 rounded-16 text-center h-100 shadow-sm" style="background: #faf5ff; border: 1px solid #e9d5ff;">
+                                                                    <small class="text-uppercase font-weight-bold" style="font-size: 0.7rem; letter-spacing: 0.6px; color: #6b21a8;">Progreso General</small>
+                                                                    <div class="d-flex align-items-baseline justify-content-center mt-1">
+                                                                        <span class="font-weight-bold" style="font-size: 1.65rem; font-weight: 900; color: #6b21a8;">
+                                                                            <t t-esc="cdata['progress']"/>%
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="mt-1" style="font-size: 0.74rem; font-weight: 700; color: #7e22ce;">
+                                                                        <span t-if="cdata['completed']"><i class="fa fa-check me-1"/> Completado</span>
+                                                                        <span t-else=""><i class="fa fa-book me-1"/> En Formación</span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
 
                                                         <!-- Tabla de Evaluaciones -->
                                                         <div class="bg-white rounded-16 border shadow-sm overflow-hidden mb-3">
-                                                            <div class="p-3 border-bottom bg-light">
-                                                                <h6 class="font-weight-bold mb-0" style="color: #0b1929;">
-                                                                    <i class="fa fa-list-ol text-primary me-2"/> Desglose de Evaluaciones y Quizzes
+                                                            <div class="p-3 border-bottom bg-light d-flex align-items-center justify-content-between">
+                                                                <h6 class="font-weight-bold mb-0" style="color: #0b1929; font-size: 0.92rem; letter-spacing: -0.2px;">
+                                                                    <i class="fa fa-list-ol text-primary me-2" style="color: #00b4d8 !important;"/> Desglose de Evaluaciones y Quizzes
                                                                 </h6>
+                                                                <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1" style="font-size: 0.74rem; font-weight: 700;">
+                                                                    Escala 0 a 20 pts
+                                                                </span>
                                                             </div>
                                                             <div class="table-responsive">
                                                                 <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
-                                                                    <thead class="bg-light text-muted" style="font-size: 0.76rem; text-transform: uppercase;">
+                                                                    <thead style="background-color: #f8fafc; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; border-bottom: 1.5px solid #e2e8f0;">
                                                                         <tr>
-                                                                            <th class="ps-3">Actividad / Lección</th>
-                                                                            <th class="text-center">Intentos</th>
-                                                                            <th class="text-center">Nota (Escala 20)</th>
-                                                                            <th class="text-center">Estatus</th>
-                                                                            <th class="pe-3 text-end">Fecha</th>
+                                                                            <th class="ps-3 py-2.5">Actividad / Lección</th>
+                                                                            <th class="text-center py-2.5">Intentos</th>
+                                                                            <th class="text-center py-2.5">Calificación</th>
+                                                                            <th class="text-center py-2.5">Estatus</th>
+                                                                            <th class="pe-3 text-end py-2.5">Fecha</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
@@ -928,47 +1012,55 @@
                                                                         </t>
                                                                         <t t-foreach="cdata['activities']" t-as="act">
                                                                             <tr>
-                                                                                <td class="ps-3 font-weight-bold" style="color: #1e293b;">
-                                                                                    <i class="fa fa-file-text-o text-primary me-2"/>
-                                                                                    <t t-esc="act['name']"/>
+                                                                                <td class="ps-3 font-weight-bold py-3" style="color: #1e293b;">
+                                                                                    <div class="d-flex align-items-center">
+                                                                                        <div class="rounded p-1 bg-light text-primary me-2 d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px; border: 1px solid #e2e8f0;">
+                                                                                            <i class="fa fa-file-text-o" style="color: #00b4d8 !important; font-size: 0.85rem;"/>
+                                                                                        </div>
+                                                                                        <span><t t-esc="act['name']"/></span>
+                                                                                    </div>
                                                                                 </td>
-                                                                                <td class="text-center">
+                                                                                <td class="text-center py-3">
                                                                                     <t t-if="act['is_graded']">
-                                                                                        <span class="badge rounded-pill bg-light text-dark border px-2 py-1">
-                                                                                            <t t-esc="act['attempts']"/> intento(s)
+                                                                                        <span class="badge rounded-pill bg-light text-secondary border px-2.5 py-1" style="font-size: 0.76rem; font-weight: 700;">
+                                                                                            <t t-esc="act['attempts']"/> <t t-if="act['attempts'] == 1">intento</t><t t-else="">intentos</t>
                                                                                         </span>
                                                                                     </t>
                                                                                     <t t-else="">-</t>
                                                                                 </td>
-                                                                                <td class="text-center font-weight-bold">
+                                                                                <td class="text-center py-3">
                                                                                     <t t-if="act['is_graded']">
-                                                                                        <span t-attf-class="badge rounded-pill #{'bg-success' if act['is_approved'] else 'bg-danger'} text-white px-3 py-1 font-weight-bold" style="font-size: 0.82rem;">
+                                                                                        <span t-attf-class="cenipa-grade-badge #{'grade-approved' if act['is_approved'] else 'grade-rejected'}">
+                                                                                            <i t-attf-class="fa #{'fa-trophy' if act['is_approved'] else 'fa-exclamation-circle'} me-1.5"/>
                                                                                             <t t-esc="'%.2f' % act['grade']"/> / 20.00
                                                                                         </span>
                                                                                     </t>
                                                                                     <t t-else="">
-                                                                                        <span class="badge rounded-pill bg-secondary text-white px-2 py-1" style="font-size: 0.75rem;">
+                                                                                        <span class="badge rounded-pill bg-light text-muted border px-2.5 py-1" style="font-size: 0.74rem;">
                                                                                             Sin calificar
                                                                                         </span>
                                                                                     </t>
                                                                                 </td>
-                                                                                <td class="text-center">
+                                                                                <td class="text-center py-3">
                                                                                     <t t-if="act['is_graded']">
-                                                                                        <span t-if="act['is_approved']" class="badge-status badge-approved" style="font-size: 0.72rem;">
-                                                                                            <i class="fa fa-check me-1"/> Aprobado
+                                                                                        <span t-if="act['is_approved']" class="cenipa-status-pill pill-approved">
+                                                                                            <i class="fa fa-check-circle me-1.5"/> Aprobado
                                                                                         </span>
-                                                                                        <span t-else="" class="badge-status badge-rejected" style="font-size: 0.72rem;">
-                                                                                            <i class="fa fa-times me-1"/> Reprobado
+                                                                                        <span t-else="" class="cenipa-status-pill pill-rejected">
+                                                                                            <i class="fa fa-times-circle me-1.5"/> Reprobado
                                                                                         </span>
                                                                                     </t>
                                                                                     <t t-else="">
-                                                                                        <span class="badge-status badge-missing" style="font-size: 0.72rem;">
+                                                                                        <span class="cenipa-status-pill pill-missing">
                                                                                             Pendiente
                                                                                         </span>
                                                                                     </t>
                                                                                 </td>
-                                                                                <td class="pe-3 text-end text-muted" style="font-size: 0.8rem;">
-                                                                                    <t t-esc="act['date'] or '-'"/>
+                                                                                <td class="pe-3 text-end text-muted py-3" style="font-size: 0.8rem; font-weight: 500;">
+                                                                                    <t t-if="act['date']">
+                                                                                        <i class="fa fa-clock-o me-1 text-muted"/> <t t-esc="act['date']"/>
+                                                                                    </t>
+                                                                                    <t t-else="">-</t>
                                                                                 </td>
                                                                             </tr>
                                                                         </t>
@@ -979,19 +1071,22 @@
 
                                                         <!-- Sección de Proyecto si existe -->
                                                         <t t-if="cdata['projects']">
-                                                            <div class="bg-white rounded-16 border shadow-sm p-3">
-                                                                <h6 class="font-weight-bold mb-2" style="color: #0b1929;">
-                                                                    <i class="fa fa-folder-open text-primary me-2"/> Proyecto Formativo
+                                                            <div class="bg-white rounded-16 border shadow-sm p-3.5 mb-2">
+                                                                <h6 class="font-weight-bold mb-2.5" style="color: #0b1929; font-size: 0.92rem;">
+                                                                    <i class="fa fa-folder-open text-primary me-2" style="color: #00b4d8 !important;"/> Proyecto Formativo
                                                                 </h6>
                                                                 <t t-foreach="cdata['projects']" t-as="proj">
-                                                                    <div class="p-3 bg-light rounded-12 border mb-2">
-                                                                        <div class="d-flex justify-content-between align-items-center">
-                                                                            <h6 class="font-weight-bold mb-0 text-dark"><t t-esc="proj.name"/></h6>
-                                                                            <span t-if="proj.phase_id" class="badge rounded-pill bg-primary text-white text-uppercase px-3 py-1" style="font-size: 0.75rem;">
+                                                                    <div class="p-3 rounded-14 border mb-2" style="background: #f8fafc; border-color: #e2e8f0 !important;">
+                                                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                                            <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.95rem;">
+                                                                                <i class="fa fa-lightbulb-o text-warning me-1.5"/>
+                                                                                <t t-esc="proj.name"/>
+                                                                            </h6>
+                                                                            <span t-if="proj.phase_id" class="badge rounded-pill bg-primary text-white text-uppercase px-3 py-1.5" style="font-size: 0.74rem; font-weight: 800; letter-spacing: 0.4px; background: linear-gradient(135deg, #00b4d8, #023e8a) !important;">
                                                                                 <t t-esc="proj.phase_id.name"/>
                                                                             </span>
                                                                         </div>
-                                                                        <p t-if="proj.description" class="text-muted mt-2 mb-0" style="font-size: 0.85rem;">
+                                                                        <p t-if="proj.description" class="text-muted mt-2 mb-0" style="font-size: 0.84rem; line-height: 1.4;">
                                                                             <b>Descripción:</b> <t t-esc="proj.description"/>
                                                                         </p>
                                                                     </div>
@@ -1001,13 +1096,19 @@
 
                                                     </div>
 
-                                                    <div class="modal-footer bg-white border-top p-3" style="border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
-                                                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal" data-dismiss="modal" style="font-weight: 700; font-size: 0.88rem;">
-                                                            Cerrar
+                                                    <!-- Pie del Modal -->
+                                                    <div class="modal-footer bg-white border-top p-3 d-flex justify-content-between align-items-center">
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3.5" onclick="window.print()" style="font-weight: 700; font-size: 0.84rem; height: 38px; display: inline-flex; align-items: center;">
+                                                            <i class="fa fa-print me-1.5"/> Imprimir Boletín
                                                         </button>
-                                                        <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-cenipa-primary">
-                                                            <i class="fa fa-play me-1"/> Ir al Curso
-                                                        </a>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <button type="button" class="btn btn-cenipa-soft" data-bs-dismiss="modal" data-dismiss="modal" style="height: 38px;">
+                                                                Cerrar
+                                                            </button>
+                                                            <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-cenipa-action" style="height: 38px;">
+                                                                <i class="fa fa-play me-1.5"/> Ir al Curso
+                                                            </a>
+                                                        </div>
                                                     </div>
 
                                                 </div>
