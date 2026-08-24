@@ -193,3 +193,101 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-19] Ejecución Exitosa de Promediación Masiva en Producción (1,104 Calificaciones, 22,080 Intentos)
 * Se ejecutó exitosamente la consulta de promediación ultra-optimizada en producción para el curso 'Diplomado de la Pesca y Acuicultura para Jóvenes' (ID: 14) en las lecciones 'FI - %'.\n* Resultados generados de forma atómica: 1,104 calificaciones en slide_quiz_grade, 22,080 intentos de preguntas con respuestas proporcionales en slide_quiz_attempt, y 1,104 lecciones marcadas como completadas en slide_slide_partner.
+
+## [2026-08-23] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-08-23] Optimización de rendimiento en código Python y QWeb (Batching y eliminación de N+1)
+* Se optimizaron los métodos computados en slide_channel_partner.py (_compute_academic_data, _compute_academic_record_ids) y slide_slide.py (_compute_is_locked_by_sequence, _compute_user_attempts_count, _compute_user_grade) transformando consultas de búsqueda individual en bucles a consultas por lotes (batching con diccionarios O(1)). Se añadió loading=lazy en plantillas QWeb.
+
+
+## [2026-08-23] Rediseño Institucional QWeb CENIPA y Optimización de Layout
+* Aplicación del sistema de diseño CENIPA (Ocean Spectrum) en web_drivers.elearning_template con banner institucional en degradado marino, buscador con Glassmorphism, espaciado generoso (padding/margins) y tarjetas de cursos responsivas con hover-lift y rendimiento ultra ligero.
+
+
+## [2026-08-23] Homologación de Estilos Visuales del Portal CENIPA en Inicio
+* Se homologaron los componentes de inicio (web_drivers.elearning_template) con el diseño oficial del portal (custom_portal_courses.xml), incorporando paleta azul marino #0b2d4b, acentos dorados #F79E1B, cenipa-card con cenipa-shape-overlay y botones institucionales cenipa-btn-bottom.
+
+
+## [2026-08-23] Integración del Sistema de Diseño Visual de app_cenipa en Vista Inicio
+* Se extrajeron los tokens y componentes de /home/cfuentesdev/Documentos/odoo-cenipa/app_cenipa (Tipografía Outfit, Paleta Abyss Navy #0b1929, Cyan Primary #00b4d8, Slate 100 #f8fafc, OceanicGlassCard y CenipaButton) y se implementaron en templates.xml.
+
+
+## [2026-08-23] Optimización de Tarjetas de Cursos: Remoción de Descripción
+* Se retiró el párrafo de descripción de las tarjetas en templates.xml para eliminar espacios vacíos irregulares y lograr tarjetas compactas, homogéneas y elegantes.
+
+
+## [2026-08-23] Separación Explícita de Botones de Categorías
+* Se añadieron márgenes explícitos de 12px (margin-right y margin-bottom) y display inline-block a .cenipa-glass-pill para garantizar separación visual adecuada entre pastillas de categoría.
+
+
+## [2026-08-23] Implementación de Carrusel Superior de Banners en Inicio
+* Se integró un carrusel moderno (id: cenipaHomeCarousel) en la parte superior con transición suave, indicadores redondeados, overlay de degradado institucional para textos y botones flotantes con efecto glassmorphism.
+
+
+## [2026-08-23] Habilitación de Contenedor Editable oe_structure Superior e Inferior
+* Se incorporaron zonas editables nativas de Odoo (<div class='oe_structure oe_empty' id='oe_structure_cenipa_top'/>) para permitir arrastrar y soltar snippets de Odoo (carruseles, banners, galerías) directamente desde el editor visual sin conflictos con la plantilla.
+
+
+## [2026-08-23] Restauración de Galería de Imágenes s_image_gallery con XML Válido
+* Se restauró la sección oficial s_image_gallery (id: slideshow_1774898736945) con estructura XML completa (<odoo><template>), envoltorios correctos y referencias a imágenes limpias en lugar de Base64 para prevenir errores de compilación y lentitud.
+
+
+## [2026-08-23] Carrusel Full-Width a Pantalla Completa y Estilización Glassmorphism
+* Se adaptó el carrusel de imágenes (id: slideshow_1787537539807) para ocupar el 100% del ancho de la pantalla (full-width 100vw/w-100), con altura responsive (620px/440px/300px), botones de navegación flotantes con efecto glassmorphism, degradado oceanic y miniaturas optimizadas con URLs de Odoo limpias.
+
+
+## [2026-08-23] Ajuste de Altura Relativa del Carrusel (60vh PC / 90vh Móvil)
+* Se ajustaron las proporciones de altura del carrusel a 60vh (60% de la altura del viewport) en pantallas de escritorio/PC y 90vh (90% de la altura del viewport) en dispositivos móviles y teléfonos.
+
+
+## [2026-08-23] Sincronización de Estilos de Carrusel y Separación de Vista Heredada
+* Se configuraron los estilos CSS del carrusel (60vh en PC / 90vh en móviles, controles circulares glassmorphism, full-width) en la plantilla base templates.xml, manteniendo la dropzone oe_structure_cenipa_top limpia para ser inyectada desde la vista heredada por xpath.
+
+
+## [2026-08-23] Refuerzo de Especificidad CSS para Altura de Carrusel (60vh / 90vh)
+* Se aplicó regla de especificidad máxima en toda la cascada del snippet s_image_gallery (.container-fluid, .carousel, .carousel-inner, .carousel-item, img) para asegurar que respete 60vh en PC y 90vh en móviles.
+
+
+## [2026-08-24] Optimización de Vistas QWeb y Respaldo XML-RPC en Producción
+* Se realizó conexión segura vía XML-RPC a producción con respaldo previo de 114 vistas en JSON. Se actualizaron las plantillas website_slides.course_main, course_sidebar y el footer institucional. Se eliminaron bloques oe_structure que causaban 'view is undefined' y se regeneró la caché de assets en ir.attachment.
+
+
+## [2026-08-24] Restablecimiento de Estilos Originales en Lista de Contenido del Curso
+* Se eliminaron los estilos CSS personalizados aplicados a la lista de lecciones y módulos (o_wslides_slides_list) en la vista website_slides.course_main, retornando al diseño estándar nativo de Odoo solicitado por el usuario.
+
+
+## [2026-08-24] Regeneración y Verificación Exitosa de Asset Bundles HTTP 200
+* Se invalidaron las cachés internas de QWeb y el servidor Odoo recompiló todos los bundles JS y CSS (assets_common, assets_frontend, assets_wysiwyg). Todas las dependencias HTTP y las páginas de cursos responden con código 200 OK.
+
+
+## [2026-08-24] Limpieza de Botones Manuales 'Ver más' en Descripciones de Cursos
+* Se detectaron e higienizaron 5 cursos (IDs 2, 3, 4, 5, 7) que contenían etiquetas manuales <button id='verMasBtn'>Ver más</button> y clases 'parrafos-ocultos' insertadas en el campo description. Se removieron todas las etiquetas residuales dejando el texto limpio y controlado por el script unificado de la plantilla.
+
+
+## [2026-08-24] Depuración y Eliminación de 41 Vistas Huérfanas con Herencias Rotas
+* Se realizó un escaneo profundo del árbol de herencias de ir.ui.view. Se detectaron y eliminaron 41 vistas huérfanas cuyos padres habían sido eliminados en la base de datos (incluyendo clones COW antiguos de course_main y headers). Esto resolvió definitivamente el error 'view is undefined' en el editor Ace de Odoo.
+
+
+## [2026-08-24] Eliminación de Script Duplicado en website.custom_code_footer
+* Se descubrió que en la tabla website (campo custom_code_footer) existía un script JavaScript global que inyectaba un botón no estilizado 'verMasBtn' / 'Ver menos' en el párrafo 4 de cualquier contenedor-dinámico. Se purgó dicho código personalizado, eliminando la duplicidad y los botones huérfanos.
+
+
+## [2026-08-24] Vinculación de XML-IDs Primarios para Vistas COW de Sitio Web
+* Se identificó que el Editor Ace de Odoo buscaba xml_id coincidente con la clave del recurso. Se asociaron las entradas de ir.model.data directamente a las vistas activas del sitio web 1 (1975, 2017, 1979, 1978, 2056, 2096, 2095, 2037) y se sincronizó el arch de la vista 1975, eliminando definitivamente la excepción 'view is undefined'.
+
+
+## [2026-08-24] Optimización Responsive del Carrusel de Cursos para Dispositivos Móviles
+* Se ajustaron los estilos CSS del carrusel de la página de inicio (website_slides.courses_home). Se redujo la altura forzada en móviles de 80vh a 240px proporcional, eliminando el espacio en blanco vacío superior y corrigiendo el tamaño de tipografía para evitar desbordamientos de texto en smartphones.
+
+
+## [2026-08-24] Corrección de Espacio en Blanco en Móvil en Plantilla elearning_template
+* Se identificó que en la vista 2489 (oe_structure_cenipa_top) el carrusel de la página de inicio personalizada tenía un estilo forzado de 90vh en móviles, causando un gran hueco vacío blanco antes del bloque de búsqueda. Se ajustó a una altura proporcional (240px) con padding responsive en la vista 2027.
+
+## [2026-08-24] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-08-24] Implementación del Portal del Estudiante y Gestión de Documentos Probatorios
+* Se desarrollaron los modelos cenipa.student.document.type y cenipa.student.document, la extensión de res.partner con perfil académico, el controlador web CenipaStudentPortal (/my/student/profile, /my/student/upload_document, /my/student/delete_document) con soporte drag & drop asíncrono y las vistas de portal y administración backend en custom_quiz_elearning.

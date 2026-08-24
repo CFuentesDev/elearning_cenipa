@@ -2,25 +2,21 @@
 {
     "name": "Custom_Quiz_Elearning",
     "summary": """
-        Módulo para almacenar respuestas de Quizzes en Elearning.
+        Módulo para almacenar respuestas de Quizzes en Elearning, Portal del Estudiante y Gestión de Recaudos.
     """,
     "description": """
-        Módulo para almacenar respuestas de Quizzes en Elearning.
+        Módulo para almacenar respuestas de Quizzes en Elearning, Portal Integral del Estudiante y Gestión de Documentos.
     """,
     "author": "Carlos Fuentes (CFuentes.Dev)",
     "website": "",
-    # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
-    # for the full list
-    "category": "Uncategorized",
-    "version": "0.2",
+    "category": "eLearning",
+    "version": "0.3",
     "license": "LGPL-3",
-    # any module necessary for this one to work correctly
-    "depends": ["base", "portal", "website_slides", "web_drivers", "contacts"],
-    # always loaded
-    'data': [
+    "depends": ["base", "portal", "website_slides", "web_drivers", "contacts", "mail"],
+    "data": [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'data/student_document_data.xml',
         'views/slide_quiz_attempt_views.xml',
         'views/slide_slide_views.xml',
         'views/slide_quiz_grade_views.xml',
@@ -36,6 +32,8 @@
         'views/gestion_proyectos_views.xml',
         'views/slide_project_catalogs_views.xml',
         'views/slide_project_form_views.xml',
+        'views/student_document_views.xml',
+        'views/portal_student_templates.xml',
     ],
     "demo": [],
     'assets': {

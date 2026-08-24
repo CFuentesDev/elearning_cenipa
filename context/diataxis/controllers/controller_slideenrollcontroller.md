@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: SlideEnrollController"
 type: reference
-date: 2026-08-11
+date: 2026-08-24
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---
@@ -25,4 +25,4 @@ Controlador HTTP REST del módulo `custom_quiz_elearning`.
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Protocolo de Sincronización](../explanation_offline_sync_protocol.md)
+- [Index Wiki](../../index.md)

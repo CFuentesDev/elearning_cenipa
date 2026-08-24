@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.form.composite.cell"
 type: reference
-date: 2026-08-11
+date: 2026-08-24
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -41,5 +41,5 @@ Celda de Tabla Compuesta
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Gestión de Cuotas de Compromiso y Desembolso](../../sigecof_cuotas_compromiso_desembolso.md)
-- [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)
+- [Wiki Index](../../index.md)
+- [Index Wiki](../../index.md)

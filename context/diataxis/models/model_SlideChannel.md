@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: SlideChannel"
 type: reference
-date: 2026-08-11
+date: 2026-08-24
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -19,6 +19,7 @@ Modelo ORM Odoo
 | Campo | Tipo | Requerido | Etiqueta |
 |---|---|---|---|
 | `restrict_sequence` | `Boolean` | No | Forzar Prelación |
+| `project_phase_ids` | `Many2many` | No | Fases del Proyecto Dummy |
 | `custom_has_pending_request` | `Boolean` | No | Tiene solicitud pendiente |
 | `project_template_id` | `Many2one` | No | Plantilla de Formulario Dinámico |
 
@@ -30,11 +31,12 @@ Modelo ORM Odoo
 |---|---|---|
 | `_compute_custom_has_pending_request()` | N/A | `self` |
 | `_get_default_enroll_msg()` | N/A | `self` |
+| `action_fix_slide_sections()` | N/A | `self` |
 
 
 ---
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Gestión de Cuotas de Compromiso y Desembolso](../../sigecof_cuotas_compromiso_desembolso.md)
-- [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)
+- [Wiki Index](../../index.md)
+- [Index Wiki](../../index.md)

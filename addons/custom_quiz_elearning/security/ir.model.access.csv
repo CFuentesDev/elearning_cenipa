@@ -5,7 +5,7 @@ access_slide_quiz_attempt_public,slide.quiz.attempt.public,model_slide_quiz_atte
 access_slide_quiz_attempt_portal,slide.quiz.attempt.portal,model_slide_quiz_attempt,base.group_portal,1,1,1,0
 access_slide_quiz_grade_public,slide.quiz.grade.public,model_slide_quiz_grade,base.group_public,1,1,1,0
 access_slide_quiz_grade_portal,slide.quiz.grade.portal,model_slide_quiz_grade,base.group_portal,1,1,1,0
-access_slide_quiz_grade_portal,slide.quiz.grade.portal,model_slide_quiz_grade,website_slides.group_website_slides_manager,1,1,1,1
+access_slide_quiz_grade_manager,slide.quiz.grade.manager,model_slide_quiz_grade,website_slides.group_website_slides_manager,1,1,1,1
 
 access_slide_channel_partner_regional,slide.channel.partner.regional,website_slides.model_slide_channel_partner,custom_quiz_elearning.group_gestion_participantes_regional,1,1,0,0
 access_res_users_regional,res.users.regional,base.model_res_users,custom_quiz_elearning.group_gestion_participantes_regional,1,1,1,0
@@ -56,3 +56,12 @@ access_slide_project_form_comp_row,slide.project.form.composite.row,model_slide_
 access_slide_project_form_comp_row_user,slide.project.form.composite.row.user,model_slide_project_form_composite_row,base.group_user,1,1,1,1
 access_slide_project_form_comp_cell,slide.project.form.composite.cell,model_slide_project_form_composite_cell,custom_quiz_elearning.group_gestion_participantes_admin,1,1,1,1
 access_slide_project_form_comp_cell_user,slide.project.form.composite.cell.user,model_slide_project_form_composite_cell,base.group_user,1,1,1,1
+
+# Permisos para Modelos de Documentos de Estudiantes CENIPA
+access_cenipa_student_doc_type_user,cenipa.student.document.type.user,model_cenipa_student_document_type,base.group_user,1,1,1,1
+access_cenipa_student_doc_type_portal,cenipa.student.document.type.portal,model_cenipa_student_document_type,base.group_portal,1,0,0,0
+access_cenipa_student_doc_type_public,cenipa.student.document.type.public,model_cenipa_student_document_type,base.group_public,1,0,0,0
+
+access_cenipa_student_doc_user,cenipa.student.document.user,model_cenipa_student_document,base.group_user,1,1,1,1
+access_cenipa_student_doc_portal,cenipa.student.document.portal,model_cenipa_student_document,base.group_portal,1,1,1,1
+access_cenipa_student_doc_manager,cenipa.student.document.manager,model_cenipa_student_document,website_slides.group_website_slides_manager,1,1,1,1

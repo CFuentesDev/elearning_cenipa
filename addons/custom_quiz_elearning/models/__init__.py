@@ -9,3 +9,4 @@ from . import slide_channel_partner
 from . import res_partner
 from . import slide_project_catalogs
 from . import slide_project_form
+from . import student_document

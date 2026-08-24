@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ======================================================== -->
+    <!-- 1. VISTAS DE TIPOS DE DOCUMENTO (cenipa.student.document.type) -->
+    <!-- ======================================================== -->
+    
+    <!-- Vista Árbol -->
+    <record id="view_cenipa_student_doc_type_tree" model="ir.ui.view">
+        <field name="name">cenipa.student.document.type.tree</field>
+        <field name="model">cenipa.student.document.type</field>
+        <field name="arch" type="xml">
+            <tree string="Tipos de Documentos Estudiantiles">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_required"/>
+                <field name="allowed_extensions"/>
+                <field name="max_size_mb"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="view_cenipa_student_doc_type_form" model="ir.ui.view">
+        <field name="name">cenipa.student.document.type.form</field>
+        <field name="model">cenipa.student.document.type</field>
+        <field name="arch" type="xml">
+            <form string="Tipo de Documento Estudiantil">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Nombre del Documento"/>
+                        <h1><field name="name" placeholder="Ej. Cédula de Identidad"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="is_required"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="allowed_extensions"/>
+                            <field name="max_size_mb"/>
+                        </group>
+                    </group>
+                    <group string="Instrucciones para el Estudiante">
+                        <field name="description" nolabel="1" placeholder="Indique qué debe contener el archivo, vigencia, fondo, etc."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción Tipos de Documento -->
+    <record id="action_cenipa_student_doc_types" model="ir.actions.act_window">
+        <field name="name">Tipos de Documentos Estudiantiles</field>
+        <field name="res_model">cenipa.student.document.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <!-- ======================================================== -->
+    <!-- 2. VISTAS DE DOCUMENTOS DE ESTUDIANTES (cenipa.student.document) -->
+    <!-- ======================================================== -->
+
+    <!-- Vista Árbol -->
+    <record id="view_cenipa_student_document_tree" model="ir.ui.view">
+        <field name="name">cenipa.student.document.tree</field>
+        <field name="model">cenipa.student.document</field>
+        <field name="arch" type="xml">
+            <tree string="Recaudos y Documentos de Estudiantes" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'">
+                <field name="upload_date"/>
+                <field name="partner_id"/>
+                <field name="document_type_id"/>
+                <field name="file_name"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                <field name="reviewed_by"/>
+                <field name="review_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="view_cenipa_student_document_form" model="ir.ui.view">
+        <field name="name">cenipa.student.document.form</field>
+        <field name="model">cenipa.student.document</field>
+        <field name="arch" type="xml">
+            <form string="Documento de Estudiante">
+                <header>
+                    <button name="action_approve" string="Aprobar Documento" type="object" class="oe_highlight" states="pending,rejected"/>
+                    <button name="action_reject" string="Rechazar Documento" type="object" class="btn-danger" states="pending,approved"/>
+                    <button name="action_reset_pending" string="Restablecer a Revisión" type="object" states="approved,rejected"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Información del Estudiante">
+                            <field name="partner_id"/>
+                            <field name="document_type_id"/>
+                            <field name="upload_date"/>
+                        </group>
+                        <group string="Detalles del Archivo">
+                            <field name="file_name"/>
+                            <field name="attachment_mimetype"/>
+                            <field name="file_size" widget="binary_size"/>
+                            <field name="attachment_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Revisión Administrativa">
+                        <group>
+                            <field name="reviewed_by"/>
+                            <field name="review_date"/>
+                        </group>
+                        <group>
+                            <field name="rejection_reason" attrs="{'invisible': [('state', '!=', 'rejected')], 'required': [('state', '=', 'rejected')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Vista Previa del Documento">
+                            <field name="attachment_datas" widget="pdf_viewer" attrs="{'invisible': [('attachment_mimetype', '!=', 'application/pdf')]}"/>
+                            <field name="attachment_datas" widget="image" attrs="{'invisible': [('attachment_mimetype', 'not in', ['image/jpeg', 'image/png', 'image/jpg'])]}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Filtros de Búsqueda -->
+    <record id="view_cenipa_student_document_search" model="ir.ui.view">
+        <field name="name">cenipa.student.document.search</field>
+        <field name="model">cenipa.student.document</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Documentos">
+                <field name="partner_id"/>
+                <field name="document_type_id"/>
+                <field name="file_name"/>
+                <filter string="En Revisión" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Aprobados" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rechazados" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Estado" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Tipo de Documento" name="group_by_doc_type" context="{'group_by': 'document_type_id'}"/>
+                    <filter string="Estudiante" name="group_by_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción Documentos de Estudiantes -->
+    <record id="action_cenipa_student_documents" model="ir.actions.act_window">
+        <field name="name">Recaudos de Estudiantes</field>
+        <field name="res_model">cenipa.student.document</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_filter_pending': 1}</field>
+    </record>
+
+    <!-- Menús en eLearning -->
+    <menuitem id="menu_cenipa_student_documents_root"
+              name="Recaudos Estudiantiles"
+              parent="website_slides.website_slides_menu_courses"
+              sequence="35"/>
+
+    <menuitem id="menu_cenipa_student_documents_list"
+              name="Validación de Recaudos"
+              parent="menu_cenipa_student_documents_root"
+              action="action_cenipa_student_documents"
+              sequence="10"/>
+
+    <menuitem id="menu_cenipa_student_document_types"
+              name="Configuración de Tipos de Documentos"
+              parent="menu_cenipa_student_documents_root"
+              action="action_cenipa_student_doc_types"
+              sequence="20"/>
+
+</odoo>

@@ -127,28 +127,34 @@ class Slide(models.Model):
 
     @api.depends('channel_id.restrict_sequence', 'channel_id.slide_ids', 'user_membership_id')
     def _compute_is_locked_by_sequence(self):
+        if not self:
+            return
+
+        is_officer = self.env.user.has_group('website_slides.group_website_slides_officer')
+
         # 1. Obtenemos el estado de completado de todos los slides del usuario de una sola vez
         user_slides = self.env['slide.slide.partner'].sudo().search([
             ('partner_id', '=', self.env.user.partner_id.id),
             ('completed', '=', True)
         ])
-        completed_slide_ids = user_slides.mapped('slide_id').ids
+        completed_slide_ids = set(user_slides.mapped('slide_id').ids)
+
+        # 2. Agrupar y ordenar los slides por canal una sola vez fuera del bucle
+        channel_slides_map = {}
+        for channel in self.mapped('channel_id'):
+            if channel.restrict_sequence and not is_officer:
+                sorted_slides = channel.slide_ids.filtered(
+                    lambda s: not s.is_category and s.is_published
+                ).sorted(key=lambda s: (s.sequence, s.id))
+                channel_slides_map[channel.id] = sorted_slides.ids
 
         for slide in self:
             slide.is_locked_by_sequence = False
 
-            if not slide.channel_id.restrict_sequence or self.env.user.has_group('website_slides.group_website_slides_officer'):
+            if not slide.channel_id.restrict_sequence or is_officer:
                 continue
 
-            # 2. Buscamos TODOS los slides del curso, ordenados por secuencia
-            course_slides = self.search([
-                ('channel_id', '=', slide.channel_id.id),
-                ('is_category', '=', False), # Ignoramos secciones
-                ('is_published', '=', True)
-            ], order='sequence asc, id asc')
-
-            # 3. Convertimos a lista de IDs para trabajar fácil
-            slide_ids_list = course_slides.ids
+            slide_ids_list = channel_slides_map.get(slide.channel_id.id, [])
 
             if slide.id in slide_ids_list:
                 my_index = slide_ids_list.index(slide.id)
@@ -156,7 +162,7 @@ class Slide(models.Model):
                 if my_index > 0:
                     previous_slide_id = slide_ids_list[my_index - 1]
 
-                    # 4. Verificamos si ese slide previo está en la lista de completados
+                    # 3. Verificamos si ese slide previo está en el set de completados
                     if previous_slide_id not in completed_slide_ids:
                         slide.is_locked_by_sequence = True
 
@@ -170,29 +176,46 @@ class Slide(models.Model):
         compute='_compute_user_attempts_count'
     )
 
-
     def _compute_user_attempts_count(self):
-        for slide in self:
-            attempts = self.env['slide.quiz.attempt'].sudo().search([
-                ('slide_id', '=', slide.id),
-                ('partner_id', '=', self.env.user.partner_id.id)
-            ])
+        if not self:
+            return
 
-            if attempts:
-                slide.user_attempts_count = max(attempts.mapped('attempt_number'))
-            else:
-                slide.user_attempts_count = 0
+        partner_id = self.env.user.partner_id.id
+        slide_ids = self.ids
+
+        # Consulta por lotes para todos los slides del recordset
+        attempts = self.env['slide.quiz.attempt'].sudo().search([
+            ('slide_id', 'in', slide_ids),
+            ('partner_id', '=', partner_id)
+        ])
+
+        attempts_map = {}
+        for att in attempts:
+            current_max = attempts_map.get(att.slide_id.id, 0)
+            if att.attempt_number > current_max:
+                attempts_map[att.slide_id.id] = att.attempt_number
+
+        for slide in self:
+            slide.user_attempts_count = attempts_map.get(slide.id, 0)
 
     user_grade = fields.Float(compute='_compute_user_grade')
 
     def _compute_user_grade(self):
-        for slide in self:
-            grade_rec = self.env['slide.quiz.grade'].sudo().search([
-                ('slide_id', '=', slide.id),
-                ('partner_id', '=', self.env.user.partner_id.id)
-            ], limit=1)
+        if not self:
+            return
 
-            slide.user_grade = grade_rec.grade if grade_rec else 0.0
+        partner_id = self.env.user.partner_id.id
+        slide_ids = self.ids
+
+        # Consulta por lotes para todas las calificaciones
+        grades = self.env['slide.quiz.grade'].sudo().search([
+            ('slide_id', 'in', slide_ids),
+            ('partner_id', '=', partner_id)
+        ])
+        grade_map = {g.slide_id.id: g.grade for g in grades}
+
+        for slide in self:
+            slide.user_grade = grade_map.get(slide.id, 0.0)
 
     video_interaction_ids = fields.One2many(
         'slide.video.interaction', 

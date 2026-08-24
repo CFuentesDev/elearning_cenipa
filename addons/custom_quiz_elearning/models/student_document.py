@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+from odoo import models, fields, api, exceptions, _
+
+class CenipaStudentDocumentType(models.Model):
+    _name = 'cenipa.student.document.type'
+    _description = 'Tipo de Documento / Recaudo Estudiantil CENIPA'
+    _order = 'sequence, name'
+
+    name = fields.Char(string='Nombre del Documento', required=True, translate=True)
+    code = fields.Char(string='Código Único', required=True)
+    sequence = fields.Integer(string='Secuencia', default=10)
+    is_required = fields.Boolean(string='Obligatorio para Estudiantes', default=True)
+    description = fields.Text(string='Instrucciones / Descripción', translate=True)
+    allowed_extensions = fields.Char(string='Extensiones Permitidas', default='pdf,png,jpg,jpeg',
+                                     help='Separadas por coma: ej. pdf,png,jpg,jpeg')
+    max_size_mb = fields.Float(string='Tamaño Máximo (MB)', default=5.0)
+
+    _sql_constraints = [
+        ('code_unique', 'unique(code)', 'El código del tipo de documento debe ser único.'),
+    ]
+
+
+class CenipaStudentDocument(models.Model):
+    _name = 'cenipa.student.document'
+    _description = 'Documento Probatorio de Estudiante CENIPA'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'upload_date desc, id desc'
+
+    partner_id = fields.Many2one('res.partner', string='Estudiante / Participante', required=True, ondelete='cascade', index=True, tracking=True)
+    document_type_id = fields.Many2one('cenipa.student.document.type', string='Tipo de Documento', required=True, index=True, tracking=True)
+    attachment_id = fields.Many2one('ir.attachment', string='Archivo Adjunto', required=True, ondelete='cascade')
+    
+    attachment_datas = fields.Binary(related='attachment_id.datas', string='Datos del Archivo', readonly=True)
+    attachment_mimetype = fields.Char(related='attachment_id.mimetype', string='Tipo MIME', readonly=True)
+    file_name = fields.Char(related='attachment_id.name', string='Nombre del Archivo', readonly=True)
+    file_size = fields.Integer(related='attachment_id.file_size', string='Tamaño (Bytes)', readonly=True)
+    
+    upload_date = fields.Datetime(string='Fecha de Carga', default=fields.Datetime.now, readonly=True)
+    state = fields.Selection([
+        ('pending', 'En Revisión'),
+        ('approved', 'Aprobado'),
+        ('rejected', 'Rechazado'),
+    ], string='Estado', default='pending', tracking=True, index=True)
+    
+    rejection_reason = fields.Text(string='Motivo de Rechazo / Observación', tracking=True)
+    reviewed_by = fields.Many2one('res.users', string='Revisado por', readonly=True)
+    review_date = fields.Datetime(string='Fecha de Revisión', readonly=True)
+
+    def action_approve(self):
+        for rec in self:
+            rec.write({
+                'state': 'approved',
+                'reviewed_by': self.env.user.id,
+                'review_date': fields.Datetime.now(),
+                'rejection_reason': False
+            })
+            rec.message_post(
+                body=_("✅ Documento <b>%s</b> aprobado exitosamente por %s.") % (rec.document_type_id.name, self.env.user.name),
+                subtype_xmlid="mail.mt_note"
+            )
+
+    def action_reject(self, reason=None):
+        for rec in self:
+            motivo = reason or rec.rejection_reason
+            if not motivo:
+                raise exceptions.UserError(_("Por favor especifique el motivo del rechazo para que el estudiante pueda corregir el documento."))
+            rec.write({
+                'state': 'rejected',
+                'rejection_reason': motivo,
+                'reviewed_by': self.env.user.id,
+                'review_date': fields.Datetime.now()
+            })
+            rec.message_post(
+                body=_("❌ Documento <b>%s</b> rechazado. Motivo: %s") % (rec.document_type_id.name, motivo),
+                subtype_xmlid="mail.mt_note"
+            )
+
+    def action_reset_pending(self):
+        for rec in self:
+            rec.write({
+                'state': 'pending',
+                'rejection_reason': False,
+                'reviewed_by': False,
+                'review_date': False
+            })

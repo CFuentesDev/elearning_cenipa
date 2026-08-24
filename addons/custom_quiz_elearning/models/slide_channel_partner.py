@@ -21,13 +21,32 @@ class SlideSlidePartnerCustom(models.Model):
 
     @api.depends('slide_id', 'partner_id')
     def _compute_academic_data(self):
+        if not self:
+            return
+
+        pairs = [(rec.slide_id.id, rec.partner_id.id) for rec in self if rec.slide_id and rec.partner_id]
+        if not pairs:
+            for rec in self:
+                rec.user_grade = 0.0
+                rec.user_attempts = 0
+            return
+
+        slide_ids = list({p[0] for p in pairs})
+        partner_ids = list({p[1] for p in pairs})
+
+        grades = self.env['slide.quiz.grade'].sudo().search([
+            ('slide_id', 'in', slide_ids),
+            ('partner_id', 'in', partner_ids),
+        ])
+        grade_map = {(g.slide_id.id, g.partner_id.id): (g.grade, g.attempt_count) for g in grades}
+
         for rec in self:
-            grade_rec = self.env['slide.quiz.grade'].sudo().search([
-                ('slide_id', '=', rec.slide_id.id),
-                ('partner_id', '=', rec.partner_id.id),
-            ], limit=1)
-            rec.user_grade = grade_rec.grade if grade_rec else 0.0
-            rec.user_attempts = grade_rec.attempt_count if grade_rec else 0
+            key = (rec.slide_id.id, rec.partner_id.id)
+            if key in grade_map:
+                rec.user_grade, rec.user_attempts = grade_map[key]
+            else:
+                rec.user_grade = 0.0
+                rec.user_attempts = 0
 
 
 class SlideChannelPartnerCustom(models.Model):
@@ -40,11 +59,34 @@ class SlideChannelPartnerCustom(models.Model):
     )
 
     def _compute_academic_record_ids(self):
+        if not self:
+            return
+
+        partner_ids = self.mapped('partner_id').ids
+        all_channel_slides = self.mapped('channel_id.slide_ids').filtered(
+            lambda s: not s.is_category and s.is_published
+        ).ids
+
+        if not partner_ids or not all_channel_slides:
+            for rec in self:
+                rec.academic_record_ids = self.env['slide.slide.partner']
+            return
+
+        # Pre-cargar todos los slide_slide_partner relevantes en una sola consulta
+        all_records = self.env['slide.slide.partner'].search([
+            ('partner_id', 'in', partner_ids),
+            ('slide_id', 'in', all_channel_slides),
+        ])
+        
+        # Mapear por (partner_id, slide_id) para acceso O(1)
+        record_by_partner = {}
+        for r in all_records:
+            record_by_partner.setdefault(r.partner_id.id, []).append(r)
+
         for rec in self:
-            slide_ids = rec.channel_id.slide_ids.filtered(
+            channel_slide_ids = set(rec.channel_id.slide_ids.filtered(
                 lambda s: not s.is_category and s.is_published
-            ).ids
-            rec.academic_record_ids = self.env['slide.slide.partner'].search([
-                ('partner_id', '=', rec.partner_id.id),
-                ('slide_id', 'in', slide_ids),
-            ])
+            ).ids)
+            partner_recs = record_by_partner.get(rec.partner_id.id, [])
+            matching = [r.id for r in partner_recs if r.slide_id.id in channel_slide_ids]
+            rec.academic_record_ids = self.env['slide.slide.partner'].browse(matching)

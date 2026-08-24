@@ -1,63 +1,511 @@
 <odoo>
+  <!-- QWeb Template para el elearning_template (Sincronizado con app_cenipa) -->
+  <template id="elearning_template" name="Centro Nacional de Investigación de Pesca y Acuicultura">
+    <t t-call="website.layout">
+      
+      <!-- Importación de Fuente Outfit y Estilos Oficiales app_cenipa -->
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap');
 
-<!-- QWeb Template para el elearning_template -->
-    <template id="elearning_template" name="Centro Nacional de Investigación de Pesca y Acuicultura">
-        <t t-call="website.layout">
-            <div id="wrap" class="oe_structure oe_empty"/>
-            <div id="wrap">
-                <div class="container py-4">
-                    <div class="card p-4 mb-4">
-                        <div class="d-flex align-items-center mb-3">
-                        <form action="/slides/all" method="get" class="d-flex container align-items-center mb-3">
-                            <label for="search_courses" class="me-2">Buscar cursos</label>
-                            <input type="text" id="search_courses" name="search" class="form-control me-2"/>
-                            <input type="hidden" name="order" value="name asc"/>
-                            <button type="submit" class="btn btn-primary">Ir</button>
-                        </form>  
-                        </div>
-                        <h5 class="mb-3">Cursos por categoría</h5>
-                        <div>
-                            <t t-foreach="categories" t-as="category">
-                                <a t-attf-href="/slides/all/tag/{{ slug(category) }}" class="btn btn-secondary me-2 mb-2">
-                                    <t t-esc="category.name"/>
-                                </a>
-                            </t>
-                        </div>
-                    </div>
+        .cenipa-app-wrapper {
+          font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background-color: #f8fafc; /* Slate 100 de la App */
+          min-height: 100vh;
+          width: 100%;
+          overflow-x: hidden;
+        }
 
-                    <h3 class="mb-3">Oferta Académica</h3>
-                    <div class="row">
-                        <t t-foreach="courses" t-as="course">
-                            <t t-if="course.is_published">
-                                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                                    <div class="card h-100">
-                                        <img t-attf-src="/web/image?model=slide.channel&amp;id={{course.id}}&amp;field=image_512" class="course-image" style="height: 150px !important; object-fit: cover !important; width: 100%;"/>                                    
-                                        <div class="card-body">
-                                            <h5 class="card-title">
-                                                <a t-attf-href="/slides/{{ slug(course) }}">
-                                                    <t t-esc="course.name"/>
-                                                </a>
-                                            </h5>
-                                            <div class="d-flex flex-wrap mb-2">
+        /* Forzar 60vh en PC y 90vh en móviles en toda la jerarquía del carrusel */
+        section.s_image_gallery.cenipa-carousel-fullwidth,
+        section.s_image_gallery.cenipa-carousel-fullwidth .container-fluid,
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel,
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-inner,
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-item {
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          height: 60vh !important;
+          max-height: 60vh !important;
+          min-height: 350px !important;
+          overflow: hidden !important;
+          position: relative !important;
+          background-color: #0b1929 !important;
+        }
 
-                                                <t t-foreach="course.tag_ids" t-as="tag">
-                                                    <a t-attf-href="/slides/all/tag/{{ slug(tag) }}" class="badge bg-secondary m-1">
-                                                        <t t-esc="tag.name"/>
-                                                    </a>
-                                                </t>
-                                            </div>
-                                            <p class="card-text text-muted">
-                                                <t t-esc="(course.description or '')[:75]"/>
-                                            </p>
-                                            <a t-attf-href="/slides/{{ slug(course) }}" class="btn btn-primary mt-2">Más información</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </t>
-                        </t>
-                    </div>
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-item img {
+          width: 100% !important;
+          height: 60vh !important;
+          max-height: 60vh !important;
+          min-height: 350px !important;
+          object-fit: cover !important;
+          object-position: center !important;
+          display: block !important;
+        }
+
+        @media (max-width: 768px) {
+          section.s_image_gallery.cenipa-carousel-fullwidth,
+          section.s_image_gallery.cenipa-carousel-fullwidth .container-fluid,
+          section.s_image_gallery.cenipa-carousel-fullwidth .carousel,
+          section.s_image_gallery.cenipa-carousel-fullwidth .carousel-inner,
+          section.s_image_gallery.cenipa-carousel-fullwidth .carousel-item,
+          section.s_image_gallery.cenipa-carousel-fullwidth .carousel-item img {
+            height: 90vh !important;
+            max-height: 90vh !important;
+            min-height: 450px !important;
+          }
+        }
+
+        /* Degradado suave sobre las imágenes */
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-item::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(180deg, rgba(11, 25, 41, 0.1) 0%, rgba(11, 25, 41, 0.0) 50%, rgba(11, 25, 41, 0.4) 100%);
+          pointer-events: none;
+        }
+
+        /* Controles de Navegación del Carrusel (Flechas Glassmorphism) */
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-control-prev,
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-control-next {
+          width: 60px;
+          opacity: 0.9;
+          transition: all 0.3s ease;
+          z-index: 10;
+        }
+
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-control-prev:hover,
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-control-next:hover {
+          opacity: 1;
+        }
+
+        .cenipa-carousel-control-btn {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: rgba(11, 25, 41, 0.55);
+          backdrop-filter: blur(10px);
+          border: 1.5px solid rgba(255, 255, 255, 0.35);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #ffffff !important;
+          font-size: 1.1rem;
+          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cenipa-carousel-control-btn:hover {
+          background: linear-gradient(135deg, #00b4d8 0%, #0096c7 100%);
+          border-color: #48cae4;
+          box-shadow: 0 0 20px rgba(0, 180, 216, 0.7);
+          transform: scale(1.12);
+        }
+
+        /* Indicadores del Carrusel (Miniaturas / Píldoras) */
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-indicators {
+          bottom: 20px;
+          margin-bottom: 0;
+          background: rgba(11, 25, 41, 0.5);
+          backdrop-filter: blur(12px);
+          padding: 8px 16px;
+          border-radius: 50px;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          width: auto;
+          display: inline-flex;
+          left: 50%;
+          transform: translateX(-50%);
+          margin-left: 0;
+          margin-right: 0;
+          z-index: 10;
+        }
+
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-indicators li {
+          width: 48px;
+          height: 32px;
+          border-radius: 6px;
+          margin: 0 5px;
+          background-size: cover;
+          background-position: center;
+          border: 2px solid rgba(255, 255, 255, 0.4);
+          opacity: 0.65;
+          transition: all 0.3s ease;
+          cursor: pointer;
+        }
+
+        section.s_image_gallery.cenipa-carousel-fullwidth .carousel-indicators li.active {
+          opacity: 1;
+          border-color: #00b4d8;
+          box-shadow: 0 0 12px rgba(0, 180, 216, 0.9);
+          transform: scale(1.12);
+        }
+
+        @media (max-width: 768px) {
+          section.s_image_gallery.cenipa-carousel-fullwidth .carousel-indicators li {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-image: none !important;
+            background-color: rgba(255, 255, 255, 0.6) !important;
+          }
+          section.s_image_gallery.cenipa-carousel-fullwidth .carousel-indicators li.active {
+            width: 28px;
+            border-radius: 10px;
+            background-color: #00b4d8 !important;
+          }
+        }
+
+        /* Hero Banner Oficial app_cenipa (Abyss Navy a Deep Marine) */
+        .cenipa-app-hero {
+          background: linear-gradient(135deg, #0b1929 0%, #023e8a 100%);
+          border-radius: 20px;
+          color: #ffffff;
+          padding: 2.5rem;
+          margin-bottom: 2.5rem;
+          box-shadow: 0 15px 35px -5px rgba(11, 25, 41, 0.35);
+          position: relative;
+          overflow: hidden;
+        }
+        
+        .cenipa-app-hero::after {
+          content: "";
+          position: absolute;
+          top: -40px;
+          right: -40px;
+          width: 220px;
+          height: 220px;
+          background: radial-gradient(circle, rgba(0, 180, 216, 0.22) 0%, transparent 70%);
+          border-radius: 50%;
+          pointer-events: none;
+        }
+
+        .cenipa-app-badge {
+          background: rgba(0, 180, 216, 0.15);
+          border: 1px solid rgba(0, 180, 216, 0.4);
+          color: #48cae4;
+          font-weight: 800;
+          font-size: 0.75rem;
+          letter-spacing: 1.5px;
+          text-transform: uppercase;
+          border-radius: 50px;
+          padding: 0.4rem 1.2rem;
+          display: inline-block;
+          margin-bottom: 1rem;
+        }
+
+        /* Input de Búsqueda estilo Flutter App */
+        .cenipa-app-search-box {
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(10px);
+          border: 1.5px solid rgba(255, 255, 255, 0.6);
+          border-radius: 50px;
+          padding: 6px 8px 6px 20px;
+          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .cenipa-app-input {
+          border: none !important;
+          background: transparent !important;
+          font-size: 1rem;
+          color: #1e293b;
+          font-family: 'Outfit', sans-serif;
+        }
+
+        .cenipa-app-input:focus {
+          box-shadow: none !important;
+          outline: none !important;
+        }
+
+        /* Botón Oficial CenipaButton con Gradiente Cian */
+        .cenipa-app-btn {
+          background: linear-gradient(135deg, #48cae4 0%, #00b4d8 50%, #0096c7 100%);
+          color: #ffffff !important;
+          border: none;
+          border-radius: 50px;
+          padding: 0.7rem 2rem;
+          font-weight: 700;
+          letter-spacing: 0.8px;
+          font-size: 0.95rem;
+          box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
+          transition: all 0.25s ease;
+        }
+
+        .cenipa-app-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(0, 180, 216, 0.55);
+          background: linear-gradient(135deg, #00b4d8 0%, #0096c7 100%);
+        }
+
+        /* Oceanic Glass Pills para Categorías */
+        .cenipa-glass-pill {
+          display: inline-block !important;
+          background: rgba(255, 255, 255, 0.12);
+          backdrop-filter: blur(10px);
+          color: #ffffff !important;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          border-radius: 50px;
+          padding: 0.45rem 1.3rem;
+          font-size: 0.85rem;
+          font-weight: 600;
+          text-decoration: none !important;
+          transition: all 0.2s ease;
+          margin-right: 12px !important;
+          margin-bottom: 12px !important;
+        }
+
+        .cenipa-glass-pill:hover {
+          background: #ffffff;
+          color: #023e8a !important;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Tarjeta de Curso Oficial app_cenipa */
+        .cenipa-course-card {
+          background: #ffffff;
+          border-radius: 16px;
+          border: 1px solid #f1f5f9;
+          box-shadow: 0 6px 20px rgba(11, 25, 41, 0.05);
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          overflow: hidden;
+          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+        }
+
+        .cenipa-course-card:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 18px 30px -5px rgba(2, 62, 138, 0.18), 0 10px 15px -5px rgba(0, 180, 216, 0.1);
+        }
+
+        .cenipa-card-img-wrap {
+          height: 195px;
+          position: relative;
+          background-color: #0b1929;
+          overflow: hidden;
+        }
+
+        .cenipa-card-img-wrap img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 0.4s ease;
+        }
+
+        .cenipa-course-card:hover .cenipa-card-img-wrap img {
+          transform: scale(1.04);
+        }
+
+        .cenipa-card-body {
+          padding: 1.25rem 1.25rem 1rem 1.25rem;
+          display: flex;
+          flex-direction: column;
+          flex-grow: 1;
+        }
+
+        .cenipa-card-title {
+          font-size: 1.12rem;
+          font-weight: 800;
+          color: #0b1929;
+          line-height: 1.35;
+          margin-bottom: 0.75rem;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          height: 3rem;
+          text-decoration: none !important;
+        }
+
+        .cenipa-card-title:hover {
+          color: #0096c7;
+        }
+
+        .cenipa-tag-pill-alt {
+          display: inline-block !important;
+          background-color: #f0f9ff;
+          color: #023e8a;
+          border: 1px solid #e0f2fe;
+          border-radius: 50px;
+          padding: 0.3rem 0.85rem;
+          font-size: 0.78rem;
+          font-weight: 700;
+          text-decoration: none !important;
+          margin-right: 6px !important;
+          margin-bottom: 6px !important;
+        }
+
+        .cenipa-card-footer {
+          padding: 0.85rem 1.25rem;
+          background: #ffffff;
+          border-top: 1px solid #f1f5f9;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-top: auto;
+        }
+
+        .cenipa-card-cta {
+          display: block;
+          width: 100%;
+          text-align: center;
+          padding: 0.85rem;
+          background: #0b1929;
+          color: #ffffff !important;
+          font-weight: 700;
+          font-size: 0.9rem;
+          letter-spacing: 0.5px;
+          text-decoration: none !important;
+          transition: all 0.2s ease;
+        }
+
+        .cenipa-card-cta:hover {
+          background: linear-gradient(135deg, #00b4d8 0%, #0096c7 100%);
+          color: #ffffff !important;
+        }
+      </style>
+
+      <div class="cenipa-app-wrapper">
+        <div id="wrap">
+          
+          <!-- ZONA EDITABLE SUPERIOR DE ODOO (Reemplazable desde vista heredada o editor web) -->
+          <div class="oe_structure oe_empty" id="oe_structure_cenipa_top"/>
+
+          <div class="container py-5">
+            
+            <!-- Hero Banner & Buscador Oficial (Estilo App Móvil CENIPA) -->
+            <div class="cenipa-app-hero">
+              <div class="row align-items-center mb-4">
+                <div class="col-lg-9">
+                  <span class="cenipa-app-badge">
+                    <i class="fa fa-graduation-cap me-1"/> PLATAFORMA EDUCATIVA
+                  </span>
+                  <h1 class="font-weight-bold text-white mb-2" style="font-size: 2.3rem; letter-spacing: -0.5px; font-weight: 900;">
+                    Centro Nacional de Investigación de Pesca y Acuicultura
+                  </h1>
+                  <p class="text-white-50 mb-0 font-weight-light" style="font-size: 1.1rem;">
+                    Capacitación científica y técnica para el desarrollo integral del sector acuático y pesquero nacional.
+                  </p>
                 </div>
+                <div class="col-lg-3 text-end d-none d-lg-block">
+                  <i class="fa fa-ship" style="font-size: 5.5rem; color: rgba(0, 180, 216, 0.25);"/>
+                </div>
+              </div>
+
+              <!-- Buscador con Glassmorphism -->
+              <div class="mb-4">
+                <form action="/slides/all" method="get" class="cenipa-app-search-box d-flex">
+                  <input type="text" id="search_courses" name="search" class="form-control cenipa-app-input" placeholder="Buscar cursos, diplomados, talleres o especialidades..."/>
+                  <input type="hidden" name="order" value="name asc"/>
+                  <button type="submit" class="btn cenipa-app-btn">
+                    <i class="fa fa-search me-1"/> Buscar
+                  </button>
+                </form>
+              </div>
+
+              <!-- Categorías (Glass Pills con Margen y Separación) -->
+              <div>
+                <div class="text-uppercase text-white-50 mb-3 font-weight-bold" style="font-size: 0.75rem; letter-spacing: 1.2px;">
+                  Áreas de Investigación y Formación
+                </div>
+                <div class="d-flex flex-wrap pt-1">
+                  <t t-foreach="categories" t-as="category">
+                    <a t-attf-href="/slides/all/tag/#{slug(category)}" class="cenipa-glass-pill">
+                      <t t-esc="category.name"/>
+                    </a>
+                  </t>
+                </div>
+              </div>
             </div>
-        </t>
-    </template>
+
+            <!-- Cabecera de Oferta Académica -->
+            <div class="d-flex justify-content-between align-items-end mb-4 pb-2 border-bottom">
+              <div>
+                <span class="text-uppercase font-weight-bold" style="font-size: 0.8rem; letter-spacing: 1.5px; color: #00b4d8;">
+                  CATÁLOGO EDUCATIVO
+                </span>
+                <h2 class="font-weight-bold mb-0" style="font-size: 1.85rem; color: #0b1929; font-weight: 800;">
+                  Oferta Académica Vigente
+                </h2>
+              </div>
+              <a href="/slides" class="btn btn-outline-primary rounded-pill px-4 py-2 font-weight-bold" style="font-size: 0.85rem; border-color: #00b4d8; color: #023e8a;">
+                Ver todos los cursos <i class="fa fa-arrow-right ms-1"/>
+              </a>
+            </div>
+
+            <!-- Grid de Cursos (Estilo Compacto sin Descripción) -->
+            <div class="row g-4 pt-2">
+              <t t-foreach="courses" t-as="course">
+                <t t-if="course.is_published">
+                  <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4 d-flex">
+                    <div class="cenipa-course-card w-100">
+                      
+                      <!-- Imagen del Curso -->
+                      <div class="cenipa-card-img-wrap">
+                        <img t-attf-src="/web/image/slide.channel/#{course.id}/image_512" 
+                             t-att-alt="course.name"
+                             loading="lazy"/>
+                      </div>
+
+                      <!-- Cuerpo de la Tarjeta -->
+                      <div class="cenipa-card-body">
+                        <a t-attf-href="/slides/#{slug(course)}" class="cenipa-card-title">
+                          <t t-esc="course.name"/>
+                        </a>
+
+                        <!-- Etiquetas / Tags de Categoría -->
+                        <div class="mt-auto">
+                          <div t-if="course.tag_ids" class="d-flex flex-wrap">
+                            <t t-foreach="course.tag_ids" t-as="tag">
+                              <a t-attf-href="/slides/all/tag/#{slug(tag)}" class="cenipa-tag-pill-alt">
+                                <t t-esc="tag.name"/>
+                              </a>
+                            </t>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Pie de Tarjeta con Metadatos -->
+                      <div class="cenipa-card-footer">
+                        <div class="d-flex align-items-center" style="font-size: 0.85rem; color: #64748b; font-weight: 500;">
+                          <i class="fa fa-clock-o me-1" style="color: #00b4d8;"/>
+                          <span t-if="course.total_time" t-esc="course.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
+                          <span t-else="">A tu ritmo</span>
+                        </div>
+                        <div>
+                          <t t-if="course.is_member and course.completed">
+                            <span class="badge rounded-pill bg-success text-white px-3 py-1 font-weight-bold"><i class="fa fa-check me-1"/> Completado</span>
+                          </t>
+                          <t t-elif="course.is_member">
+                            <span class="badge rounded-pill text-white px-3 py-1 font-weight-bold" style="background-color: #00b4d8;"><t t-esc="round(course.completion or 0)"/>%</span>
+                          </t>
+                          <t t-else="">
+                            <span class="badge rounded-pill px-2 py-1" style="background-color: #f1f5f9; color: #64748b; font-weight: 600;"><t t-esc="course.total_slides"/> lecciones</span>
+                          </t>
+                        </div>
+                      </div>
+
+                      <!-- Botón CTA Inferior -->
+                      <a t-attf-href="/slides/#{slug(course)}" class="cenipa-card-cta">
+                        <t t-if="course.is_member">CONTINUAR CURSO</t>
+                        <t t-else="">VER CURSO <i class="fa fa-chevron-right ms-1"/></t>
+                      </a>
+
+                    </div>
+                  </div>
+                </t>
+              </t>
+            </div>
+
+          </div>
+
+          <!-- ZONA EDITABLE INFERIOR DE ODOO -->
+          <div class="oe_structure oe_empty" id="oe_structure_cenipa_bottom"/>
+
+        </div>
+      </div>
+    </t>
+  </template>
 </odoo>

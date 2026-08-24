@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- 1. Cédula de Identidad o Pasaporte -->
+        <record id="doc_type_cedula" model="cenipa.student.document.type">
+            <field name="name">Cédula de Identidad / Pasaporte</field>
+            <field name="code">cedula</field>
+            <field name="sequence">1</field>
+            <field name="is_required">True</field>
+            <field name="allowed_extensions">pdf,png,jpg,jpeg</field>
+            <field name="max_size_mb">5.0</field>
+            <field name="description">Copia legible y vigente de la Cédula de Identidad o Pasaporte (ambos lados en caso de ser necesario).</field>
+        </record>
+
+        <!-- 2. Título Académico o Certificado de Estudios -->
+        <record id="doc_type_titulo" model="cenipa.student.document.type">
+            <field name="name">Título Académico / Certificado de Estudios</field>
+            <field name="code">titulo</field>
+            <field name="sequence">2</field>
+            <field name="is_required">True</field>
+            <field name="allowed_extensions">pdf,png,jpg,jpeg</field>
+            <field name="max_size_mb">10.0</field>
+            <field name="description">Fondo negro o copia certificada del último título obtenido (Bachiller, TSU, Universitario o Posgrado).</field>
+        </record>
+
+        <!-- 3. Síntesis Curricular -->
+        <record id="doc_type_cv" model="cenipa.student.document.type">
+            <field name="name">Síntesis Curricular (Hoja de Vida)</field>
+            <field name="code">cv</field>
+            <field name="sequence">3</field>
+            <field name="is_required">False</field>
+            <field name="allowed_extensions">pdf</field>
+            <field name="max_size_mb">5.0</field>
+            <field name="description">Resumen curricular actualizado con trayectoria laboral y formativa (Máx. 3 páginas en formato PDF).</field>
+        </record>
+
+        <!-- 4. Foto tipo Carnet para Certificación -->
+        <record id="doc_type_foto" model="cenipa.student.document.type">
+            <field name="name">Foto tipo Carnet (Fondo Blanco)</field>
+            <field name="code">foto_carnet</field>
+            <field name="sequence">4</field>
+            <field name="is_required">True</field>
+            <field name="allowed_extensions">jpg,jpeg,png</field>
+            <field name="max_size_mb">3.0</field>
+            <field name="description">Fotografía frontal reciente con fondo blanco o claro, adecuada para expedición de credenciales y certificados.</field>
+        </record>
+
+    </data>
+</odoo>

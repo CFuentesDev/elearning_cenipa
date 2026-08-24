@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- 1. ENLACE EN LA PÁGINA PRINCIPAL DEL PORTAL (/my) -->
+    <template id="portal_my_home_student_profile" name="Portal My Home: Espacio Estudiantil CENIPA" inherit_id="portal.portal_my_home" priority="10">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Mi Perfil y Documentos</t>
+                <t t-set="text">Actualiza tus datos personales y gestiona tus recaudos estudiantiles</t>
+                <t t-set="url" t-value="'/my/student/profile'"/>
+                <t t-set="placeholder_count" t-value="'student_docs_count'"/>
+                <t t-set="icon" t-value="'/custom_quiz_elearning/static/src/img/student_portal_icon.png'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- 2. PÁGINA COMPLETA DEL ESPACIO ESTUDIANTIL (/my/student/profile) -->
+    <template id="portal_my_student_profile" name="Mi Espacio Estudiantil CENIPA">
+        <t t-call="portal.portal_layout">
+            <t t-set="additional_title">Mi Espacio Estudiantil - CENIPA</t>
+            
+            <xpath expr="//head" position="inside">
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap"/>
+            </xpath>
+
+            <style>
+                .cenipa-portal-wrapper {
+                    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+                    color: #1e293b;
+                }
+
+                /* Header Hero de Usuario */
+                .cenipa-user-hero {
+                    background: linear-gradient(135deg, #0b1929 0%, #023e8a 60%, #0077b6 100%);
+                    border-radius: 20px;
+                    padding: 2rem 2.25rem;
+                    color: #ffffff;
+                    margin-bottom: 2rem;
+                    box-shadow: 0 10px 30px rgba(11, 25, 41, 0.25);
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .cenipa-user-avatar-wrap {
+                    width: 85px;
+                    height: 85px;
+                    border-radius: 50%;
+                    border: 3px solid #00b4d8;
+                    overflow: hidden;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                    background-color: #ffffff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .cenipa-user-avatar-wrap img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+                .cenipa-stat-chip {
+                    background: rgba(255, 255, 255, 0.12);
+                    backdrop-filter: blur(8px);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    border-radius: 12px;
+                    padding: 0.6rem 1.2rem;
+                    display: inline-flex;
+                    align-items: center;
+                    margin-right: 0.75rem;
+                    margin-bottom: 0.5rem;
+                }
+
+                /* Nav Tabs Estilo CENIPA */
+                .cenipa-portal-nav {
+                    background: #ffffff;
+                    border-radius: 16px;
+                    padding: 0.5rem;
+                    box-shadow: 0 4px 15px rgba(11, 25, 41, 0.04);
+                    border: 1px solid #e2e8f0;
+                    margin-bottom: 2rem;
+                }
+
+                .cenipa-portal-nav .nav-link {
+                    border-radius: 12px !important;
+                    font-weight: 700 !important;
+                    font-size: 0.95rem !important;
+                    color: #64748b !important;
+                    padding: 0.75rem 1.5rem !important;
+                    border: none !important;
+                    transition: all 0.2s ease;
+                }
+
+                .cenipa-portal-nav .nav-link:hover {
+                    color: #023e8a !important;
+                    background-color: #f1f5f9;
+                }
+
+                .cenipa-portal-nav .nav-link.active {
+                    background: linear-gradient(135deg, #0b1929 0%, #023e8a 100%) !important;
+                    color: #ffffff !important;
+                    box-shadow: 0 4px 15px rgba(2, 62, 138, 0.35);
+                }
+
+                /* Tarjetas de Contenedor */
+                .cenipa-content-card {
+                    background: #ffffff;
+                    border-radius: 18px;
+                    border: 1px solid #e2e8f0;
+                    padding: 2rem;
+                    box-shadow: 0 4px 18px rgba(11, 25, 41, 0.03);
+                    margin-bottom: 2rem;
+                }
+
+                .cenipa-form-label {
+                    font-size: 0.88rem;
+                    font-weight: 700;
+                    color: #334155;
+                    margin-bottom: 0.35rem;
+                }
+
+                .cenipa-form-control {
+                    border: 1.5px solid #e2e8f0;
+                    border-radius: 10px;
+                    padding: 0.65rem 1rem;
+                    font-size: 0.95rem;
+                    transition: border-color 0.2s ease;
+                }
+
+                .cenipa-form-control:focus {
+                    border-color: #00b4d8;
+                    box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.15);
+                    outline: none;
+                }
+
+                /* Tarjetas de Documentos */
+                .cenipa-doc-card {
+                    border: 1.5px solid #e2e8f0;
+                    border-radius: 14px;
+                    padding: 1.25rem;
+                    margin-bottom: 1.25rem;
+                    transition: all 0.25s ease;
+                    background-color: #ffffff;
+                }
+
+                .cenipa-doc-card:hover {
+                    border-color: #94a3b8;
+                    box-shadow: 0 6px 20px rgba(11, 25, 41, 0.05);
+                }
+
+                .cenipa-doc-card.is-approved {
+                    border-color: #10b981;
+                    background-color: #f0fdf4;
+                }
+
+                .cenipa-doc-card.is-pending {
+                    border-color: #f59e0b;
+                    background-color: #fffbeb;
+                }
+
+                .cenipa-doc-card.is-rejected {
+                    border-color: #ef4444;
+                    background-color: #fef2f2;
+                }
+
+                .cenipa-dropzone {
+                    border: 2px dashed #cbd5e1;
+                    border-radius: 12px;
+                    padding: 1.25rem;
+                    text-align: center;
+                    cursor: pointer;
+                    background-color: #f8fafc;
+                    transition: all 0.2s ease;
+                }
+
+                .cenipa-dropzone:hover, .cenipa-dropzone.dragover {
+                    border-color: #00b4d8;
+                    background-color: #f0f9ff;
+                }
+
+                .badge-status {
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                    padding: 0.4rem 0.85rem;
+                    border-radius: 50px;
+                }
+
+                .badge-approved { background-color: #10b981; color: #ffffff; }
+                .badge-pending { background-color: #f59e0b; color: #ffffff; }
+                .badge-rejected { background-color: #ef4444; color: #ffffff; }
+                .badge-missing { background-color: #64748b; color: #ffffff; }
+
+                .btn-cenipa-primary {
+                    background: linear-gradient(135deg, #00b4d8 0%, #023e8a 100%);
+                    color: #ffffff;
+                    border: none;
+                    border-radius: 50px;
+                    padding: 0.65rem 1.8rem;
+                    font-weight: 700;
+                    font-size: 0.92rem;
+                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                }
+
+                .btn-cenipa-primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 20px rgba(0, 180, 216, 0.4);
+                    color: #ffffff;
+                }
+            </style>
+
+            <div class="cenipa-portal-wrapper py-3">
+                
+                <!-- HEADER HERO -->
+                <div class="cenipa-user-hero">
+                    <div class="row align-items-center">
+                        <div class="col-md-auto col-12 text-center text-md-start mb-3 mb-md-0">
+                            <div class="cenipa-user-avatar-wrap mx-auto mx-md-0">
+                                <img t-attf-src="/web/image/res.partner/#{partner.id}/avatar_128" alt="Avatar"/>
+                            </div>
+                        </div>
+                        <div class="col-md col-12 text-center text-md-start">
+                            <span class="badge rounded-pill bg-info text-white px-3 py-1 mb-2 font-weight-bold" style="font-size: 0.72rem; letter-spacing: 1px;">
+                                <i class="fa fa-graduation-cap me-1"/> ESTUDIANTE CENIPA
+                            </span>
+                            <h2 class="font-weight-bold text-white mb-1" style="font-size: 1.75rem;">
+                                <t t-esc="partner.name"/>
+                            </h2>
+                            <p class="text-white-50 mb-3" style="font-size: 0.95rem;">
+                                <i class="fa fa-envelope me-1"/> <t t-esc="partner.email"/>
+                                <t t-if="partner.cenipa_id_card">
+                                    <span class="mx-2">•</span>
+                                    <i class="fa fa-id-card me-1"/> <t t-esc="partner.cenipa_id_card_prefix or 'V'"/>-<t t-esc="partner.cenipa_id_card"/>
+                                </t>
+                            </p>
+
+                            <!-- Chips de Resumen -->
+                            <div class="d-flex flex-wrap justify-content-center justify-content-md-start">
+                                <div class="cenipa-stat-chip">
+                                    <i class="fa fa-book me-2" style="color: #00b4d8;"/>
+                                    <span><b><t t-esc="len(channel_partners)"/></b> Cursos</span>
+                                </div>
+                                <div class="cenipa-stat-chip">
+                                    <i class="fa fa-file-text me-2" style="color: #48cae4;"/>
+                                    <span><b><t t-esc="len(student_docs)"/></b> Recaudos Cargados</span>
+                                </div>
+                                <div class="cenipa-stat-chip">
+                                    <i class="fa fa-check-circle me-2" style="color: #38bdf8;"/>
+                                    <span><b><t t-esc="partner.cenipa_documents_approved_count"/></b> Aprobados</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALERTA DE ÉXITO O ERROR -->
+                <div t-if="success_msg" class="alert alert-success alert-dismissible fade show rounded-12 shadow-sm mb-4" role="alert">
+                    <i class="fa fa-check-circle me-2"/> Información actualizada exitosamente.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                </div>
+                <div t-if="error_msg" class="alert alert-danger alert-dismissible fade show rounded-12 shadow-sm mb-4" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"/> <t t-esc="error_msg"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                </div>
+
+                <!-- NAVEGACIÓN POR PESTAÑAS -->
+                <ul class="nav cenipa-portal-nav nav-pills" id="studentPortalTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button t-attf-class="nav-link #{'active' if active_tab == 'personal' else ''}" id="personal-tab" data-bs-toggle="pill" data-bs-target="#personal-content" type="button" role="tab">
+                            <i class="fa fa-user me-2"/> Datos Personales
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button t-attf-class="nav-link #{'active' if active_tab == 'documents' else ''}" id="documents-tab" data-bs-toggle="pill" data-bs-target="#documents-content" type="button" role="tab">
+                            <i class="fa fa-folder-open me-2"/> Recaudos y Documentos 
+                            <span class="badge rounded-pill bg-light text-dark ms-1"><t t-esc="len(student_docs)"/>/<t t-esc="len(doc_types)"/></span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button t-attf-class="nav-link #{'active' if active_tab == 'courses' else ''}" id="courses-tab" data-bs-toggle="pill" data-bs-target="#courses-content" type="button" role="tab">
+                            <i class="fa fa-graduation-cap me-2"/> Mis Cursos y Notas
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- CONTENIDO DE PESTAÑAS -->
+                <div class="tab-content" id="studentPortalTabContent">
+                    
+                    <!-- PESTAÑA 1: DATOS PERSONALES -->
+                    <div t-attf-class="tab-pane fade #{'show active' if active_tab == 'personal' else ''}" id="personal-content" role="tabpanel">
+                        <div class="cenipa-content-card">
+                            <div class="d-flex align-items-center mb-4 pb-2 border-bottom">
+                                <i class="fa fa-id-card text-primary me-2 font-size-lg"/>
+                                <h4 class="font-weight-bold mb-0" style="color: #0b1929;">Actualización de Información Personal</h4>
+                            </div>
+
+                            <form action="/my/student/update_profile" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Nombre Completo *</label>
+                                        <input type="text" name="name" class="form-control cenipa-form-control" t-att-value="partner.name" required="required"/>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Correo Electrónico</label>
+                                        <input type="email" class="form-control cenipa-form-control" t-att-value="partner.email" disabled="disabled" title="El correo electrónico no puede modificarse directamente"/>
+                                    </div>
+
+                                    <div class="col-md-3 col-6">
+                                        <label class="cenipa-form-label">Nacionalidad / Tipo</label>
+                                        <select name="cenipa_id_card_prefix" class="form-select cenipa-form-control">
+                                            <option value="V" t-att-selected="partner.cenipa_id_card_prefix == 'V'">V- Venezolano</option>
+                                            <option value="E" t-att-selected="partner.cenipa_id_card_prefix == 'E'">E- Extranjero</option>
+                                            <option value="P" t-att-selected="partner.cenipa_id_card_prefix == 'P'">P- Pasaporte</option>
+                                            <option value="J" t-att-selected="partner.cenipa_id_card_prefix == 'J'">J- Jurídico</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label class="cenipa-form-label">Número de Cédula</label>
+                                        <input type="text" name="cenipa_id_card" class="form-control cenipa-form-control" t-att-value="partner.cenipa_id_card" placeholder="Ej. 12345678"/>
+                                    </div>
+
+                                    <div class="col-md-3 col-6">
+                                        <label class="cenipa-form-label">Fecha de Nacimiento</label>
+                                        <input type="date" name="cenipa_birthdate" class="form-control cenipa-form-control" t-att-value="partner.cenipa_birthdate"/>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label class="cenipa-form-label">Género</label>
+                                        <select name="cenipa_gender" class="form-select cenipa-form-control">
+                                            <option value="">Seleccionar...</option>
+                                            <option value="male" t-att-selected="partner.cenipa_gender == 'male'">Masculino</option>
+                                            <option value="female" t-att-selected="partner.cenipa_gender == 'female'">Femenino</option>
+                                            <option value="other" t-att-selected="partner.cenipa_gender == 'other'">Otro</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Teléfono Principal</label>
+                                        <input type="text" name="phone" class="form-control cenipa-form-control" t-att-value="partner.phone" placeholder="Ej. +58 412 1234567"/>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Teléfono Móvil / WhatsApp</label>
+                                        <input type="text" name="mobile" class="form-control cenipa-form-control" t-att-value="partner.mobile" placeholder="Ej. +58 414 7654321"/>
+                                    </div>
+
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Profesión u Ocupación</label>
+                                        <input type="text" name="cenipa_profession" class="form-control cenipa-form-control" t-att-value="partner.cenipa_profession" placeholder="Ej. Biólogo Marino, Pescador, Ingeniero, etc."/>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Nivel de Instrucción</label>
+                                        <select name="cenipa_academic_level" class="form-select cenipa-form-control">
+                                            <option value="">Seleccionar...</option>
+                                            <option value="bachiller" t-att-selected="partner.cenipa_academic_level == 'bachiller'">Bachiller</option>
+                                            <option value="tecnico_medio" t-att-selected="partner.cenipa_academic_level == 'tecnico_medio'">Técnico Medio</option>
+                                            <option value="tsu" t-att-selected="partner.cenipa_academic_level == 'tsu'">T.S.U.</option>
+                                            <option value="universitario" t-att-selected="partner.cenipa_academic_level == 'universitario'">Universitario / Licenciado / Ingeniero</option>
+                                            <option value="especialista" t-att-selected="partner.cenipa_academic_level == 'especialista'">Especialista</option>
+                                            <option value="magister" t-att-selected="partner.cenipa_academic_level == 'magister'">Magíster / Maestría</option>
+                                            <option value="doctor" t-att-selected="partner.cenipa_academic_level == 'doctor'">Doctorado (Ph.D.)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="cenipa-form-label">Institución / Organización / CONPPA / Empresa</label>
+                                        <input type="text" name="cenipa_institution" class="form-control cenipa-form-control" t-att-value="partner.cenipa_institution" placeholder="Ej. INSOPESCA, CENIPA, CONPPA Los Roques, etc."/>
+                                    </div>
+
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Estado / Región</label>
+                                        <select name="state_id" class="form-select cenipa-form-control">
+                                            <option value="">Seleccione Estado...</option>
+                                            <t t-foreach="states" t-as="st">
+                                                <option t-att-value="st.id" t-att-selected="partner.state_id and partner.state_id.id == st.id">
+                                                    <t t-esc="st.name"/>
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Ciudad / Municipio</label>
+                                        <input type="text" name="city" class="form-control cenipa-form-control" t-att-value="partner.city"/>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="cenipa-form-label">Dirección de Habitación</label>
+                                        <input type="text" name="street" class="form-control cenipa-form-control" t-att-value="partner.street" placeholder="Av., Calle, Edif., Casa..."/>
+                                    </div>
+
+                                    <!-- Contacto de Emergencia -->
+                                    <div class="col-12 mt-4">
+                                        <h6 class="font-weight-bold text-muted text-uppercase" style="font-size: 0.82rem; letter-spacing: 0.5px;">
+                                            <i class="fa fa-ambulance me-1"/> Contacto de Emergencia
+                                        </h6>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Nombre del Contacto</label>
+                                        <input type="text" name="emergency_contact_name" class="form-control cenipa-form-control" t-att-value="partner.emergency_contact_name"/>
+                                    </div>
+                                    <div class="col-md-6 col-12">
+                                        <label class="cenipa-form-label">Teléfono de Emergencia</label>
+                                        <input type="text" name="emergency_contact_phone" class="form-control cenipa-form-control" t-att-value="partner.emergency_contact_phone"/>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-top text-end">
+                                    <button type="submit" class="btn btn-cenipa-primary">
+                                        <i class="fa fa-save me-1"/> Guardar Cambios
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA 2: RECAUDOS Y DOCUMENTOS -->
+                    <div t-attf-class="tab-pane fade #{'show active' if active_tab == 'documents' else ''}" id="documents-content" role="tabpanel">
+                        <div class="cenipa-content-card">
+                            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom flex-wrap gap-2">
+                                <div>
+                                    <h4 class="font-weight-bold mb-1" style="color: #0b1929;">Carga y Validación de Recaudos</h4>
+                                    <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                                        Sube los documentos requeridos para la emisión y validación de tus certificados oficiales.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <t t-foreach="doc_types" t-as="dtype">
+                                    <t t-set="existing" t-value="docs_by_type.get(dtype.id)"/>
+                                    
+                                    <div class="col-lg-6 col-12">
+                                        <div t-attf-class="cenipa-doc-card #{'is-approved' if existing and existing.state == 'approved' else 'is-pending' if existing and existing.state == 'pending' else 'is-rejected' if existing and existing.state == 'rejected' else ''}">
+                                            
+                                            <!-- Cabecera de la Tarjeta de Documento -->
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div>
+                                                    <h6 class="font-weight-bold mb-1" style="color: #0b1929;">
+                                                        <t t-esc="dtype.name"/>
+                                                        <span t-if="dtype.is_required" class="text-danger ms-1" title="Obligatorio">*</span>
+                                                    </h6>
+                                                    <p class="text-muted mb-2" style="font-size: 0.8rem;">
+                                                        <t t-esc="dtype.description or 'Formatos: ' + dtype.allowed_extensions + ' (Máx. ' + str(dtype.max_size_mb) + ' MB)'"/>
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <t t-if="existing">
+                                                        <span t-if="existing.state == 'approved'" class="badge-status badge-approved">
+                                                            <i class="fa fa-check-circle me-1"/> Aprobado
+                                                        </span>
+                                                        <span t-elif="existing.state == 'pending'" class="badge-status badge-pending">
+                                                            <i class="fa fa-clock-o me-1"/> En Revisión
+                                                        </span>
+                                                        <span t-elif="existing.state == 'rejected'" class="badge-status badge-rejected">
+                                                            <i class="fa fa-times-circle me-1"/> Rechazado
+                                                        </span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge-status badge-missing">Pendiente por Cargar</span>
+                                                    </t>
+                                                </div>
+                                            </div>
+
+                                            <!-- Observación si fue rechazado -->
+                                            <div t-if="existing and existing.state == 'rejected' and existing.rejection_reason" class="alert alert-danger py-2 px-3 mb-3 rounded-8" style="font-size: 0.85rem;">
+                                                <b><i class="fa fa-exclamation-circle me-1"/> Motivo de Corrección:</b>
+                                                <div t-esc="existing.rejection_reason"/>
+                                            </div>
+
+                                            <!-- Detalle del Archivo Cargado -->
+                                            <div t-if="existing" class="d-flex justify-content-between align-items-center bg-white p-2 rounded-8 border mb-3">
+                                                <div class="d-flex align-items-center text-truncate me-2">
+                                                    <i class="fa fa-file-pdf-o text-danger me-2" style="font-size: 1.25rem;" t-if="'pdf' in (existing.file_name or '')"/>
+                                                    <i class="fa fa-file-image-o text-primary me-2" style="font-size: 1.25rem;" t-else=""/>
+                                                    <span class="text-truncate font-weight-bold" style="font-size: 0.88rem;" t-esc="existing.file_name"/>
+                                                </div>
+                                                <a t-attf-href="/web/content/#{existing.attachment_id.id}?download=true" class="btn btn-sm btn-outline-primary rounded-pill px-3" style="font-size: 0.78rem;">
+                                                    <i class="fa fa-download me-1"/> Ver / Descargar
+                                                </a>
+                                            </div>
+
+                                            <!-- Zona de Subida / Reemplazo (Solo si no está aprobado) -->
+                                            <div t-if="not existing or existing.state != 'approved'" class="cenipa-dropzone" t-att-data-type-id="dtype.id" t-att-data-type-name="dtype.name">
+                                                <input type="file" class="d-none cenipa-file-input" t-att-id="'file_input_' + str(dtype.id)" t-att-accept="'.' + dtype.allowed_extensions.replace(',', ',.')"/>
+                                                <label t-att-for="'file_input_' + str(dtype.id)" class="mb-0 w-100 cursor-pointer">
+                                                    <i class="fa fa-cloud-upload text-primary mb-1" style="font-size: 1.75rem;"/>
+                                                    <div class="font-weight-bold" style="font-size: 0.88rem;">
+                                                        <t t-if="existing">Haz clic para reemplazar este archivo</t>
+                                                        <t t-else="">Haz clic o arrastra tu archivo aquí</t>
+                                                    </div>
+                                                    <small class="text-muted">Formatos: <t t-esc="dtype.allowed_extensions"/> (Máx. <t t-esc="dtype.max_size_mb"/> MB)</small>
+                                                </label>
+                                                <div class="progress mt-2 d-none upload-progress" style="height: 6px;">
+                                                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 0%"/>
+                                                </div>
+                                            </div>
+                                            <div t-else="" class="text-center py-2 text-success font-weight-bold" style="font-size: 0.85rem;">
+                                                <i class="fa fa-lock me-1"/> Documento validado y archivado.
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA 3: MIS CURSOS Y NOTAS -->
+                    <div t-attf-class="tab-pane fade #{'show active' if active_tab == 'courses' else ''}" id="courses-content" role="tabpanel">
+                        <div class="cenipa-content-card">
+                            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom flex-wrap gap-2">
+                                <div>
+                                    <h4 class="font-weight-bold mb-1" style="color: #0b1929;">Historial Académico y Certificados</h4>
+                                    <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                                        Revisa tu avance, lecciones completadas y calificaciones obtenidas.
+                                    </p>
+                                </div>
+                                <a href="/slides/all" class="btn btn-outline-primary rounded-pill px-4" style="font-weight: 700; font-size: 0.88rem;">
+                                    <i class="fa fa-search me-1"/> Explorar Más Cursos
+                                </a>
+                            </div>
+
+                            <t t-if="not channel_partners">
+                                <div class="text-center py-5">
+                                    <i class="fa fa-graduation-cap text-muted mb-3" style="font-size: 3.5rem;"/>
+                                    <h5 class="font-weight-bold text-muted">Aún no estás inscrito en ningún curso</h5>
+                                    <p class="text-muted">Explora nuestra oferta académica e inscríbete para comenzar tu formación.</p>
+                                    <a href="/slides/all" class="btn btn-cenipa-primary mt-2">Ver Catálogo de Cursos</a>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="row g-3">
+                                    <t t-foreach="channel_partners" t-as="cp">
+                                        <t t-set="channel" t-value="cp.channel_id"/>
+                                        <div class="col-md-6 col-12">
+                                            <div class="cenipa-doc-card h-100 d-flex flex-column">
+                                                <div class="d-flex align-items-start mb-3">
+                                                    <img t-attf-src="/web/image/slide.channel/#{channel.id}/image_512" alt="Curso" class="rounded-8 me-3" style="width: 70px; height: 70px; object-fit: cover;"/>
+                                                    <div>
+                                                        <h6 class="font-weight-bold mb-1" style="color: #0b1929;">
+                                                            <a t-attf-href="/slides/#{slug(channel)}" style="text-decoration: none; color: inherit;">
+                                                                <t t-esc="channel.name"/>
+                                                            </a>
+                                                        </h6>
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span t-if="cp.completed" class="badge rounded-pill bg-success text-white px-2 py-1" style="font-size: 0.72rem;">
+                                                                <i class="fa fa-check me-1"/> Completado
+                                                            </span>
+                                                            <span t-else="" class="badge rounded-pill bg-info text-white px-2 py-1" style="font-size: 0.72rem;">
+                                                                En Progreso (<t t-esc="round(cp.completion or 0)"/>%)
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Barra de Progreso -->
+                                                <div class="progress mb-3" style="height: 8px; border-radius: 10px; background-color: #f1f5f9;">
+                                                    <div class="progress-bar bg-info" role="progressbar" t-attf-style="width: #{round(cp.completion or 0)}%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"/>
+                                                </div>
+
+                                                <!-- Botones de Acción -->
+                                                <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                                                    <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-sm btn-cenipa-primary px-3">
+                                                        <i class="fa fa-play me-1"/> Continuar
+                                                    </a>
+                                                    <a t-if="cp.completed and channel.nbr_certification" t-attf-href="/slides/#{slug(channel)}" class="btn btn-sm btn-outline-success rounded-pill px-3" style="font-weight: 700; font-size: 0.8rem;">
+                                                        <i class="fa fa-certificate me-1"/> Ver Certificado
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- JAVASCRIPT ASÍNCRONO PARA SUBIDA DE ARCHIVOS DRAG & DROP -->
+            <script type="text/javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    const dropzones = document.querySelectorAll('.cenipa-dropzone');
+
+                    dropzones.forEach(dz => {
+                        const typeId = dz.getAttribute('data-type-id');
+                        const fileInput = dz.querySelector('.cenipa-file-input');
+                        const progressBar = dz.querySelector('.upload-progress');
+                        const progressInner = progressBar ? progressBar.querySelector('.progress-bar') : null;
+
+                        // Drag over effects
+                        dz.addEventListener('dragover', (e) => {
+                            e.preventDefault();
+                            dz.classList.add('dragover');
+                        });
+                        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+                        dz.addEventListener('drop', (e) => {
+                            e.preventDefault();
+                            dz.classList.remove('dragover');
+                            if (e.dataTransfer.files &amp;&amp; e.dataTransfer.files[0]) {
+                                uploadFile(e.dataTransfer.files[0], typeId, dz, progressBar, progressInner);
+                            }
+                        });
+
+                        // File input change
+                        if (fileInput) {
+                            fileInput.addEventListener('change', () => {
+                                if (fileInput.files &amp;&amp; fileInput.files[0]) {
+                                    uploadFile(fileInput.files[0], typeId, dz, progressBar, progressInner);
+                                }
+                            });
+                        }
+                    });
+
+                    function uploadFile(file, typeId, dz, progressBar, progressInner) {
+                        const formData = new FormData();
+                        formData.append('doc_type_id', typeId);
+                        formData.append('file', file);
+
+                        if (progressBar) progressBar.classList.remove('d-none');
+                        if (progressInner) progressInner.style.width = '30%';
+
+                        fetch('/my/student/upload_document', {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (progressInner) progressInner.style.width = '100%';
+                            if (data.success) {
+                                setTimeout(() => {
+                                    window.location.href = '/my/student/profile?tab=documents&amp;success_msg=1';
+                                }, 400);
+                            } else {
+                                alert('❌ Error: ' + data.message);
+                                if (progressBar) progressBar.classList.add('d-none');
+                            }
+                        })
+                        .catch(err => {
+                            alert('❌ Error al subir el archivo: ' + err);
+                            if (progressBar) progressBar.classList.add('d-none');
+                        });
+                    }
+                });
+            </script>
+
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,205 @@
+# -*- coding: utf-8 -*-
+import base64
+import json
+from odoo import http, fields, _
+from odoo.http import request
+from odoo.addons.portal.controllers.portal import CustomerPortal
+
+class CenipaStudentPortal(CustomerPortal):
+
+    def _prepare_home_portal_values(self, counters):
+        values = super()._prepare_home_portal_values(counters)
+        partner = request.env.user.partner_id
+        if 'student_docs_count' in counters:
+            values['student_docs_count'] = len(partner.cenipa_student_document_ids)
+        if 'student_courses_count' in counters:
+            values['student_courses_count'] = request.env['slide.channel.partner'].sudo().search_count([
+                ('partner_id', '=', partner.id)
+            ])
+        return values
+
+    @http.route(['/my/student/profile'], type='http', auth='user', website=True)
+    def portal_my_student_profile(self, **kw):
+        partner = request.env.user.partner_id
+        
+        # 1. Documentos y Recaudos
+        doc_types = request.env['cenipa.student.document.type'].sudo().search([], order='sequence, id')
+        student_docs = partner.sudo().cenipa_student_document_ids
+        docs_by_type = {doc.document_type_id.id: doc for doc in student_docs}
+
+        # 2. Cursos Inscritos y Progreso Académico
+        channel_partners = request.env['slide.channel.partner'].sudo().search([
+            ('partner_id', '=', partner.id)
+        ], order='create_date desc')
+
+        # 3. Calificaciones en Quizzes
+        quiz_grades = request.env['slide.quiz.grade'].sudo().search([
+            ('partner_id', '=', partner.id)
+        ], order='write_date desc')
+
+        # 4. Ubicaciones
+        countries = request.env['res.country'].sudo().search([])
+        default_country = request.env['res.country'].sudo().search([('code', '=', 'VE')], limit=1)
+        partner_country = partner.country_id or default_country
+        states = partner_country.state_ids if partner_country else request.env['res.country.state']
+
+        values = {
+            'partner': partner,
+            'doc_types': doc_types,
+            'docs_by_type': docs_by_type,
+            'student_docs': student_docs,
+            'channel_partners': channel_partners,
+            'quiz_grades': quiz_grades,
+            'countries': countries,
+            'states': states,
+            'selected_country': partner_country,
+            'page_name': 'student_profile',
+            'active_tab': kw.get('tab', 'personal'),
+            'success_msg': kw.get('success_msg', False),
+            'error_msg': kw.get('error_msg', False),
+        }
+        return request.render('custom_quiz_elearning.portal_my_student_profile', values)
+
+    @http.route(['/my/student/update_profile'], type='http', auth='user', methods=['POST'], website=True, csrf=True)
+    def portal_update_student_profile(self, **post):
+        partner = request.env.user.partner_id
+        
+        try:
+            write_vals = {
+                'name': post.get('name', partner.name),
+                'phone': post.get('phone', partner.phone),
+                'mobile': post.get('mobile', partner.mobile),
+                'street': post.get('street', partner.street),
+                'city': post.get('city', partner.city),
+                'cenipa_id_card_prefix': post.get('cenipa_id_card_prefix', partner.cenipa_id_card_prefix or 'V'),
+                'cenipa_id_card': post.get('cenipa_id_card', partner.cenipa_id_card),
+                'cenipa_gender': post.get('cenipa_gender', partner.cenipa_gender),
+                'cenipa_profession': post.get('cenipa_profession', partner.cenipa_profession),
+                'cenipa_institution': post.get('cenipa_institution', partner.cenipa_institution),
+                'cenipa_academic_level': post.get('cenipa_academic_level', partner.cenipa_academic_level),
+                'emergency_contact_name': post.get('emergency_contact_name', partner.emergency_contact_name),
+                'emergency_contact_phone': post.get('emergency_contact_phone', partner.emergency_contact_phone),
+            }
+
+            if post.get('country_id'):
+                write_vals['country_id'] = int(post.get('country_id'))
+            if post.get('state_id'):
+                write_vals['state_id'] = int(post.get('state_id'))
+            if post.get('cenipa_birthdate'):
+                write_vals['cenipa_birthdate'] = post.get('cenipa_birthdate')
+
+            partner.sudo().write(write_vals)
+            return request.redirect('/my/student/profile?tab=personal&success_msg=1')
+        except Exception as e:
+            return request.redirect(f'/my/student/profile?tab=personal&error_msg={str(e)}')
+
+    @http.route(['/my/student/upload_document'], type='http', auth='user', methods=['POST'], website=True, csrf=False)
+    def portal_upload_student_document(self, **post):
+        """Sube un documento y lo asocia al estudiante"""
+        partner = request.env.user.partner_id
+        doc_type_id = post.get('doc_type_id')
+        file = post.get('file')
+
+        if not doc_type_id or not file:
+            return request.make_json_response({
+                'success': False,
+                'message': 'No se ha seleccionado ningún archivo o tipo de documento.'
+            }, status=400)
+
+        doc_type = request.env['cenipa.student.document.type'].sudo().browse(int(doc_type_id))
+        if not doc_type.exists():
+            return request.make_json_response({
+                'success': False,
+                'message': 'Tipo de documento no válido.'
+            }, status=400)
+
+        # Buscar si ya existe un documento de este tipo
+        existing_doc = request.env['cenipa.student.document'].sudo().search([
+            ('partner_id', '=', partner.id),
+            ('document_type_id', '=', doc_type.id)
+        ], limit=1)
+
+        if existing_doc and existing_doc.state == 'approved':
+            return request.make_json_response({
+                'success': False,
+                'message': 'Este documento ya ha sido aprobado por la administración y no puede modificarse.'
+            }, status=400)
+
+        try:
+            filename = file.filename
+            file_content = file.read()
+            file_size_mb = len(file_content) / (1024 * 1024)
+
+            # Validar tamaño
+            if file_size_mb > doc_type.max_size_mb:
+                return request.make_json_response({
+                    'success': False,
+                    'message': f'El archivo supera el límite permitido de {doc_type.max_size_mb} MB.'
+                }, status=400)
+
+            # Validar extensión
+            ext = filename.split('.')[-1].lower() if '.' in filename else ''
+            allowed = [e.strip().lower() for e in (doc_type.allowed_extensions or '').split(',') if e.strip()]
+            if allowed and ext not in allowed:
+                return request.make_json_response({
+                    'success': False,
+                    'message': f'Extensión .{ext} no permitida. Formatos válidos: {", ".join(allowed)}'
+                }, status=400)
+
+            # Crear el adjunto ir.attachment
+            attachment = request.env['ir.attachment'].sudo().create({
+                'name': filename,
+                'datas': base64.b64encode(file_content),
+                'res_model': 'cenipa.student.document',
+                'res_id': 0,
+                'type': 'binary',
+                'public': False
+            })
+
+            if existing_doc:
+                existing_doc.write({
+                    'attachment_id': attachment.id,
+                    'state': 'pending',
+                    'rejection_reason': False,
+                    'upload_date': fields.Datetime.now()
+                })
+                attachment.write({'res_id': existing_doc.id})
+                doc_record = existing_doc
+            else:
+                doc_record = request.env['cenipa.student.document'].sudo().create({
+                    'partner_id': partner.id,
+                    'document_type_id': doc_type.id,
+                    'attachment_id': attachment.id,
+                    'state': 'pending',
+                    'upload_date': fields.Datetime.now()
+                })
+                attachment.write({'res_id': doc_record.id})
+
+            return request.make_json_response({
+                'success': True,
+                'message': f'Documento "{doc_type.name}" cargado exitosamente. Ahora está en revisión.',
+                'doc_id': doc_record.id,
+                'file_name': filename,
+                'state': 'pending',
+                'state_label': 'En Revisión'
+            })
+
+        except Exception as e:
+            return request.make_json_response({
+                'success': False,
+                'message': f'Error al procesar el archivo: {str(e)}'
+            }, status=500)
+
+    @http.route(['/my/student/delete_document'], type='json', auth='user', website=True)
+    def portal_delete_student_document(self, doc_id):
+        partner = request.env.user.partner_id
+        doc = request.env['cenipa.student.document'].sudo().browse(int(doc_id))
+        
+        if not doc.exists() or doc.partner_id.id != partner.id:
+            return {'success': False, 'message': 'Documento no encontrado o no autorizado.'}
+            
+        if doc.state == 'approved':
+            return {'success': False, 'message': 'No puede eliminar un documento ya aprobado.'}
+
+        doc.sudo().unlink()
+        return {'success': True, 'message': 'Documento eliminado correctamente.'}
