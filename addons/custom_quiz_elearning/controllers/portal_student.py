@@ -42,22 +42,35 @@ class CenipaStudentPortal(CustomerPortal):
             ('partner_id', '=', partner.id)
         ], order='write_date desc')
 
-        # 4. Ubicaciones y Parroquias
+        # 4. Ubicaciones, Municipios y Parroquias
         countries = request.env['res.country'].sudo().search([])
         default_country = request.env['res.country'].sudo().search([('code', '=', 'VE')], limit=1)
         partner_country = partner.country_id or default_country
         states = partner_country.state_ids if partner_country else request.env['res.country.state']
         
+        all_munis = request.env['res.country.municipality'].sudo().search([], order='name')
+        munis_data = [{
+            'id': m.id,
+            'name': m.name,
+            'state_id': m.state_id.id if m.state_id else 0,
+        } for m in all_munis]
+
         all_parishes = request.env['res.country.parish'].sudo().search([], order='name')
         parishes_data = [{
             'id': p.id,
             'name': p.name,
+            'municipality_id': p.municipality_id.id if p.municipality_id else 0,
             'state_id': p.municipality_id.state_id.id if p.municipality_id and p.municipality_id.state_id else 0,
         } for p in all_parishes]
 
+        current_municipality_id = (
+            (hasattr(partner, 'user_municipality_id') and partner.user_municipality_id.id) or
+            (hasattr(request.env.user, 'custom_municipality_id') and request.env.user.custom_municipality_id.id) or
+            False
+        )
+
         current_parish_id = (
             (hasattr(partner, 'user_parish_id') and partner.user_parish_id.id) or
-            (hasattr(partner, 'cenipa_parish_id') and partner.cenipa_parish_id.id) or
             (hasattr(request.env.user, 'custom_parish_id') and request.env.user.custom_parish_id.id) or
             False
         )
@@ -101,6 +114,8 @@ class CenipaStudentPortal(CustomerPortal):
             'quiz_grades': quiz_grades,
             'countries': countries,
             'states': states,
+            'munis_data_json': json.dumps(munis_data),
+            'current_municipality_id': current_municipality_id,
             'parishes_data_json': json.dumps(parishes_data),
             'current_parish_id': current_parish_id,
             'entity_options': entity_options,
@@ -154,11 +169,19 @@ class CenipaStudentPortal(CustomerPortal):
             if hasattr(partner, 'user_entity_sel') and selected_entity:
                 write_vals['user_entity_sel'] = selected_entity
 
+            # Municipio
+            muni_val = post.get('municipality_id') or post.get('custom_municipality_id') or post.get('user_municipality_id')
+            if muni_val:
+                m_id = int(muni_val)
+                if hasattr(partner, 'user_municipality_id'):
+                    write_vals['user_municipality_id'] = m_id
+                if hasattr(user, 'custom_municipality_id'):
+                    user.sudo().write({'custom_municipality_id': m_id})
+
             # Parroquia
             parish_val = post.get('parish_id') or post.get('custom_parish_id') or post.get('user_parish_id')
             if parish_val:
                 p_id = int(parish_val)
-                write_vals['cenipa_parish_id'] = p_id
                 if hasattr(partner, 'user_parish_id'):
                     write_vals['user_parish_id'] = p_id
                 if hasattr(user, 'custom_parish_id'):

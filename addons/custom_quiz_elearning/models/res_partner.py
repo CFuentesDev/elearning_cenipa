@@ -30,7 +30,6 @@ class ResPartner(models.Model):
     ], string='Sexo')
     
     cenipa_profession = fields.Char(string='Profesión u Ocupación')
-    cenipa_parish_id = fields.Many2one('res.country.parish', string='Parroquia')
     cenipa_ente_adscripcion = fields.Selection([
         ('mpppa', 'Ministerio del Poder Popular de Pesca y Acuicultura (MPPPA)'),
         ('insopesca', 'Instituto Socialista de la Pesca y Acuicultura (INSOPESCA)'),

@@ -428,6 +428,7 @@
                                             <input type="text" name="mobile" class="form-control cenipa-form-control" t-att-value="partner.mobile" placeholder="Ej. 0414 1234567"/>
                                         </div>
 
+                                        <!-- ESTADO / MUNICIPIO / PARROQUIA -->
                                         <div class="col-md-4 col-12">
                                             <label class="cenipa-form-label">Estado / Región</label>
                                             <select name="state_id" id="cenipa_state_select" class="form-select cenipa-form-control">
@@ -440,14 +441,16 @@
                                             </select>
                                         </div>
                                         <div class="col-md-4 col-12">
+                                            <label class="cenipa-form-label">Municipio</label>
+                                            <select name="municipality_id" id="cenipa_muni_select" class="form-select cenipa-form-control">
+                                                <option value="">Seleccione Municipio...</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 col-12">
                                             <label class="cenipa-form-label">Parroquia</label>
                                             <select name="parish_id" id="cenipa_parish_select" class="form-select cenipa-form-control">
                                                 <option value="">Seleccione Parroquia...</option>
                                             </select>
-                                        </div>
-                                        <div class="col-md-4 col-12">
-                                            <label class="cenipa-form-label">Ciudad / Municipio</label>
-                                            <input type="text" name="city" class="form-control cenipa-form-control" t-att-value="partner.city" placeholder="Ej. Caracas, Sucre..."/>
                                         </div>
                                         <div class="col-12">
                                             <label class="cenipa-form-label">Dirección de Habitación</label>
@@ -752,22 +755,54 @@
                         });
                     }
 
-                    // --- FILTRADO DINÁMICO DE PARROQUIAS POR ESTADO ---
+                    // --- FILTRADO DINÁMICO EN CASCADA: ESTADO -> MUNICIPIO -> PARROQUIA ---
+                    const rawMunis = <t t-raw="munis_data_json or '[]'"/>;
                     const rawParishes = <t t-raw="parishes_data_json or '[]'"/>;
+                    const selectedMuniId = <t t-raw="str(current_municipality_id or 'false')"/>;
                     const selectedParishId = <t t-raw="str(current_parish_id or 'false')"/>;
                     const stateSelect = document.getElementById('cenipa_state_select');
+                    const muniSelect = document.getElementById('cenipa_muni_select');
                     const parishSelect = document.getElementById('cenipa_parish_select');
 
-                    function populateParishes(stateId) {
+                    function populateMunis(stateId) {
+                        if (!muniSelect) return;
+                        muniSelect.innerHTML = '<option value="">Seleccione Municipio...</option>';
+                        if (!stateId) {
+                            muniSelect.disabled = true;
+                            populateParishes(null, null);
+                            return;
+                        }
+                        muniSelect.disabled = false;
+
+                        const filtered = rawMunis.filter(m => m.state_id == stateId);
+                        filtered.forEach(m => {
+                            const opt = document.createElement('option');
+                            opt.value = m.id;
+                            opt.textContent = m.name;
+                            if (selectedMuniId &amp;&amp; m.id == selectedMuniId) {
+                                opt.selected = true;
+                            }
+                            muniSelect.appendChild(opt);
+                        });
+
+                        populateParishes(muniSelect.value, stateId);
+                    }
+
+                    function populateParishes(muniId, stateId) {
                         if (!parishSelect) return;
                         parishSelect.innerHTML = '<option value="">Seleccione Parroquia...</option>';
-                        if (!stateId) {
+                        if (!muniId &amp;&amp; !stateId) {
                             parishSelect.disabled = true;
                             return;
                         }
                         parishSelect.disabled = false;
 
-                        const filtered = rawParishes.filter(p => p.state_id == stateId);
+                        const filtered = rawParishes.filter(p => {
+                            if (muniId) return p.municipality_id == muniId;
+                            if (stateId) return p.state_id == stateId;
+                            return false;
+                        });
+
                         filtered.forEach(p => {
                             const opt = document.createElement('option');
                             opt.value = p.id;
@@ -779,12 +814,16 @@
                         });
                     }
 
-                    if (stateSelect &amp;&amp; parishSelect) {
+                    if (stateSelect &amp;&amp; muniSelect &amp;&amp; parishSelect) {
                         stateSelect.addEventListener('change', function() {
-                            populateParishes(this.value);
+                            populateMunis(this.value);
                         });
+                        muniSelect.addEventListener('change', function() {
+                            populateParishes(this.value, stateSelect.value);
+                        });
+
                         if (stateSelect.value) {
-                            populateParishes(stateSelect.value);
+                            populateMunis(stateSelect.value);
                         }
                     }
 
