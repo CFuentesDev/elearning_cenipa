@@ -87,9 +87,9 @@
         <field name="arch" type="xml">
             <form string="Documento de Estudiante">
                 <header>
-                    <button name="action_approve" string="Aprobar Documento" type="object" class="oe_highlight" invisible="state not in ['pending', 'rejected']"/>
-                    <button name="action_reject" string="Rechazar Documento" type="object" class="btn-danger" invisible="state not in ['pending', 'approved']"/>
-                    <button name="action_reset_pending" string="Restablecer a Revisión" type="object" invisible="state not in ['approved', 'rejected']"/>
+                    <button name="action_approve" string="Aprobar Documento" type="object" class="oe_highlight" states="pending,rejected"/>
+                    <button name="action_reject" string="Rechazar Documento" type="object" class="btn-danger" states="pending,approved"/>
+                    <button name="action_reset_pending" string="Restablecer a Revisión" type="object" states="approved,rejected"/>
                     <button name="action_download_document" string="Descargar Documento" type="object" class="btn-secondary" icon="fa-download"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
                 </header>
@@ -123,7 +123,7 @@
                             <field name="review_date"/>
                         </group>
                         <group>
-                            <field name="rejection_reason" invisible="state != 'rejected'"/>
+                            <field name="rejection_reason" attrs="{'invisible': [('state', '!=', 'rejected')]}"/>
                         </group>
                     </group>
 
@@ -138,8 +138,8 @@
                                 <button name="action_download_document" string="Descargar Documento" type="object" class="btn btn-primary btn-sm ms-3" icon="fa-download"/>
                             </div>
 
-                            <field name="attachment_datas" widget="pdf_viewer" invisible="attachment_mimetype != 'application/pdf'"/>
-                            <field name="attachment_datas" widget="image" class="oe_avatar" options="{'zoom': true}" invisible="attachment_mimetype not in ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']"/>
+                            <field name="attachment_datas" widget="pdf_viewer" attrs="{'invisible': [('attachment_mimetype', '!=', 'application/pdf')]}"/>
+                            <field name="attachment_datas" widget="image" class="oe_avatar" options="{'zoom': true}" attrs="{'invisible': [('attachment_mimetype', 'not in', ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'])]}"/>
                         </page>
                     </notebook>
                 </sheet>
