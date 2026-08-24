@@ -660,6 +660,12 @@ class ProjectFormController(http.Controller):
             else:
                 clean_data[k] = v if v else False
                 
+        # Sanitizar funding_source para evitar ValueError con Selection
+        if 'funding_source' in clean_data:
+            val = str(clean_data['funding_source']).lower().strip()
+            valid_sources = {'publico', 'privado', 'comunal', 'mixto'}
+            clean_data['funding_source'] = val if val in valid_sources else False
+                
         project.write(clean_data)
         return {'success': True}
 

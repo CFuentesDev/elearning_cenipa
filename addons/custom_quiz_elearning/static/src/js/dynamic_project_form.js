@@ -668,7 +668,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     </div>
                     <div class="col-md-6 form-group mb-3">
                         <label class="font-weight-bold small text-muted">Fuentes de Financiamiento</label>
-                        <input type="text" class="form-control custom-input" t-model="state.values.funding_source" placeholder="Ej. Presupuesto Nacional, Ingresos Propios..." />
+                        <select class="form-control custom-select-input" t-att-value="state.values.funding_source" t-on-change="(ev) => this.onChangeField(ev, 'funding_source')">
+                            <option value="">Seleccione...</option>
+                            <option value="publico" t-att-selected="state.values.funding_source == 'publico' ? 'selected' : undefined">Público</option>
+                            <option value="privado" t-att-selected="state.values.funding_source == 'privado' ? 'selected' : undefined">Privado</option>
+                            <option value="comunal" t-att-selected="state.values.funding_source == 'comunal' ? 'selected' : undefined">Comunal</option>
+                            <option value="mixto" t-att-selected="state.values.funding_source == 'mixto' ? 'selected' : undefined">Mixto</option>
+                        </select>
                     </div>
                     <div class="col-md-6 form-group mb-3">
                         <label class="font-weight-bold small text-muted">Moneda</label>

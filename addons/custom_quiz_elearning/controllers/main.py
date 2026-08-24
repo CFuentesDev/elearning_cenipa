@@ -238,20 +238,30 @@ class WebsiteSlidesCustom(WebsiteSlides):
             today_start = fields.Datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
             # 2. Verificamos si ya hay un registro hoy para este usuario y slide
-            interaction = env_sudo['slide.video.interaction'].search([
-                ('slide_id', '=', slide_id_int),
-                ('partner_id', '=', partner_id),
-                ('date', '>=', today_start)
-            ], limit=1)
+            try:
+                interaction = env_sudo['slide.video.interaction'].search([
+                    ('slide_id', '=', slide_id_int),
+                    ('partner_id', '=', partner_id),
+                    ('date', '>=', today_start)
+                ], limit=1)
 
-            if interaction:
-                interaction.interaction_time += float(time_watched)
-            else:
-                env_sudo['slide.video.interaction'].create({
-                    'slide_id': slide_id_int,
-                    'partner_id': partner_id,
-                    'interaction_time': float(time_watched),
-                })
+                if interaction:
+                    request.env.cr.execute("""
+                        UPDATE slide_video_interaction 
+                        SET interaction_time = interaction_time + %s,
+                            write_date = NOW() AT TIME ZONE 'UTC',
+                            write_uid = %s
+                        WHERE id = %s
+                    """, (float(time_watched), request.env.uid or 1, interaction.id))
+                    interaction.invalidate_recordset(['interaction_time', 'write_date'])
+                else:
+                    env_sudo['slide.video.interaction'].create({
+                        'slide_id': slide_id_int,
+                        'partner_id': partner_id,
+                        'interaction_time': float(time_watched),
+                    })
+            except Exception as e:
+                _logger.warning("Error de concurrencia al registrar interacción de video: %s", e)
 
             # 3. Marcar como completado si el tiempo total llega a 15 segs Y NO TIENE QUIZ
             slide_partner = env_sudo['slide.slide.partner'].search([
