@@ -291,3 +291,91 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Implementación del Portal del Estudiante y Gestión de Documentos Probatorios
 * Se desarrollaron los modelos cenipa.student.document.type y cenipa.student.document, la extensión de res.partner con perfil académico, el controlador web CenipaStudentPortal (/my/student/profile, /my/student/upload_document, /my/student/delete_document) con soporte drag & drop asíncrono y las vistas de portal y administración backend en custom_quiz_elearning.
+
+
+## [2026-08-24] Integración de Banner Directo de Acceso al Espacio Estudiantil en /my
+* Se incorporó un Hero Banner interactivo en custom_portal_my_home_courses con enlace directo a /my/student/profile, se redirigió /my/account al panel del estudiante y se modernizaron las tarjetas de cursos en el portal principal.
+
+
+## [2026-08-24] Corrección de Formato CSV en ir.model.access.csv
+* Se eliminaron líneas de comentarios (#) y espacios en blanco de ir.model.access.csv que provocaban IndexError en el parser convert_csv_import de Odoo durante la carga del módulo.
+
+
+## [2026-08-24] Rediseño Visual Premium del Perfil Estudiantil y Formulario de Datos
+* Se organizó el formulario de datos personales en 4 secciones estructuradas (Identificación, Contacto y Ubicación, Perfil Académico e Institucional, Contacto de Emergencia), se mejoró el alineamiento responsive de inputs y selectores, se refinó la barra de pestañas segmented y se añadió el botón de guardado con micro-interacción y gradiente cian.
+
+
+## [2026-08-24] Inclusión de 4 Nombres Separados y Ente de Adscripción en el Perfil Estudiantil
+* Se incorporaron los campos cenipa_first_name, cenipa_middle_name, cenipa_last_name y cenipa_second_last_name con cálculo y sincronización de name completo, y el selector desplegable de cenipa_ente_adscripcion (MPPPA, INSOPESCA, CORPESCA, FONPESCA, CENIPA, PESCALBA, Juventud Pesquera, CONPPA, etc.) en res.partner, el controlador y las plantillas web.
+
+
+## [2026-08-24] Corrección de QWebException en Selector de Ente de Adscripción
+* Se eliminó la invocación a la función Python getattr() dentro de la plantilla QWeb portal_my_student_profile que producía TypeError: 'NoneType' object is not callable en Odoo 15.
+
+
+## [2026-08-24] Selector de Parroquias Dinámico por Estado y Opciones de Ente desde web_drivers
+* Se integró el selector dependiente de Parroquias (res.country.parish) filtrado automáticamente por Estado en la sección de Contacto y Ubicación, y se dinamizó el listado de opciones de Ente de Adscripción leyendo directamente la configuración de Selection de web_drivers/res.partner/res.users.
+
+
+## [2026-08-24] Corrección de Cambio de Pestañas en el Perfil Estudiantil
+* Se incorporó un controlador JavaScript nativo (tab switcher) para garantizar la activación inmediata e independiente de Bootstrap de las pestañas Datos Personales, Recaudos y Documentos y Mis Cursos y Notas, soportando navegación por hash y clics dinámicos.
+
+
+## [2026-08-24] Integración de Municipio y Reutilización de Campos Nativos de web_drivers
+* Se incorporó el selector de Municipio (res.country.municipality) con filtrado en cascada Estado -> Municipio -> Parroquia, reutilizando directamente los campos nativos user_municipality_id y user_parish_id de web_drivers para evitar duplicidad de columnas en base de datos.
+
+
+## [2026-08-24] Corrección de Ajuste y Alineación en Badges de Recaudos
+* Se corrigió el desbordamiento de texto (nowrap) y flex layout en las insignias de estado de las tarjetas de recaudos estudiantiles (Pendiente, En Revisión, Aprobado, Rechazado) optimizando el padding y alineación responsive.
+
+
+## [2026-08-24] Vista de Boletín y Desglose de Calificaciones por Curso
+* Se implementó en la pestaña Mis Cursos y Notas el cálculo de promedio general por curso sobre 20 pts, estadísticas de quizzes evaluados y un modal interactivo con el desglose completo de evaluaciones, notas, intentos, fechas y estado de proyectos formativos.
+
+
+## [2026-08-24] Corrección de Subida Multipart y Respuestas JSON en Recaudos
+* Se corrigió el endpoint /my/student/upload_document para capturar archivos desde request.httprequest.files, codificar los adjuntos en base64 ascii, asegurar retornos JSON estrictos con Content-Type application/json y capturar tokens CSRF en el cliente.
+
+
+## [2026-08-24] Corrección de Relación en Búsqueda de Proyectos Formativos
+* Se corrigió la búsqueda de proyectos en el portal estudiantil utilizando cp.project_ids y los campos relacionales leader_id y participant_ids de slide.channel.partner en lugar del campo inexistente partner_id en slide.project.
+
+
+## [2026-08-24] Corrección de Reglas de Seguridad Record Rules Regionales
+* Se corrigió la expresión Python domain_force en security.xml sustituyendo la concatenación frágil [user.custom_state_id.id] + ... por la sintaxis ORM nativa (user.custom_state_id | user.secondary_state_ids).ids y añadiendo coincidencia con partner_id.state_id.
+
+
+## [2026-08-24] Rediseño Premium de Tarjetas de Cursos CENIPA
+* Se rediseñaron integralmente las tarjetas de cursos en el portal estudiantil aplicando el CENIPA Design System: cabecera limpia con thumbnails de 78px, insignias superiores de estado y promedio, barra de progreso oceánica estilizada, banda métrica de 3 columnas balanceadas y botones simétricos (soft cyan y degradado oceánico).
+
+
+## [2026-08-24] Ajuste de Margen y Separación Vertical entre Tarjetas de Cursos
+* Se añadió margen inferior de 1.5rem en cenipa-course-card y clase mb-3 en el contenedor de columnas para garantizar una separación fluida y evitar solapamiento visual entre cursos apilados.
+
+
+## [2026-08-24] Rediseño Premium del Boletín de Calificaciones
+* Se rediseñó exhaustivamente el modal de boletín de calificaciones con el CENIPA Design System: cabecera institucional con botón de cierre estilizado, 3 tarjetas de resumen académico coloreadas (Promedio, Quizzes, Avance), insignias de notas suaves verdes/rojas con iconos descriptivos, insignias de estatus con sombra y botón para imprimir/descargar boletín.
+
+
+## [2026-08-24] Cálculo Dinámico de Progreso del Curso y Ajuste del Pie del Modal
+* Se solucionó el cálculo de progreso académico en portal_student.py combinando cp.completion con el porcentaje de evaluaciones y quizzes completados (evitando que quede en 0% cuando el estudiante ya rindió todas sus evaluaciones) y se retiró el botón de impresión del modal de boletín.
+
+
+## [2026-08-24] Corrección de Campo is_category en Slide para Odoo 18
+* Se corrigió la referencia al campo booleano is_category en lugar del antiguo slide_category en portal_student.py para el conteo y cálculo preciso del total de lecciones de un curso.
+
+
+## [2026-08-24] Transformación de Cabecera Hero a Colores Claros (CENIPA Light Theme)
+* Se rediseñó la cabecera hero del perfil estudiantil y las pestañas de navegación con una paleta clara y luminosa (#ffffff, #f0fdfa, #f0f9ff, #e0f2fe), chips de estadísticas con fondos blancos/esmeralda y tipografía en tonos Abyss Navy y Slate.
+
+
+## [2026-08-24] Soporte de Descarga Directa de Recaudos y Documentos Estudiantiles
+* Se añadió el método action_download_document en cenipa.student.document y botones de descarga directa en la cabecera, stat button y pestaña de vista previa del formulario de validación administrativa para solventar problemas de renderizado en navegador de archivos o imágenes.
+
+
+## [2026-08-24] Corrección de Atributo required en Vista Formulario de Recaudos
+* Se eliminó el atributo required con expresión dinámica en el campo rejection_reason de la vista view_cenipa_student_document_form para evitar el NameError en Odoo 18, manteniendo la validación estricta a nivel de modelo en action_reject.
+
+
+## [2026-08-24] Compatibilidad de Atributos de Visibilidad en Vista de Recaudos
+* Se adaptaron los atributos de visibilidad en view_cenipa_student_document_form utilizando states y attrs con dominios de tuplas estándar para garantizar compatibilidad con la versión del servidor.
