@@ -4,6 +4,12 @@ from odoo import models, fields, api
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
+    # Estructura de Nombres Separados (Estilo SAIME / Redinpesca)
+    cenipa_first_name = fields.Char(string='Primer Nombre')
+    cenipa_middle_name = fields.Char(string='Segundo Nombre')
+    cenipa_last_name = fields.Char(string='Primer Apellido')
+    cenipa_second_last_name = fields.Char(string='Segundo Apellido')
+
     # Datos de Contacto de Emergencia
     emergency_contact_name = fields.Char(string='Nombre de Contacto de Emergencia')
     emergency_contact_phone = fields.Char(string='Teléfono de Emergencia')
@@ -24,6 +30,22 @@ class ResPartner(models.Model):
     ], string='Género')
     
     cenipa_profession = fields.Char(string='Profesión u Ocupación')
+    cenipa_ente_adscripcion = fields.Selection([
+        ('mpppa', 'Ministerio del Poder Popular de Pesca y Acuicultura (MPPPA)'),
+        ('insopesca', 'Instituto Socialista de la Pesca y Acuicultura (INSOPESCA)'),
+        ('corpesca', 'Corporación de Servicios Pesqueros y Acuícolas (CORPESCA)'),
+        ('fonpesca', 'Fondo Pesquero y Acuícola de Venezuela (FONPESCA)'),
+        ('cenipa', 'Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA)'),
+        ('pescalba', 'Empresa Mixta Socialista Pesquera Industrial del Alba (PESCALBA)'),
+        ('juventud_pesquera', 'Juventud Pesquera'),
+        ('conppa', 'Consejo del Poder Popular de Pescadores y Pescadoras, Acuicultores y Acuicultoras (CONPPA)'),
+        ('cooperativa', 'Cooperativa Pesquera / Acuícola'),
+        ('movimiento_estudiantil', 'Movimiento Estudiantil'),
+        ('consejo_comunal', 'Consejo Comunal / Comuna'),
+        ('universidad', 'Universidad / Centro Educativo'),
+        ('privado', 'Sector Privado / Particular'),
+        ('otro', 'Otro Ente / Institución'),
+    ], string='Ente de Adscripción')
     cenipa_institution = fields.Char(string='Institución / Organización / CONPPA')
     cenipa_academic_level = fields.Selection([
         ('bachiller', 'Bachiller'),

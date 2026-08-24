@@ -70,8 +70,21 @@ class CenipaStudentPortal(CustomerPortal):
         partner = request.env.user.partner_id
         
         try:
+            first_name = (post.get('cenipa_first_name') or '').strip()
+            middle_name = (post.get('cenipa_middle_name') or '').strip()
+            last_name = (post.get('cenipa_last_name') or '').strip()
+            second_last_name = (post.get('cenipa_second_last_name') or '').strip()
+
+            full_name = " ".join(filter(None, [first_name, middle_name, last_name, second_last_name]))
+            if not full_name:
+                full_name = post.get('name', partner.name)
+
             write_vals = {
-                'name': post.get('name', partner.name),
+                'name': full_name,
+                'cenipa_first_name': first_name,
+                'cenipa_middle_name': middle_name,
+                'cenipa_last_name': last_name,
+                'cenipa_second_last_name': second_last_name,
                 'phone': post.get('phone', partner.phone),
                 'mobile': post.get('mobile', partner.mobile),
                 'street': post.get('street', partner.street),
@@ -80,11 +93,15 @@ class CenipaStudentPortal(CustomerPortal):
                 'cenipa_id_card': post.get('cenipa_id_card', partner.cenipa_id_card),
                 'cenipa_gender': post.get('cenipa_gender', partner.cenipa_gender),
                 'cenipa_profession': post.get('cenipa_profession', partner.cenipa_profession),
+                'cenipa_ente_adscripcion': post.get('cenipa_ente_adscripcion', partner.cenipa_ente_adscripcion),
                 'cenipa_institution': post.get('cenipa_institution', partner.cenipa_institution),
                 'cenipa_academic_level': post.get('cenipa_academic_level', partner.cenipa_academic_level),
                 'emergency_contact_name': post.get('emergency_contact_name', partner.emergency_contact_name),
                 'emergency_contact_phone': post.get('emergency_contact_phone', partner.emergency_contact_phone),
             }
+
+            if hasattr(partner, 'user_entity_sel') and post.get('cenipa_ente_adscripcion'):
+                write_vals['user_entity_sel'] = post.get('cenipa_ente_adscripcion')
 
             if post.get('country_id'):
                 write_vals['country_id'] = int(post.get('country_id'))
