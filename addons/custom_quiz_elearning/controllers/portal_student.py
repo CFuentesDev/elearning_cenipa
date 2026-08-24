@@ -7,6 +7,11 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 
 class CenipaStudentPortal(CustomerPortal):
 
+    @http.route(['/my/account'], type='http', auth='user', website=True)
+    def account(self, **kw):
+        """Redirigir la cuenta nativa de Odoo al panel integral de estudiante"""
+        return request.redirect('/my/student/profile')
+
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         partner = request.env.user.partner_id

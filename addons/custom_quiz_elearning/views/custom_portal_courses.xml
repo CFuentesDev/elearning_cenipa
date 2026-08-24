@@ -5,23 +5,65 @@
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             
             <style>
+                @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap');
+                
+                .cenipa-portal-dashboard {
+                    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+                }
+
+                /* Hero Banner del Espacio Estudiantil */
+                .cenipa-student-hero-banner {
+                    background: linear-gradient(135deg, #0b1929 0%, #023e8a 60%, #0077b6 100%);
+                    border-radius: 18px;
+                    padding: 1.75rem 2rem;
+                    color: #ffffff;
+                    margin-bottom: 2.25rem;
+                    box-shadow: 0 10px 30px rgba(11, 25, 41, 0.2);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 1.25rem;
+                }
+
+                .cenipa-hero-btn {
+                    background: linear-gradient(135deg, #00b4d8 0%, #48cae4 100%);
+                    color: #ffffff !important;
+                    font-weight: 800;
+                    font-size: 0.92rem;
+                    padding: 0.75rem 1.6rem;
+                    border-radius: 50px;
+                    text-decoration: none !important;
+                    box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
+                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                    white-space: nowrap;
+                }
+
+                .cenipa-hero-btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 25px rgba(0, 180, 216, 0.6);
+                    color: #ffffff !important;
+                }
+
+                /* Tarjetas de Cursos */
                 .cenipa-card {
                     background-color: white;
-                    border-radius: 15px;
-                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                    border-radius: 16px;
+                    box-shadow: 0 4px 18px rgba(11, 25, 41, 0.06);
+                    border: 1px solid #e2e8f0;
                     display: flex;
                     flex-direction: column;
                     height: 100%;
                     overflow: hidden;
-                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                    transition: transform 0.25s ease, box-shadow 0.25s ease;
                 }
                 .cenipa-card:hover {
                     transform: translateY(-5px);
-                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                    box-shadow: 0 15px 30px -5px rgba(2, 62, 138, 0.15), 0 0 0 1px #00b4d8;
                 }
                 .cenipa-card-header {
                     height: 160px;
-                    background-color: #F79E1B;
+                    background-color: #023e8a;
                     position: relative;
                     background-size: cover;
                     background-position: center;
@@ -41,19 +83,20 @@
                     flex-grow: 1;
                 }
                 .cenipa-course-title {
-                    font-size: 1.1rem;
-                    font-weight: bold;
-                    color: #333;
-                    margin-bottom: 2px;
-                    line-height: 1.3;
+                    font-size: 1.05rem;
+                    font-weight: 800;
+                    color: #0b1929;
+                    margin-bottom: 4px;
+                    line-height: 1.35;
                     display: -webkit-box;
                     -webkit-line-clamp: 2;
                     -webkit-box-orient: vertical;
                     overflow: hidden;
                 }
                 .cenipa-grade-label {
-                    font-size: 0.85rem;
-                    color: #777;
+                    font-size: 0.8rem;
+                    color: #64748b;
+                    font-weight: 600;
                     margin-bottom: 15px;
                 }
                 .cenipa-progress-section {
@@ -61,27 +104,28 @@
                 }
                 .cenipa-progress-bar {
                     width: 100%;
-                    height: 6px;
-                    border-radius: 3px;
-                    background-color: #eee;
+                    height: 8px;
+                    border-radius: 10px;
+                    background-color: #f1f5f9;
                     border: none;
                     appearance: none;
                 }
                 .cenipa-progress-bar::-webkit-progress-value {
-                    background-color: #F79E1B;
-                    border-radius: 3px;
+                    background: linear-gradient(90deg, #00b4d8 0%, #023e8a 100%);
+                    border-radius: 10px;
                 }
                 .cenipa-progress-bar::-moz-progress-bar {
-                    background-color: #F79E1B;
-                    border-radius: 3px;
+                    background: linear-gradient(90deg, #00b4d8 0%, #023e8a 100%);
+                    border-radius: 10px;
                 }
                 .cenipa-progress-details {
                     display: flex;
                     align-items: center;
-                    font-size: 0.8rem;
-                    color: #777;
+                    justify-content: space-between;
+                    font-size: 0.82rem;
+                    color: #64748b;
+                    font-weight: 600;
                     margin-top: 8px;
-                    gap: 5px;
                 }
                 
                 .cenipa-stats-box {
@@ -94,48 +138,82 @@
                     flex-direction: column; 
                     align-items: flex-start; 
                     width: 100%;
-                    background-color: #fcfcfc; 
-                    border: 1px solid #e0e0e0; 
-                    border-radius: 8px; 
-                    padding: 10px 15px; 
+                    background-color: #f8fafc; 
+                    border: 1px solid #e2e8f0; 
+                    border-radius: 10px; 
+                    padding: 10px 14px; 
                 }
                 .cenipa-stat-label {
-                    font-size: 0.8rem;
-                    color: #777;
-                    margin-bottom: 4px; 
+                    font-size: 0.78rem;
+                    color: #64748b;
+                    font-weight: 600;
+                    margin-bottom: 2px; 
                 }
                 .cenipa-stat-value {
-                    font-size: 1.15rem; 
-                    font-weight: bold;
-                    color: #333;
+                    font-size: 1.1rem; 
+                    font-weight: 800;
+                    color: #0b1929;
                 }
 
                 .cenipa-btn-bottom {
                     display: block;
                     width: 100%;
-                    background-color: #0b2d4b;
+                    background: linear-gradient(135deg, #0b1929 0%, #023e8a 100%);
                     color: white !important;
                     text-align: center;
                     padding: 12px;
-                    font-weight: bold;
+                    font-weight: 800;
+                    font-size: 0.88rem;
+                    letter-spacing: 0.5px;
                     text-decoration: none;
                     margin-top: auto;
-                    transition: background-color 0.2s;
+                    transition: all 0.2s ease;
                 }
                 .cenipa-btn-bottom:hover {
-                    background-color: #061c30;
+                    background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+                    color: white !important;
                 }
             </style>
-            <t t-set="mi_partner_id" t-value="request.env.user.partner_id.id"/>
+            
+            <t t-set="mi_partner" t-value="request.env.user.partner_id"/>
+            <t t-set="mi_partner_id" t-value="mi_partner.id"/>
             <t t-set="custom_enrolled_courses" t-value="request.env['slide.channel'].sudo().search([('partner_ids', 'in', [mi_partner_id]), ('is_published', '=', True)])"/>
             <t t-set="custom_recent_courses" t-value="request.env['slide.channel'].sudo().search([('is_published', '=', True)], order='create_date desc', limit=4)"/>
 
-            <div class="container mt-4 mb-5 w-100">
+            <div class="cenipa-portal-dashboard container mt-3 mb-5 w-100 px-0">
                 
+                <!-- BANNER DESTACADO AL ESPACIO ESTUDIANTIL -->
+                <div class="cenipa-student-hero-banner">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-white p-2 d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 54px; height: 54px;">
+                            <i class="fa fa-graduation-cap text-primary" style="font-size: 1.75rem; color: #023e8a !important;"/>
+                        </div>
+                        <div>
+                            <span class="badge rounded-pill bg-info text-white px-2 py-0 mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">NOVO</span>
+                            <h4 class="font-weight-bold text-white mb-0" style="font-size: 1.35rem;">Mi Espacio Estudiantil</h4>
+                            <p class="text-white-50 mb-0" style="font-size: 0.88rem;">
+                                Actualiza tus datos personales, consulta tus calificaciones y carga tus recaudos.
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="/my/student/profile" class="cenipa-hero-btn">
+                            <i class="fa fa-id-card me-1"/> Mi Perfil y Documentos <i class="fa fa-arrow-right ms-1"/>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN DE CURSOS -->
                 <t t-if="custom_enrolled_courses">
-                    <h3 class="mb-4" style="border-bottom: 2px solid #e7e7e7; padding-bottom: 10px;">
-                        <i class="fa fa-graduation-cap text-primary mr-2"></i>Mis Cursos
-                    </h3>
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h4 class="font-weight-bold mb-0" style="color: #0b1929; font-weight: 800;">
+                            <i class="fa fa-book text-primary me-2" style="color: #00b4d8 !important;"/> Mis Cursos Inscritos
+                        </h4>
+                        <span class="badge rounded-pill bg-light text-muted border px-3 py-1 font-weight-bold">
+                            <t t-esc="len(custom_enrolled_courses)"/> Cursos en progreso
+                        </span>
+                    </div>
+
                     <div class="row">
                         <t t-foreach="custom_enrolled_courses" t-as="course">
                             
@@ -156,20 +234,21 @@
                                         <div class="cenipa-progress-section">
                                             <progress class="cenipa-progress-bar" t-att-value="course.completion" max="100"></progress>
                                             <div class="cenipa-progress-details">
-                                                <span><t t-esc="course.completion"/>% completado</span>
+                                                <span>Progreso</span>
+                                                <span class="font-weight-bold" style="color: #023e8a;"><t t-esc="round(course.completion or 0)"/>% completado</span>
                                             </div>
                                         </div>
                                         
                                         <div class="cenipa-stats-box">
                                             <div class="cenipa-stat-item">
-                                                <span class="cenipa-stat-label">Evaluaciones</span>
+                                                <span class="cenipa-stat-label">Evaluaciones Superadas</span>
                                                 <span class="cenipa-stat-value"><t t-esc="completed_quizzes"/> / <t t-esc="total_quizzes"/></span>
                                             </div>
                                         </div>
                                     </div>
                                     
                                     <a t-attf-href="/slides/#{course.id}" class="cenipa-btn-bottom">
-                                        Continuar
+                                        CONTINUAR CURSO <i class="fa fa-play ms-1"/>
                                     </a>
                                 </div>
                             </div>
@@ -178,9 +257,12 @@
                 </t>
                 
                 <t t-if="not custom_enrolled_courses and custom_recent_courses">
-                    <h3 class="mb-4 mt-5" style="border-bottom: 2px solid #e7e7e7; padding-bottom: 10px;">
-                        <i class="fa fa-star text-warning mr-2"></i>Cursos Recientes (¡Anímate a participar!)
-                    </h3>
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h4 class="font-weight-bold mb-0" style="color: #0b1929; font-weight: 800;">
+                            <i class="fa fa-star text-warning me-2"/> Cursos Disponibles (¡Inscríbete hoy!)
+                        </h4>
+                    </div>
+
                     <div class="row">
                         <t t-foreach="custom_recent_courses" t-as="course">
                             
@@ -198,9 +280,8 @@
                                         <div class="cenipa-progress-section">
                                             <progress class="cenipa-progress-bar" value="0" max="100"></progress>
                                             <div class="cenipa-progress-details">
-                                                <span>0/<t t-esc="course.total_slides"/></span>
-                                                <span class="text-muted">•</span>
-                                                <span>0% completado</span>
+                                                <span>0/<t t-esc="course.total_slides"/> lecciones</span>
+                                                <span class="font-weight-bold" style="color: #023e8a;">0% completado</span>
                                             </div>
                                         </div>
                                         
@@ -212,8 +293,8 @@
                                         </div>
                                     </div>
                                     
-                                    <a t-attf-href="/slides/#{course.id}" class="cenipa-btn-bottom" style="background-color: #17a2b8;">
-                                        Ver detalles
+                                    <a t-attf-href="/slides/#{course.id}" class="cenipa-btn-bottom" style="background: linear-gradient(135deg, #00b4d8 0%, #023e8a 100%);">
+                                        VER DETALLES <i class="fa fa-chevron-right ms-1"/>
                                     </a>
                                 </div>
                             </div>
