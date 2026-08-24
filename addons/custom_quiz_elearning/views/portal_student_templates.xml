@@ -226,17 +226,22 @@
                 }
 
                 .badge-status {
-                    font-size: 0.78rem;
+                    font-size: 0.76rem;
                     font-weight: 800;
-                    padding: 0.4rem 0.85rem;
+                    padding: 0.35rem 0.85rem;
                     border-radius: 50px;
-                    letter-spacing: 0.3px;
+                    letter-spacing: 0.2px;
+                    white-space: nowrap;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    line-height: 1.25;
                 }
 
                 .badge-approved { background-color: #10b981; color: #ffffff; }
                 .badge-pending { background-color: #f59e0b; color: #ffffff; }
                 .badge-rejected { background-color: #ef4444; color: #ffffff; }
-                .badge-missing { background-color: #94a3b8; color: #ffffff; }
+                .badge-missing { background-color: #64748b; color: #ffffff; }
 
                 .btn-cenipa-primary {
                     background: linear-gradient(135deg, #00b4d8 0%, #023e8a 100%);
@@ -551,17 +556,17 @@
                                     <div class="col-lg-6 col-12">
                                         <div t-attf-class="cenipa-doc-card #{'is-approved' if existing and existing.state == 'approved' else 'is-pending' if existing and existing.state == 'pending' else 'is-rejected' if existing and existing.state == 'rejected' else ''}">
                                             
-                                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                                <div>
+                                            <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                                                <div class="pe-2">
                                                     <h6 class="font-weight-bold mb-1" style="color: #0b1929; font-weight: 800;">
                                                         <t t-esc="dtype.name"/>
                                                         <span t-if="dtype.is_required" class="text-danger ms-1" title="Obligatorio">*</span>
                                                     </h6>
-                                                    <p class="text-muted mb-2" style="font-size: 0.8rem;">
+                                                    <p class="text-muted mb-0" style="font-size: 0.82rem; line-height: 1.35;">
                                                         <t t-esc="dtype.description or 'Formatos: ' + dtype.allowed_extensions + ' (Máx. ' + str(dtype.max_size_mb) + ' MB)'"/>
                                                     </p>
                                                 </div>
-                                                <div>
+                                                <div class="flex-shrink-0 text-end">
                                                     <t t-if="existing">
                                                         <span t-if="existing.state == 'approved'" class="badge-status badge-approved">
                                                             <i class="fa fa-check-circle me-1"/> Aprobado
@@ -574,7 +579,9 @@
                                                         </span>
                                                     </t>
                                                     <t t-else="">
-                                                        <span class="badge-status badge-missing">Pendiente por Cargar</span>
+                                                        <span class="badge-status badge-missing">
+                                                            <i class="fa fa-clock-o me-1"/> Pendiente
+                                                        </span>
                                                     </t>
                                                 </div>
                                             </div>
