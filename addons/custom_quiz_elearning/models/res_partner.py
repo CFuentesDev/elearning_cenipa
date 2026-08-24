@@ -27,7 +27,7 @@ class ResPartner(models.Model):
         ('male', 'Masculino'),
         ('female', 'Femenino'),
         ('other', 'Otro / Prefiero no decir')
-    ], string='Género')
+    ], string='Sexo')
     
     cenipa_profession = fields.Char(string='Profesión u Ocupación')
     cenipa_parish_id = fields.Many2one('res.country.parish', string='Parroquia')

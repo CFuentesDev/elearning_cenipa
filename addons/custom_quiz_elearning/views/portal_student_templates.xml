@@ -402,7 +402,7 @@
                                             <input type="date" name="cenipa_birthdate" class="form-control cenipa-form-control" t-att-value="partner.cenipa_birthdate"/>
                                         </div>
                                         <div class="col-md-6 col-6">
-                                            <label class="cenipa-form-label">Género</label>
+                                            <label class="cenipa-form-label">Sexo</label>
                                             <select name="cenipa_gender" class="form-select cenipa-form-control">
                                                 <option value="">Seleccionar...</option>
                                                 <option value="male" t-att-selected="partner.cenipa_gender == 'male'">Masculino</option>
@@ -786,6 +786,49 @@
                         if (stateSelect.value) {
                             populateParishes(stateSelect.value);
                         }
+                    }
+
+                    // --- MANEJADOR DE PESTAÑAS (TAB SWITCHER ROBUSTO) ---
+                    const tabButtons = document.querySelectorAll('#studentPortalTab .nav-link');
+                    const tabPanes = document.querySelectorAll('#studentPortalTabContent .tab-pane');
+
+                    function activateTab(targetSelector) {
+                        if (!targetSelector) return;
+                        const cleanTargetId = targetSelector.replace('#', '');
+
+                        tabButtons.forEach(btn => {
+                            const btnTarget = (btn.getAttribute('data-bs-target') || btn.getAttribute('data-target') || '').replace('#', '');
+                            if (btnTarget === cleanTargetId) {
+                                btn.classList.add('active');
+                                btn.setAttribute('aria-selected', 'true');
+                            } else {
+                                btn.classList.remove('active');
+                                btn.setAttribute('aria-selected', 'false');
+                            }
+                        });
+
+                        tabPanes.forEach(pane => {
+                            if (pane.id === cleanTargetId) {
+                                pane.classList.add('show', 'active');
+                            } else {
+                                pane.classList.remove('show', 'active');
+                            }
+                        });
+                    }
+
+                    tabButtons.forEach(btn => {
+                        btn.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            const target = this.getAttribute('data-bs-target') || this.getAttribute('data-target');
+                            activateTab(target);
+                            if (history.pushState) {
+                                history.pushState(null, null, target);
+                            }
+                        });
+                    });
+
+                    if (window.location.hash) {
+                        activateTab(window.location.hash);
                     }
                 });
             </script>
