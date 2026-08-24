@@ -15,7 +15,7 @@
 
         <!-- 2. Título Académico o Certificado de Estudios -->
         <record id="doc_type_titulo" model="cenipa.student.document.type">
-            <field name="name">Título Académico / Certificado de Estudios</field>
+            <field name="name">Título Académico</field>
             <field name="code">titulo</field>
             <field name="sequence">2</field>
             <field name="is_required">True</field>
@@ -26,7 +26,7 @@
 
         <!-- 3. Síntesis Curricular -->
         <record id="doc_type_cv" model="cenipa.student.document.type">
-            <field name="name">Síntesis Curricular (Hoja de Vida)</field>
+            <field name="name">Síntesis Curricular</field>
             <field name="code">cv</field>
             <field name="sequence">3</field>
             <field name="is_required">False</field>
@@ -37,7 +37,7 @@
 
         <!-- 4. Foto tipo Carnet para Certificación -->
         <record id="doc_type_foto" model="cenipa.student.document.type">
-            <field name="name">Foto tipo Carnet (Fondo Blanco)</field>
+            <field name="name">Foto tipo Carnet</field>
             <field name="code">foto_carnet</field>
             <field name="sequence">4</field>
             <field name="is_required">True</field>

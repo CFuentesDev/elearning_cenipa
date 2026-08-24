@@ -32,17 +32,72 @@ class CenipaStudentPortal(CustomerPortal):
         student_docs = partner.sudo().cenipa_student_document_ids
         docs_by_type = {doc.document_type_id.id: doc for doc in student_docs}
 
-        # 2. Cursos Inscritos y Progreso Académico
+        # 2. Cursos Inscritos, Calificaciones y Progreso Académico
         channel_partners = request.env['slide.channel.partner'].sudo().search([
             ('partner_id', '=', partner.id)
         ], order='create_date desc')
 
-        # 3. Calificaciones en Quizzes
-        quiz_grades = request.env['slide.quiz.grade'].sudo().search([
-            ('partner_id', '=', partner.id)
-        ], order='write_date desc')
+        courses_academic_data = []
+        for cp in channel_partners:
+            channel = cp.channel_id
+            
+            # Calificaciones de quizzes del curso
+            course_quiz_grades = request.env['slide.quiz.grade'].sudo().search([
+                ('channel_id', '=', channel.id),
+                ('partner_id', '=', partner.id)
+            ], order='id asc')
+            
+            # Lecciones evaluables
+            evaluable_slides = channel.slide_ids.filtered(lambda s: not s.is_category and (s.slide_type == 'quiz' or bool(s.question_ids)))
+            grades_by_slide = {g.slide_id.id: g for g in course_quiz_grades}
+            
+            activities = []
+            for s in evaluable_slides:
+                g = grades_by_slide.get(s.id)
+                activities.append({
+                    'slide_id': s.id,
+                    'name': s.name,
+                    'is_graded': bool(g),
+                    'grade': g.grade if g else 0.0,
+                    'attempts': g.attempt_count if g else 0,
+                    'date': g.create_date.strftime('%d/%m/%Y %H:%M') if g and g.create_date else False,
+                    'is_approved': g.grade >= 10.0 if g else False,
+                })
+            
+            # Incluir notas de slides que ya no tienen el flag pero tienen registro
+            for g in course_quiz_grades:
+                if g.slide_id.id not in [a['slide_id'] for a in activities]:
+                    activities.append({
+                        'slide_id': g.slide_id.id,
+                        'name': g.slide_id.name,
+                        'is_graded': True,
+                        'grade': g.grade,
+                        'attempts': g.attempt_count,
+                        'date': g.create_date.strftime('%d/%m/%Y %H:%M') if g.create_date else False,
+                        'is_approved': g.grade >= 10.0,
+                    })
+            
+            # Proyectos asociados
+            projects = request.env['slide.project'].sudo().search([
+                ('channel_id', '=', channel.id),
+                ('partner_id', '=', partner.id)
+            ])
+            
+            avg_grade = round(sum(g.grade for g in course_quiz_grades) / len(course_quiz_grades), 2) if course_quiz_grades else None
+            
+            courses_academic_data.append({
+                'channel_partner': cp,
+                'channel': channel,
+                'progress': round(cp.completion or 0),
+                'completed': cp.completed,
+                'avg_grade': avg_grade,
+                'total_evaluable': len(activities),
+                'graded_count': len(course_quiz_grades),
+                'activities': activities,
+                'projects': projects,
+            })
 
-        # 4. Ubicaciones, Municipios y Parroquias
+        # 3. Ubicaciones, Municipios y Parroquias
         countries = request.env['res.country'].sudo().search([])
         default_country = request.env['res.country'].sudo().search([('code', '=', 'VE')], limit=1)
         partner_country = partner.country_id or default_country
@@ -75,7 +130,7 @@ class CenipaStudentPortal(CustomerPortal):
             False
         )
 
-        # 5. Opciones de Ente de Adscripción desde web_drivers / res.users / res.partner
+        # 4. Opciones de Ente de Adscripción desde web_drivers / res.users / res.partner
         entity_options = []
         if 'user_entity_sel' in request.env['res.partner']._fields:
             sel = request.env['res.partner']._fields['user_entity_sel'].selection
@@ -111,7 +166,7 @@ class CenipaStudentPortal(CustomerPortal):
             'docs_by_type': docs_by_type,
             'student_docs': student_docs,
             'channel_partners': channel_partners,
-            'quiz_grades': quiz_grades,
+            'courses_academic_data': courses_academic_data,
             'countries': countries,
             'states': states,
             'munis_data_json': json.dumps(munis_data),
