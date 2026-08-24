@@ -266,7 +266,8 @@
                     background: #ffffff;
                     border: 1px solid #e2e8f0;
                     border-radius: 20px;
-                    padding: 1.5rem;
+                    padding: 1.65rem;
+                    margin-bottom: 1.5rem;
                     box-shadow: 0 4px 20px rgba(11, 25, 41, 0.04);
                     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
                 }
@@ -756,7 +757,7 @@
                                         <t t-set="channel" t-value="cdata['channel']"/>
                                         <t t-set="cp" t-value="cdata['channel_partner']"/>
                                         
-                                        <div class="col-lg-6 col-12">
+                                        <div class="col-lg-6 col-12 mb-3">
                                             <div class="cenipa-course-card h-100 d-flex flex-column">
                                                 
                                                 <!-- Cabecera del Curso -->
