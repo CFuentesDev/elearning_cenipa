@@ -87,12 +87,21 @@
         <field name="arch" type="xml">
             <form string="Documento de Estudiante">
                 <header>
-                    <button name="action_approve" string="Aprobar Documento" type="object" class="oe_highlight" states="pending,rejected"/>
-                    <button name="action_reject" string="Rechazar Documento" type="object" class="btn-danger" states="pending,approved"/>
-                    <button name="action_reset_pending" string="Restablecer a Revisión" type="object" states="approved,rejected"/>
+                    <button name="action_approve" string="Aprobar Documento" type="object" class="oe_highlight" invisible="state not in ['pending', 'rejected']"/>
+                    <button name="action_reject" string="Rechazar Documento" type="object" class="btn-danger" invisible="state not in ['pending', 'approved']"/>
+                    <button name="action_reset_pending" string="Restablecer a Revisión" type="object" invisible="state not in ['approved', 'rejected']"/>
+                    <button name="action_download_document" string="Descargar Documento" type="object" class="btn-secondary" icon="fa-download"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_download_document" type="object" class="oe_stat_button" icon="fa-download">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Descargar</span>
+                                <span class="o_stat_text">Archivo</span>
+                            </div>
+                        </button>
+                    </div>
                     <group>
                         <group string="Información del Estudiante">
                             <field name="partner_id"/>
@@ -104,6 +113,7 @@
                             <field name="attachment_mimetype"/>
                             <field name="file_size" widget="binary_size"/>
                             <field name="attachment_id" invisible="1"/>
+                            <field name="attachment_datas" filename="file_name" widget="binary" string="Descargar Archivo"/>
                         </group>
                     </group>
 
@@ -113,14 +123,23 @@
                             <field name="review_date"/>
                         </group>
                         <group>
-                            <field name="rejection_reason" attrs="{'invisible': [('state', '!=', 'rejected')], 'required': [('state', '=', 'rejected')]}"/>
+                            <field name="rejection_reason" invisible="state != 'rejected'" required="state == 'rejected'"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Vista Previa del Documento">
-                            <field name="attachment_datas" widget="pdf_viewer" attrs="{'invisible': [('attachment_mimetype', '!=', 'application/pdf')]}"/>
-                            <field name="attachment_datas" widget="image" attrs="{'invisible': [('attachment_mimetype', 'not in', ['image/jpeg', 'image/png', 'image/jpg'])]}"/>
+                            <div class="alert alert-info d-flex align-items-center justify-content-between my-2" role="alert">
+                                <div>
+                                    <i class="fa fa-info-circle fa-2x me-3 text-info"/>
+                                    <strong>Descarga directa disponible:</strong>
+                                    <span class="ms-1 text-muted">Si el documento no puede ser renderizado en el navegador, haz clic en el botón para descargarlo y abrirlo en tu equipo.</span>
+                                </div>
+                                <button name="action_download_document" string="Descargar Documento" type="object" class="btn btn-primary btn-sm ms-3" icon="fa-download"/>
+                            </div>
+
+                            <field name="attachment_datas" widget="pdf_viewer" invisible="attachment_mimetype != 'application/pdf'"/>
+                            <field name="attachment_datas" widget="image" class="oe_avatar" options="{'zoom': true}" invisible="attachment_mimetype not in ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']"/>
                         </page>
                     </notebook>
                 </sheet>

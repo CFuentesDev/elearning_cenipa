@@ -83,3 +83,13 @@ class CenipaStudentDocument(models.Model):
                 'reviewed_by': False,
                 'review_date': False
             })
+
+    def action_download_document(self):
+        self.ensure_one()
+        if not self.attachment_id:
+            raise exceptions.UserError(_("No hay ningún archivo adjunto asociado a este documento."))
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/content/{self.attachment_id.id}?download=true',
+            'target': 'self',
+        }
