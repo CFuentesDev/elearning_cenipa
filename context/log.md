@@ -379,3 +379,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Compatibilidad de Atributos de Visibilidad en Vista de Recaudos
 * Se adaptaron los atributos de visibilidad en view_cenipa_student_document_form utilizando states y attrs con dominios de tuplas estándar para garantizar compatibilidad con la versión del servidor.
+
+
+## [2026-08-24] Limpieza de Advertencias (Warnings) en Vista de Recaudos y Modelos
+* Se añadió el atributo title al icono FontAwesome en student_document_views.xml y se eliminó la definición redundante de selection en el campo related partner_sexo de web_drivers/models.py.
