@@ -387,3 +387,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Sincronización y Blindaje de Vistas Inherit Frente a Actualizaciones
 * Se auditaron y limpiaron las vistas duplicadas COW (Copy-On-Write) en base de datos para que todas las plantillas heredadas (portal_my_home_student_profile, custom_portal_my_home_courses, course_main_inherit_project, etc.) se resuelvan directamente desde los archivos XML maestros, garantizando que futuras actualizaciones con odoo -u nunca se pierdan.
+
+
+## [2026-08-24] Optimización de Concurrencia de Video y Sanitización de Financiamiento
+* Se aplicó incremento atómico SQL directo en slide.video.interaction para evitar bloqueos por transacciones concurrentes (could not serialize access) y se adaptó funding_source como selector con sanitización estricta en el controlador para prevenir errores de validación Selection.
