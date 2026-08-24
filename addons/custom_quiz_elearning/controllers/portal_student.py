@@ -84,7 +84,7 @@ class CenipaStudentPortal(CustomerPortal):
             ])
             
             # Calcular progreso real
-            total_slides_count = len(channel.slide_ids.filtered(lambda s: s.is_published and s.slide_category != 'category'))
+            total_slides_count = channel.total_slides or len(channel.slide_ids.filtered(lambda s: s.is_published and not s.is_category))
             completed_slides_count = request.env['slide.slide.partner'].sudo().search_count([
                 ('channel_id', '=', channel.id),
                 ('partner_id', '=', partner.id),
