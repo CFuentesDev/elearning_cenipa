@@ -123,7 +123,7 @@
                             <field name="review_date"/>
                         </group>
                         <group>
-                            <field name="rejection_reason" invisible="state != 'rejected'" required="state == 'rejected'"/>
+                            <field name="rejection_reason" invisible="state != 'rejected'"/>
                         </group>
                     </group>
 
