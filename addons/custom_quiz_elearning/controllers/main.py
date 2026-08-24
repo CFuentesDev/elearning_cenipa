@@ -380,3 +380,17 @@ class SlideProjectController(http.Controller):
             
         channel = request.env['slide.channel'].sudo().browse(int(channel_id))
         return request.redirect("%s?active_tab=project" % channel.website_url)
+
+    @http.route(['/slides/channel/join'], type='http', auth='user', website=True, methods=['GET', 'POST'], sitemap=False)
+    def slide_channel_join_http(self, channel_id=None, **kwargs):
+        """Manejador HTTP para /slides/channel/join cuando se llama vía GET/POST directo en lugar de JSON-RPC."""
+        channel_id = channel_id or kwargs.get('channel_id')
+        if channel_id:
+            try:
+                channel = request.env['slide.channel'].sudo().browse(int(channel_id))
+                if channel.exists():
+                    channel._action_add_members(request.env.user.partner_id)
+                    return request.redirect(channel.website_url or f'/slides/{channel.id}')
+            except Exception:
+                pass
+        return request.redirect('/slides')
