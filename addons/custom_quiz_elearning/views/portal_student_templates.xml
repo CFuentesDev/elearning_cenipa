@@ -714,7 +714,7 @@
                                                         <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Proyecto</div>
                                                         <div class="font-weight-bold text-info">
                                                             <i class="fa fa-tasks me-1"/>
-                                                            <t t-esc="cdata['projects'][0].state if cdata['projects'] else 'N/A'"/>
+                                                            <t t-esc="cdata['projects'][0].phase_id.name if cdata['projects'] and cdata['projects'][0].phase_id else 'En Desarrollo'"/>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -876,12 +876,12 @@
                                                                     <div class="p-3 bg-light rounded-12 border mb-2">
                                                                         <div class="d-flex justify-content-between align-items-center">
                                                                             <h6 class="font-weight-bold mb-0 text-dark"><t t-esc="proj.name"/></h6>
-                                                                            <span class="badge rounded-pill bg-primary text-white text-uppercase px-3 py-1" style="font-size: 0.75rem;">
-                                                                                <t t-esc="proj.state"/>
+                                                                            <span t-if="proj.phase_id" class="badge rounded-pill bg-primary text-white text-uppercase px-3 py-1" style="font-size: 0.75rem;">
+                                                                                <t t-esc="proj.phase_id.name"/>
                                                                             </span>
                                                                         </div>
-                                                                        <p t-if="proj.tutor_notes" class="text-muted mt-2 mb-0" style="font-size: 0.85rem;">
-                                                                            <b>Observaciones del Tutor:</b> <t t-esc="proj.tutor_notes"/>
+                                                                        <p t-if="proj.description" class="text-muted mt-2 mb-0" style="font-size: 0.85rem;">
+                                                                            <b>Descripción:</b> <t t-esc="proj.description"/>
                                                                         </p>
                                                                     </div>
                                                                 </t>

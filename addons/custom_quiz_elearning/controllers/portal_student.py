@@ -78,9 +78,9 @@ class CenipaStudentPortal(CustomerPortal):
                     })
             
             # Proyectos asociados
-            projects = request.env['slide.project'].sudo().search([
+            projects = cp.project_ids or request.env['slide.project'].sudo().search([
                 ('channel_id', '=', channel.id),
-                ('partner_id', '=', partner.id)
+                '|', ('leader_id', '=', cp.id), ('participant_ids', 'in', [cp.id])
             ])
             
             avg_grade = round(sum(g.grade for g in course_quiz_grades) / len(course_quiz_grades), 2) if course_quiz_grades else None
