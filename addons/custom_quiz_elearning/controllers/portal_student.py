@@ -83,13 +83,32 @@ class CenipaStudentPortal(CustomerPortal):
                 '|', ('leader_id', '=', cp.id), ('participant_ids', 'in', [cp.id])
             ])
             
+            # Calcular progreso real
+            total_slides_count = len(channel.slide_ids.filtered(lambda s: s.is_published and s.slide_category != 'category'))
+            completed_slides_count = request.env['slide.slide.partner'].sudo().search_count([
+                ('channel_id', '=', channel.id),
+                ('partner_id', '=', partner.id),
+                ('completed', '=', True)
+            ])
+            
+            calc_progress = round(cp.completion or 0)
+            if cp.completed:
+                calc_progress = 100
+            else:
+                progress_candidates = [calc_progress]
+                if total_slides_count > 0 and completed_slides_count > 0:
+                    progress_candidates.append(round((completed_slides_count / total_slides_count) * 100))
+                if len(activities) > 0 and len(course_quiz_grades) > 0:
+                    progress_candidates.append(round((len(course_quiz_grades) / len(activities)) * 100))
+                calc_progress = min(100, max(progress_candidates))
+            
             avg_grade = round(sum(g.grade for g in course_quiz_grades) / len(course_quiz_grades), 2) if course_quiz_grades else None
             
             courses_academic_data.append({
                 'channel_partner': cp,
                 'channel': channel,
-                'progress': round(cp.completion or 0),
-                'completed': cp.completed,
+                'progress': calc_progress,
+                'completed': cp.completed or calc_progress >= 100,
                 'avg_grade': avg_grade,
                 'total_evaluable': len(activities),
                 'graded_count': len(course_quiz_grades),
