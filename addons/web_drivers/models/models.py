@@ -371,7 +371,7 @@ class WebDriverSideChannel(models.Model):
     
     # Campos para la pestaña "Datos Personales"
     partner_edad = fields.Integer(string="Edad", related="partner_id.user_age", readonly=True)
-    partner_sexo = fields.Selection([('m', 'Masculino'), ('f', 'Femenino')], string="Sexo", related="partner_id.user_sex", readonly=False)
+    partner_sexo = fields.Selection(string="Sexo", related="partner_id.user_sex", readonly=False)
     partner_educacion = fields.Selection(string="Educación", related="partner_id.user_edu_sel", readonly=False)
     partner_estatus_educacional = fields.Selection(string="Estatus Educacional", related="partner_id.user_edu_status_sel", readonly=False)
     partner_ocupacion = fields.Selection(string="Ocupación", related="partner_id.user_ocupation_sel", readonly=False)

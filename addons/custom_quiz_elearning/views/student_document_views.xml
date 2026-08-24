@@ -131,7 +131,7 @@
                         <page string="Vista Previa del Documento">
                             <div class="alert alert-info d-flex align-items-center justify-content-between my-2" role="alert">
                                 <div>
-                                    <i class="fa fa-info-circle fa-2x me-3 text-info"/>
+                                    <i class="fa fa-info-circle fa-2x me-3 text-info" title="Información"/>
                                     <strong>Descarga directa disponible:</strong>
                                     <span class="ms-1 text-muted">Si el documento no puede ser renderizado en el navegador, haz clic en el botón para descargarlo y abrirlo en tu equipo.</span>
                                 </div>
