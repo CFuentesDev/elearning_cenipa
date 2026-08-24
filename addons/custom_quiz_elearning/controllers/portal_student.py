@@ -259,63 +259,71 @@ class CenipaStudentPortal(CustomerPortal):
 
     @http.route(['/my/student/upload_document'], type='http', auth='user', methods=['POST'], website=True, csrf=False)
     def portal_upload_student_document(self, **post):
-        """Sube un documento y lo asocia al estudiante"""
+        """Sube un documento y lo asocia al estudiante de forma segura y atómica"""
         partner = request.env.user.partner_id
-        doc_type_id = post.get('doc_type_id')
-        file = post.get('file')
-
-        if not doc_type_id or not file:
-            return request.make_json_response({
-                'success': False,
-                'message': 'No se ha seleccionado ningún archivo o tipo de documento.'
-            }, status=400)
-
-        doc_type = request.env['cenipa.student.document.type'].sudo().browse(int(doc_type_id))
-        if not doc_type.exists():
-            return request.make_json_response({
-                'success': False,
-                'message': 'Tipo de documento no válido.'
-            }, status=400)
-
-        # Buscar si ya existe un documento de este tipo
-        existing_doc = request.env['cenipa.student.document'].sudo().search([
-            ('partner_id', '=', partner.id),
-            ('document_type_id', '=', doc_type.id)
-        ], limit=1)
-
-        if existing_doc and existing_doc.state == 'approved':
-            return request.make_json_response({
-                'success': False,
-                'message': 'Este documento ya ha sido aprobado por la administración y no puede modificarse.'
-            }, status=400)
-
+        
         try:
-            filename = file.filename
+            doc_type_id = post.get('doc_type_id') or request.httprequest.form.get('doc_type_id')
+            file = request.httprequest.files.get('file') or post.get('file')
+
+            if not doc_type_id:
+                return request.make_response(json.dumps({
+                    'success': False,
+                    'message': 'No se ha seleccionado el tipo de documento.'
+                }), headers=[('Content-Type', 'application/json')])
+
+            if not file or not hasattr(file, 'read'):
+                return request.make_response(json.dumps({
+                    'success': False,
+                    'message': 'No se ha recibido ningún archivo válido.'
+                }), headers=[('Content-Type', 'application/json')])
+
+            doc_type = request.env['cenipa.student.document.type'].sudo().browse(int(doc_type_id))
+            if not doc_type.exists():
+                return request.make_response(json.dumps({
+                    'success': False,
+                    'message': 'Tipo de documento no válido.'
+                }), headers=[('Content-Type', 'application/json')])
+
+            # Buscar si ya existe un documento de este tipo
+            existing_doc = request.env['cenipa.student.document'].sudo().search([
+                ('partner_id', '=', partner.id),
+                ('document_type_id', '=', doc_type.id)
+            ], limit=1)
+
+            if existing_doc and existing_doc.state == 'approved':
+                return request.make_response(json.dumps({
+                    'success': False,
+                    'message': 'Este documento ya ha sido aprobado por la administración y no puede modificarse.'
+                }), headers=[('Content-Type', 'application/json')])
+
+            filename = getattr(file, 'filename', 'documento') or 'documento'
             file_content = file.read()
             file_size_mb = len(file_content) / (1024 * 1024)
 
             # Validar tamaño
             if file_size_mb > doc_type.max_size_mb:
-                return request.make_json_response({
+                return request.make_response(json.dumps({
                     'success': False,
                     'message': f'El archivo supera el límite permitido de {doc_type.max_size_mb} MB.'
-                }, status=400)
+                }), headers=[('Content-Type', 'application/json')])
 
             # Validar extensión
             ext = filename.split('.')[-1].lower() if '.' in filename else ''
             allowed = [e.strip().lower() for e in (doc_type.allowed_extensions or '').split(',') if e.strip()]
             if allowed and ext not in allowed:
-                return request.make_json_response({
+                return request.make_response(json.dumps({
                     'success': False,
                     'message': f'Extensión .{ext} no permitida. Formatos válidos: {", ".join(allowed)}'
-                }, status=400)
+                }), headers=[('Content-Type', 'application/json')])
 
-            # Crear el adjunto ir.attachment
+            # Crear o actualizar el adjunto ir.attachment
+            encoded_content = base64.b64encode(file_content).decode('ascii')
             attachment = request.env['ir.attachment'].sudo().create({
                 'name': filename,
-                'datas': base64.b64encode(file_content),
+                'datas': encoded_content,
                 'res_model': 'cenipa.student.document',
-                'res_id': 0,
+                'res_id': existing_doc.id if existing_doc else 0,
                 'type': 'binary',
                 'public': False
             })
@@ -327,7 +335,6 @@ class CenipaStudentPortal(CustomerPortal):
                     'rejection_reason': False,
                     'upload_date': fields.Datetime.now()
                 })
-                attachment.write({'res_id': existing_doc.id})
                 doc_record = existing_doc
             else:
                 doc_record = request.env['cenipa.student.document'].sudo().create({
@@ -339,20 +346,20 @@ class CenipaStudentPortal(CustomerPortal):
                 })
                 attachment.write({'res_id': doc_record.id})
 
-            return request.make_json_response({
+            return request.make_response(json.dumps({
                 'success': True,
                 'message': f'Documento "{doc_type.name}" cargado exitosamente. Ahora está en revisión.',
                 'doc_id': doc_record.id,
                 'file_name': filename,
                 'state': 'pending',
                 'state_label': 'En Revisión'
-            })
+            }), headers=[('Content-Type', 'application/json')])
 
         except Exception as e:
-            return request.make_json_response({
+            return request.make_response(json.dumps({
                 'success': False,
                 'message': f'Error al procesar el archivo: {str(e)}'
-            }, status=500)
+            }), headers=[('Content-Type', 'application/json')])
 
     @http.route(['/my/student/delete_document'], type='json', auth='user', website=True)
     def portal_delete_student_document(self, doc_id):

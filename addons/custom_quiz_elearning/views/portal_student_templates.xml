@@ -951,27 +951,42 @@
                         formData.append('doc_type_id', typeId);
                         formData.append('file', file);
 
+                        const csrfInput = document.querySelector('input[name="csrf_token"]');
+                        if (csrfInput &amp;&amp; csrfInput.value) {
+                            formData.append('csrf_token', csrfInput.value);
+                        } else if (window.odoo &amp;&amp; window.odoo.csrf_token) {
+                            formData.append('csrf_token', window.odoo.csrf_token);
+                        }
+
                         if (progressBar) progressBar.classList.remove('d-none');
-                        if (progressInner) progressInner.style.width = '30%';
+                        if (progressInner) progressInner.style.width = '35%';
 
                         fetch('/my/student/upload_document', {
                             method: 'POST',
                             body: formData
                         })
-                        .then(res => res.json())
+                        .then(async res => {
+                            const text = await res.text();
+                            try {
+                                return JSON.parse(text);
+                            } catch (e) {
+                                console.error("Respuesta no JSON:", text);
+                                throw new Error("Error en servidor (HTTP " + res.status + ")");
+                            }
+                        })
                         .then(data => {
                             if (progressInner) progressInner.style.width = '100%';
                             if (data.success) {
                                 setTimeout(() => {
                                     window.location.href = '/my/student/profile?tab=documents&amp;success_msg=1';
-                                }, 400);
+                                }, 300);
                             } else {
-                                alert('❌ Error: ' + data.message);
+                                alert('❌ Error: ' + (data.message || 'No se pudo subir el archivo.'));
                                 if (progressBar) progressBar.classList.add('d-none');
                             }
                         })
                         .catch(err => {
-                            alert('❌ Error al subir el archivo: ' + err);
+                            alert('❌ Error al subir el archivo: ' + err.message);
                             if (progressBar) progressBar.classList.add('d-none');
                         });
                     }
