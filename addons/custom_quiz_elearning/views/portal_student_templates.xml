@@ -430,7 +430,7 @@
 
                                         <div class="col-md-4 col-12">
                                             <label class="cenipa-form-label">Estado / Región</label>
-                                            <select name="state_id" class="form-select cenipa-form-control">
+                                            <select name="state_id" id="cenipa_state_select" class="form-select cenipa-form-control">
                                                 <option value="">Seleccione Estado...</option>
                                                 <t t-foreach="states" t-as="st">
                                                     <option t-att-value="st.id" t-att-selected="partner.state_id and partner.state_id.id == st.id">
@@ -440,10 +440,16 @@
                                             </select>
                                         </div>
                                         <div class="col-md-4 col-12">
+                                            <label class="cenipa-form-label">Parroquia</label>
+                                            <select name="parish_id" id="cenipa_parish_select" class="form-select cenipa-form-control">
+                                                <option value="">Seleccione Parroquia...</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 col-12">
                                             <label class="cenipa-form-label">Ciudad / Municipio</label>
                                             <input type="text" name="city" class="form-control cenipa-form-control" t-att-value="partner.city" placeholder="Ej. Caracas, Sucre..."/>
                                         </div>
-                                        <div class="col-md-4 col-12">
+                                        <div class="col-12">
                                             <label class="cenipa-form-label">Dirección de Habitación</label>
                                             <input type="text" name="street" class="form-control cenipa-form-control" t-att-value="partner.street" placeholder="Av., Calle, Edif., Casa..."/>
                                         </div>
@@ -457,25 +463,16 @@
                                     </div>
                                     <div class="row g-3">
                                         
-                                        <!-- ENTE DE ADSCRIPCIÓN -->
+                                        <!-- ENTE DE ADSCRIPCIÓN (DINÁMICO DE WEB_DRIVERS) -->
                                         <div class="col-md-6 col-12">
                                             <label class="cenipa-form-label">Ente de Adscripción *</label>
                                             <select name="cenipa_ente_adscripcion" class="form-select cenipa-form-control">
                                                 <option value="">Seleccione Ente de Adscripción...</option>
-                                                <option value="mpppa" t-att-selected="partner.cenipa_ente_adscripcion == 'mpppa'">Ministerio del Poder Popular de Pesca y Acuicultura (MPPPA)</option>
-                                                <option value="insopesca" t-att-selected="partner.cenipa_ente_adscripcion == 'insopesca'">Instituto Socialista de la Pesca y Acuicultura (INSOPESCA)</option>
-                                                <option value="corpesca" t-att-selected="partner.cenipa_ente_adscripcion == 'corpesca'">Corporación de Servicios Pesqueros y Acuícolas (CORPESCA)</option>
-                                                <option value="fonpesca" t-att-selected="partner.cenipa_ente_adscripcion == 'fonpesca'">Fondo Pesquero y Acuícola de Venezuela (FONPESCA)</option>
-                                                <option value="cenipa" t-att-selected="partner.cenipa_ente_adscripcion == 'cenipa'">Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA)</option>
-                                                <option value="pescalba" t-att-selected="partner.cenipa_ente_adscripcion == 'pescalba'">Empresa Mixta Socialista Pesquera Industrial del Alba (PESCALBA)</option>
-                                                <option value="juventud_pesquera" t-att-selected="partner.cenipa_ente_adscripcion == 'juventud_pesquera'">Juventud Pesquera</option>
-                                                <option value="conppa" t-att-selected="partner.cenipa_ente_adscripcion == 'conppa'">Consejo del Poder Popular de Pescadores (CONPPA)</option>
-                                                <option value="cooperativa" t-att-selected="partner.cenipa_ente_adscripcion == 'cooperativa'">Cooperativa Pesquera / Acuícola</option>
-                                                <option value="movimiento_estudiantil" t-att-selected="partner.cenipa_ente_adscripcion == 'movimiento_estudiantil'">Movimiento Estudiantil</option>
-                                                <option value="consejo_comunal" t-att-selected="partner.cenipa_ente_adscripcion == 'consejo_comunal'">Consejo Comunal / Comuna</option>
-                                                <option value="universidad" t-att-selected="partner.cenipa_ente_adscripcion == 'universidad'">Universidad / Centro Educativo</option>
-                                                <option value="privado" t-att-selected="partner.cenipa_ente_adscripcion == 'privado'">Sector Privado / Particular</option>
-                                                <option value="otro" t-att-selected="partner.cenipa_ente_adscripcion == 'otro'">Otro Ente / Institución</option>
+                                                <t t-foreach="entity_options" t-as="ent">
+                                                    <option t-att-value="ent[0]" t-att-selected="current_entity_val == ent[0]">
+                                                        <t t-esc="ent[1]"/>
+                                                    </option>
+                                                </t>
                                             </select>
                                         </div>
 
@@ -753,6 +750,42 @@
                             alert('❌ Error al subir el archivo: ' + err);
                             if (progressBar) progressBar.classList.add('d-none');
                         });
+                    }
+
+                    // --- FILTRADO DINÁMICO DE PARROQUIAS POR ESTADO ---
+                    const rawParishes = <t t-raw="parishes_data_json or '[]'"/>;
+                    const selectedParishId = <t t-raw="str(current_parish_id or 'false')"/>;
+                    const stateSelect = document.getElementById('cenipa_state_select');
+                    const parishSelect = document.getElementById('cenipa_parish_select');
+
+                    function populateParishes(stateId) {
+                        if (!parishSelect) return;
+                        parishSelect.innerHTML = '<option value="">Seleccione Parroquia...</option>';
+                        if (!stateId) {
+                            parishSelect.disabled = true;
+                            return;
+                        }
+                        parishSelect.disabled = false;
+
+                        const filtered = rawParishes.filter(p => p.state_id == stateId);
+                        filtered.forEach(p => {
+                            const opt = document.createElement('option');
+                            opt.value = p.id;
+                            opt.textContent = p.name;
+                            if (selectedParishId &amp;&amp; p.id == selectedParishId) {
+                                opt.selected = true;
+                            }
+                            parishSelect.appendChild(opt);
+                        });
+                    }
+
+                    if (stateSelect &amp;&amp; parishSelect) {
+                        stateSelect.addEventListener('change', function() {
+                            populateParishes(this.value);
+                        });
+                        if (stateSelect.value) {
+                            populateParishes(stateSelect.value);
+                        }
                     }
                 });
             </script>

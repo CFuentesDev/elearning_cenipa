@@ -42,11 +42,55 @@ class CenipaStudentPortal(CustomerPortal):
             ('partner_id', '=', partner.id)
         ], order='write_date desc')
 
-        # 4. Ubicaciones
+        # 4. Ubicaciones y Parroquias
         countries = request.env['res.country'].sudo().search([])
         default_country = request.env['res.country'].sudo().search([('code', '=', 'VE')], limit=1)
         partner_country = partner.country_id or default_country
         states = partner_country.state_ids if partner_country else request.env['res.country.state']
+        
+        all_parishes = request.env['res.country.parish'].sudo().search([], order='name')
+        parishes_data = [{
+            'id': p.id,
+            'name': p.name,
+            'state_id': p.municipality_id.state_id.id if p.municipality_id and p.municipality_id.state_id else 0,
+        } for p in all_parishes]
+
+        current_parish_id = (
+            (hasattr(partner, 'user_parish_id') and partner.user_parish_id.id) or
+            (hasattr(partner, 'cenipa_parish_id') and partner.cenipa_parish_id.id) or
+            (hasattr(request.env.user, 'custom_parish_id') and request.env.user.custom_parish_id.id) or
+            False
+        )
+
+        # 5. Opciones de Ente de Adscripción desde web_drivers / res.users / res.partner
+        entity_options = []
+        if 'user_entity_sel' in request.env['res.partner']._fields:
+            sel = request.env['res.partner']._fields['user_entity_sel'].selection
+            entity_options = sel(partner) if callable(sel) else sel
+        elif 'entity_sel' in request.env['res.users']._fields:
+            sel = request.env['res.users']._fields['entity_sel'].selection
+            entity_options = sel(request.env.user) if callable(sel) else sel
+        if not entity_options:
+            entity_options = [
+                ("mpppa", "MPPPA"), 
+                ("insopesca", "INSOPESCA"), 
+                ("corpesca", "CORPESCA"), 
+                ("fonpesca", "FONPESCA"), 
+                ("cenipa", "CENIPA"), 
+                ("pescalba", "PESCALBA"), 
+                ("juventud_pesquera", "Juventud Pesquera"), 
+                ("conppa", "CONPPA"), 
+                ("cooperativa", "Cooperativa"), 
+                ("movimiento_estudiantil", "Movimiento Estudiantil"), 
+                ("consejo_comunal", "Consejo Comunal")
+            ]
+
+        current_entity_val = (
+            getattr(partner, 'cenipa_ente_adscripcion', False) or
+            getattr(partner, 'user_entity_sel', False) or
+            getattr(request.env.user, 'entity_sel', False) or
+            ''
+        )
 
         values = {
             'partner': partner,
@@ -57,6 +101,10 @@ class CenipaStudentPortal(CustomerPortal):
             'quiz_grades': quiz_grades,
             'countries': countries,
             'states': states,
+            'parishes_data_json': json.dumps(parishes_data),
+            'current_parish_id': current_parish_id,
+            'entity_options': entity_options,
+            'current_entity_val': current_entity_val,
             'selected_country': partner_country,
             'page_name': 'student_profile',
             'active_tab': kw.get('tab', 'personal'),
@@ -68,6 +116,7 @@ class CenipaStudentPortal(CustomerPortal):
     @http.route(['/my/student/update_profile'], type='http', auth='user', methods=['POST'], website=True, csrf=True)
     def portal_update_student_profile(self, **post):
         partner = request.env.user.partner_id
+        user = request.env.user
         
         try:
             first_name = (post.get('cenipa_first_name') or '').strip()
@@ -78,6 +127,8 @@ class CenipaStudentPortal(CustomerPortal):
             full_name = " ".join(filter(None, [first_name, middle_name, last_name, second_last_name]))
             if not full_name:
                 full_name = post.get('name', partner.name)
+
+            selected_entity = post.get('cenipa_ente_adscripcion') or post.get('user_entity_sel') or partner.cenipa_ente_adscripcion
 
             write_vals = {
                 'name': full_name,
@@ -93,15 +144,25 @@ class CenipaStudentPortal(CustomerPortal):
                 'cenipa_id_card': post.get('cenipa_id_card', partner.cenipa_id_card),
                 'cenipa_gender': post.get('cenipa_gender', partner.cenipa_gender),
                 'cenipa_profession': post.get('cenipa_profession', partner.cenipa_profession),
-                'cenipa_ente_adscripcion': post.get('cenipa_ente_adscripcion', partner.cenipa_ente_adscripcion),
+                'cenipa_ente_adscripcion': selected_entity,
                 'cenipa_institution': post.get('cenipa_institution', partner.cenipa_institution),
                 'cenipa_academic_level': post.get('cenipa_academic_level', partner.cenipa_academic_level),
                 'emergency_contact_name': post.get('emergency_contact_name', partner.emergency_contact_name),
                 'emergency_contact_phone': post.get('emergency_contact_phone', partner.emergency_contact_phone),
             }
 
-            if hasattr(partner, 'user_entity_sel') and post.get('cenipa_ente_adscripcion'):
-                write_vals['user_entity_sel'] = post.get('cenipa_ente_adscripcion')
+            if hasattr(partner, 'user_entity_sel') and selected_entity:
+                write_vals['user_entity_sel'] = selected_entity
+
+            # Parroquia
+            parish_val = post.get('parish_id') or post.get('custom_parish_id') or post.get('user_parish_id')
+            if parish_val:
+                p_id = int(parish_val)
+                write_vals['cenipa_parish_id'] = p_id
+                if hasattr(partner, 'user_parish_id'):
+                    write_vals['user_parish_id'] = p_id
+                if hasattr(user, 'custom_parish_id'):
+                    user.sudo().write({'custom_parish_id': p_id})
 
             if post.get('country_id'):
                 write_vals['country_id'] = int(post.get('country_id'))
@@ -109,6 +170,9 @@ class CenipaStudentPortal(CustomerPortal):
                 write_vals['state_id'] = int(post.get('state_id'))
             if post.get('cenipa_birthdate'):
                 write_vals['cenipa_birthdate'] = post.get('cenipa_birthdate')
+
+            if hasattr(user, 'entity_sel') and selected_entity:
+                user.sudo().write({'entity_sel': selected_entity})
 
             partner.sudo().write(write_vals)
             return request.redirect('/my/student/profile?tab=personal&success_msg=1')
