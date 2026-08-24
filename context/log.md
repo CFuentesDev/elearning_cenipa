@@ -383,3 +383,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Limpieza de Advertencias (Warnings) en Vista de Recaudos y Modelos
 * Se añadió el atributo title al icono FontAwesome en student_document_views.xml y se eliminó la definición redundante de selection en el campo related partner_sexo de web_drivers/models.py.
+
+
+## [2026-08-24] Sincronización y Blindaje de Vistas Inherit Frente a Actualizaciones
+* Se auditaron y limpiaron las vistas duplicadas COW (Copy-On-Write) en base de datos para que todas las plantillas heredadas (portal_my_home_student_profile, custom_portal_my_home_courses, course_main_inherit_project, etc.) se resuelvan directamente desde los archivos XML maestros, garantizando que futuras actualizaciones con odoo -u nunca se pierdan.
