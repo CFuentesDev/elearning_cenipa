@@ -395,3 +395,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Soporte HTTP para Ruta /slides/channel/join
 * Se añadió un manejador HTTP en controllers/main.py para permitir que /slides/channel/join reciba tanto llamadas JSON-RPC (AJAX) como peticiones directas HTTP GET/POST, evitando excepciones 400 BadRequest y redireccionando limpiamente al curso.
+
+
+## [2026-08-24] Corrección de Conteo de Evaluaciones Superadas en Portal de Cursos
+* Se corrigió el cálculo de 'total_quizzes' y 'completed_quizzes' en views/custom_portal_courses.xml y controllers/portal_student.py. Ahora se filtran estrictamente las lecciones vigentes (is_published=True, active=True, is_category=False, question_ids), evitando contar lecciones despublicadas o lecciones archivadas históricas que provocaban discrepancias como 11/10 o 9/10.
