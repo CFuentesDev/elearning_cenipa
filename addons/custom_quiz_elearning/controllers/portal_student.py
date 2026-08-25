@@ -48,7 +48,7 @@ class CenipaStudentPortal(CustomerPortal):
             ], order='id asc')
             
             # Lecciones evaluables
-            evaluable_slides = channel.slide_ids.filtered(lambda s: not s.is_category and (s.slide_type == 'quiz' or bool(s.question_ids)))
+            evaluable_slides = channel.slide_ids.filtered(lambda s: s.active and s.is_published and not s.is_category and (s.slide_type == 'quiz' or bool(s.question_ids)))
             grades_by_slide = {g.slide_id.id: g for g in course_quiz_grades}
             
             activities = []

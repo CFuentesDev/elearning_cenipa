@@ -216,10 +216,11 @@
                     <div class="row">
                         <t t-foreach="custom_enrolled_courses" t-as="course">
                             
-                            <t t-set="total_quizzes" t-value="len(course.sudo().slide_ids.filtered(lambda s: s.question_ids))"/>
-                            <t t-set="partner_slides_done" t-value="request.env['slide.slide.partner'].sudo().search([('channel_id', '=', course.id), ('partner_id', '=', mi_partner_id), ('completed', '=', True)])"/>
-                            <t t-set="completed_quizzes" t-value="len(partner_slides_done.filtered(lambda p: p.slide_id.question_ids))"/>
-                            <t t-set="completed_slides_count" t-value="len(partner_slides_done)"/>
+                            <t t-set="valid_quiz_slides" t-value="course.sudo().slide_ids.filtered(lambda s: s.active and s.is_published and not s.is_category and s.question_ids)"/>
+                            <t t-set="total_quizzes" t-value="len(valid_quiz_slides)"/>
+                            <t t-set="partner_slides_done" t-value="request.env['slide.slide.partner'].sudo().search([('partner_id', '=', mi_partner_id), ('slide_id', 'in', valid_quiz_slides.ids), ('completed', '=', True)])"/>
+                            <t t-set="completed_quizzes" t-value="len(partner_slides_done)"/>
+                            <t t-set="completed_slides_count" t-value="len(request.env['slide.slide.partner'].sudo().search([('channel_id', '=', course.id), ('partner_id', '=', mi_partner_id), ('completed', '=', True)]))"/>
 
                             <div class="col-12 col-md-6 mb-4">
                                 <div class="cenipa-card">
@@ -265,7 +266,7 @@
                     <div class="row">
                         <t t-foreach="custom_recent_courses" t-as="course">
                             
-                            <t t-set="total_quizzes" t-value="len(course.sudo().slide_ids.filtered(lambda s: s.question_ids))"/>
+                            <t t-set="total_quizzes" t-value="len(course.sudo().slide_ids.filtered(lambda s: s.active and s.is_published and not s.is_category and s.question_ids))"/>
 
                             <div class="col-12 col-md-6 mb-4">
                                 <div class="cenipa-card">
