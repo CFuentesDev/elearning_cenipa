@@ -418,3 +418,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-25] Fix | Herencia de Plantilla en website_slides.course_join
 * Se corrigió la herencia de plantilla para el reemplazo de la fila total_time/academic_hours, asignando el inherit_id hacia 'website_slides.course_join' en lugar de 'website_slides.course_sidebar'.
+
+
+## [2026-08-25] Fix | Selector XPath para Fila de Horas Académicas en Sidebar
+* Se unificó la herencia en 'website_slides.course_sidebar' utilizando el selector XPath flexible '//tr[contains(@t-if, 'total_time') or .//i[contains(@class, 'fa-clock')]]' para compatibilidad con Odoo 18.
