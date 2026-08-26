@@ -84,63 +84,144 @@
     </template>
 
     <template id="custom_course_sidebar" inherit_id="website_slides.course_sidebar">              
-        <xpath expr="//div[@t-if=&quot;not channel.is_member and channel.enroll == 'invite'&quot;]" position="replace">
-            <div t-if="not channel.is_member and channel.enroll == 'invite'" class="text-center mt-3 mb-3">
-                <t t-if="is_public_user">
-                    <div class="alert my-0 bg-100 p-2">
-                        <small>
-                            Por favor <a t-att-href="'/web/login?redirect=/slides/%s' % (slug(channel))">inicia sesión</a> para solicitar acceso al curso.
-                        </small>
-                    </div>
-                </t>
+        <xpath expr="//div[hasclass('o_wslides_course_sidebar')]" position="replace">
+            <div class="o_wslides_course_sidebar p-4 bg-white shadow-sm border mb-4" style="border-radius: 18px !important; border: 1px solid #e2e8f0 !important; font-family: 'Outfit', sans-serif;">
                 
-                <t t-elif="channel.custom_has_pending_request">
-                    <div class="alert alert-success my-0 p-2 text-center">
-                        <strong><i class="fa fa-check"/> Solicitud enviada</strong>
-                        <div class="small mt-1">Estamos revisando tu acceso.</div>
+                <!-- Estado de Inscripción / Acceso -->
+                <t t-if="channel.is_member">
+                    <div class="text-center mb-3">
+                        <span class="badge rounded-pill d-inline-flex align-items-center" style="background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 0.85rem; font-weight: 700; padding: 0.4rem 1.1rem;">
+                            <i class="fa fa-check-circle me-1" style="font-size: 0.95rem; color: #10b981;"/> Estás inscrito
+                        </span>
                     </div>
-                </t>
-                
-                <t t-else="">
-                    <a t-attf-href="/slides/request_access/#{channel.id}" class="btn btn-primary btn-block font-weight-bold text-black">
-                        <i class="fa fa-hand-paper-o mr-1"/> Solicitar Acceso al Curso
-                    </a>
-                </t>
-            </div>
-        </xpath>
 
-        <xpath expr="//table" position="replace">
-            <table class="table table-sm text-muted">
-                <tr t-if="channel.user_id">
-                    <th class="border-0"><i class="fa fa-user fa-fw me-1"/>Responsable</th>
-                    <td class="border-0 text-end text-truncate" t-esc="channel.user_id.name"/>
-                </tr>
-                <tr t-if="channel.write_date">
-                    <th class="border-0"><i class="fa fa-calendar fa-fw me-1"/>Última actualización</th>
-                    <td class="border-0 text-end">
-                        <span t-field="channel.write_date" t-options="{'widget': 'date'}"/>
-                    </td>
-                </tr>
-                <tr t-if="channel.academic_hours or channel.total_time">
-                    <th class="border-0">
-                        <i class="fa fa-clock-o fa-fw me-1"/>
-                        <t t-if="channel.academic_hours">Horas Académicas</t>
-                        <t t-else="">Duración</t>
-                    </th>
-                    <td class="border-0 text-end">
-                        <t t-if="channel.academic_hours">
-                            <t t-esc="channel.academic_hours"/> <t t-if="channel.academic_hours == 1">Hora</t><t t-else="">Horas</t>
-                        </t>
-                        <t t-elif="channel.total_time">
-                            <span t-esc="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
-                        </t>
-                    </td>
-                </tr>
-                <tr t-if="channel.members_count">
-                    <th class="border-0"><i class="fa fa-users fa-fw me-1"/>Miembros</th>
-                    <td class="border-0 text-end" t-esc="channel.members_count"/>
-                </tr>
-            </table>
+                    <!-- Botón Continuar Curso -->
+                    <t t-set="first_slide" t-value="channel.slide_ids.filtered(lambda s: not s.is_category)[0] if channel.slide_ids.filtered(lambda s: not s.is_category) else False"/>
+                    <a t-if="first_slide" t-attf-href="/slides/slide/#{first_slide.id}" class="btn w-100 rounded-pill text-white font-weight-bold d-flex align-items-center justify-content-center mb-3 shadow-sm py-2" style="background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%); font-size: 0.95rem; border: none; font-weight: 700;">
+                        <i class="fa fa-play-circle me-2" style="font-size: 1.15rem;"/> Continuar Curso
+                    </a>
+
+                    <!-- Barra de Progreso -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="font-weight-bold" style="font-size: 0.75rem; letter-spacing: 0.5px; font-weight: 800; color: #64748b;">TU PROGRESO</span>
+                            <span class="badge rounded-pill" style="background-color: #e0f2fe; color: #0284c7; font-weight: 700; font-size: 0.8rem; padding: 0.2rem 0.55rem;"><t t-esc="channel.completion"/>%</span>
+                        </div>
+                        <div class="progress" style="height: 6px; border-radius: 10px; background-color: #e2e8f0;">
+                            <div class="progress-bar" role="progressbar" t-attf-style="width: #{channel.completion}%; background: linear-gradient(90deg, #0077b6 0%, #00b4d8 100%); border-radius: 10px;" t-att-aria-valuenow="channel.completion" aria-valuemin="0" aria-valuemax="100"/>
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <t t-if="channel.enroll == 'invite'">
+                        <div class="text-center mb-3">
+                            <t t-if="is_public_user">
+                                <div class="alert my-0 bg-100 p-2 text-center" style="border-radius: 12px;">
+                                    <small>
+                                        Por favor <a t-att-href="'/web/login?redirect=/slides/%s' % (slug(channel))" class="font-weight-bold">inicia sesión</a> para solicitar acceso al curso.
+                                    </small>
+                                </div>
+                            </t>
+                            <t t-elif="channel.custom_has_pending_request">
+                                <div class="alert alert-success my-0 p-2 text-center" style="border-radius: 12px;">
+                                    <strong><i class="fa fa-check"/> Solicitud enviada</strong>
+                                    <div class="small mt-1">Estamos revisando tu acceso.</div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <a t-attf-href="/slides/request_access/#{channel.id}" class="btn btn-primary w-100 rounded-pill font-weight-bold text-white shadow-sm py-2" style="background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%); border: none;">
+                                    <i class="fa fa-hand-paper-o me-1"/> Solicitar Acceso al Curso
+                                </a>
+                            </t>
+                        </div>
+                    </t>
+                    <t t-elif="channel.enroll == 'public'">
+                        <div class="text-center mb-3">
+                            <a t-attf-href="/slides/channel/join/#{channel.id}" class="btn btn-primary w-100 rounded-pill font-weight-bold text-white shadow-sm py-2" style="background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%); border: none;">
+                                <i class="fa fa-sign-in me-1"/> Unirse al Curso
+                            </a>
+                        </div>
+                    </t>
+                </t>
+
+                <hr class="my-3" style="border-top: 1px solid #f1f5f9;"/>
+
+                <!-- Lista de Metadatos con Iconos Redondeados de Colores -->
+                <div class="d-flex flex-column" style="gap: 0.65rem;">
+                    
+                    <!-- Responsable -->
+                    <div class="d-flex justify-content-between align-items-center py-1" t-if="channel.user_id">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 32px; height: 32px; background-color: #e0f2fe; color: #0284c7; font-size: 0.9rem;">
+                                <i class="fa fa-user"/>
+                            </div>
+                            <span style="color: #475569; font-weight: 500; font-size: 0.9rem;">Responsable</span>
+                        </div>
+                        <span style="color: #0f172a; font-weight: 700; font-size: 0.9rem;" t-esc="channel.user_id.name"/>
+                    </div>
+
+                    <!-- Actualización -->
+                    <div class="d-flex justify-content-between align-items-center py-1" t-if="channel.slide_last_update or channel.write_date">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 32px; height: 32px; background-color: #dcfce7; color: #16a34a; font-size: 0.9rem;">
+                                <i class="fa fa-calendar"/>
+                            </div>
+                            <span style="color: #475569; font-weight: 500; font-size: 0.9rem;">Actualización</span>
+                        </div>
+                        <span style="color: #0f172a; font-weight: 700; font-size: 0.9rem;">
+                            <t t-if="channel.slide_last_update">
+                                <t t-esc="channel.slide_last_update" t-options="{'widget': 'date'}"/>
+                            </t>
+                            <t t-else="">
+                                <span t-field="channel.write_date" t-options="{'widget': 'date'}"/>
+                            </t>
+                        </span>
+                    </div>
+
+                    <!-- Horas Académicas / Duración -->
+                    <div class="d-flex justify-content-between align-items-center py-1" t-if="channel.academic_hours or channel.total_time">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 32px; height: 32px; background-color: #fef3c7; color: #d97706; font-size: 0.9rem;">
+                                <i class="fa fa-clock-o"/>
+                            </div>
+                            <span style="color: #475569; font-weight: 500; font-size: 0.9rem;">
+                                <t t-if="channel.academic_hours">Horas Académicas</t>
+                                <t t-else="">Duración</t>
+                            </span>
+                        </div>
+                        <span class="text-end" style="color: #0f172a; font-weight: 700; font-size: 0.9rem;">
+                            <t t-if="channel.academic_hours">
+                                <t t-esc="channel.academic_hours"/> Horas
+                            </t>
+                            <t t-elif="channel.total_time">
+                                <span t-esc="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
+                            </t>
+                        </span>
+                    </div>
+
+                    <!-- Estudiantes -->
+                    <div class="d-flex justify-content-between align-items-center py-1" t-if="channel.members_count">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 32px; height: 32px; background-color: #fce7f3; color: #db2777; font-size: 0.9rem;">
+                                <i class="fa fa-users"/>
+                            </div>
+                            <span style="color: #475569; font-weight: 500; font-size: 0.9rem;">Estudiantes</span>
+                        </div>
+                        <span class="badge rounded-pill" style="background-color: #f1f5f9; color: #0f172a; font-weight: 700; font-size: 0.85rem; padding: 0.25rem 0.6rem;" t-esc="channel.members_count"/>
+                    </div>
+
+                </div>
+
+                <hr class="my-3" style="border-top: 1px solid #f1f5f9;"/>
+
+                <!-- Botón Compartir Curso -->
+                <div class="text-center mt-2">
+                    <button class="btn w-100 rounded-pill font-weight-bold d-flex align-items-center justify-content-center py-2" style="border: 1px solid #cbd5e1; color: #0284c7; font-size: 0.9rem; background-color: #ffffff;" data-toggle="modal" t-att-data-target="'#slideChannelShareModal_%s' % channel.id" data-bs-toggle="modal" t-att-data-bs-target="'#slideChannelShareModal_%s' % channel.id">
+                        <i class="fa fa-share-alt me-2"/> Compartir Curso
+                    </button>
+                </div>
+
+            </div>
         </xpath>
     </template>
 </odoo>

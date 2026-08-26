@@ -434,3 +434,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-26] Fix | Campo write_date en tabla de metadatos de slide.channel
 * Se corrigió la referencia del campo de fecha en el modelo slide.channel cambiando last_publish_date por write_date en la plantilla custom_course_sidebar.
+
+
+## [2026-08-26] Diseño | Restauración Completa de Tarjeta Lateral de Curso CENIPA
+* Se restauró el diseño oficial de la tarjeta lateral del curso con badges píldora, botón gradiente 'Continuar Curso', barra de progreso, iconos redondeados con colores temáticos e integración de Horas Académicas.
