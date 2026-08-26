@@ -438,3 +438,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-26] Diseño | Restauración Completa de Tarjeta Lateral de Curso CENIPA
 * Se restauró el diseño oficial de la tarjeta lateral del curso con badges píldora, botón gradiente 'Continuar Curso', barra de progreso, iconos redondeados con colores temáticos e integración de Horas Académicas.
+
+
+## [2026-08-26] Fix | Botón Unirse a Curso con RPC nativo o_wslides_js_course_join_link
+* Se corrigió el botón de unirse a cursos públicos en la barra lateral para utilizar el manejador JS nativo o_wslides_js_course_join_link y atributos data-channel-id/data-channel-enroll en lugar de una URL GET estática inexistente.
