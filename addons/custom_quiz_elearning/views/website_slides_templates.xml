@@ -115,10 +115,10 @@
                     <th class="border-0"><i class="fa fa-user fa-fw me-1"/>Responsable</th>
                     <td class="border-0 text-end text-truncate" t-esc="channel.user_id.name"/>
                 </tr>
-                <tr t-if="channel.last_publish_date">
-                    <th class="border-0"><i class="fa fa-calendar fa-fw me-1"/>Actualización</th>
+                <tr t-if="channel.write_date">
+                    <th class="border-0"><i class="fa fa-calendar fa-fw me-1"/>Última actualización</th>
                     <td class="border-0 text-end">
-                        <span t-field="channel.last_publish_date" t-options="{'widget': 'date'}"/>
+                        <span t-field="channel.write_date" t-options="{'widget': 'date'}"/>
                     </td>
                 </tr>
                 <tr t-if="channel.academic_hours or channel.total_time">
@@ -137,7 +137,7 @@
                     </td>
                 </tr>
                 <tr t-if="channel.members_count">
-                    <th class="border-0"><i class="fa fa-users fa-fw me-1"/>Estudiantes</th>
+                    <th class="border-0"><i class="fa fa-users fa-fw me-1"/>Miembros</th>
                     <td class="border-0 text-end" t-esc="channel.members_count"/>
                 </tr>
             </table>

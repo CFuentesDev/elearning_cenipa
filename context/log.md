@@ -430,3 +430,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-25] Fix | RTE Widget Assertion en Celda TD de last_publish_date
 * Se envolvió el t-field con widget date dentro de una etiqueta span interna en la celda td para cumplir con las restricciones del editor web (RTE) de Odoo 18.
+
+
+## [2026-08-26] Fix | Campo write_date en tabla de metadatos de slide.channel
+* Se corrigió la referencia del campo de fecha en el modelo slide.channel cambiando last_publish_date por write_date en la plantilla custom_course_sidebar.
