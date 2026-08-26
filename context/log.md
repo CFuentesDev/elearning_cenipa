@@ -409,3 +409,8 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * Se extendió la vista de formulario slide.channel (view_slide_channel_form_inherit_academic_hours) para permitir su configuración en el backend de Odoo.
 * Se actualizó la plantilla de tarjetas de cursos del Website (web_drivers/views/templates.xml) para mostrar las 'Horas Académicas' asignadas en lugar del total_time calculado.
 * Se actualizaron los extractores AST y fichas Diátaxis correspondientes en context/.
+
+
+## [2026-08-25] E-learning & Website | Visualización de Horas Académicas en Sidebar del Curso
+* Se extendió website_slides.course_sidebar para reemplazar la fila de Duración con la etiqueta 'Horas Académicas' y su valor asignado al curso.
+* Se mantuvo fallback a duración calculada de lecciones si no se asignaron horas académicas.
