@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: SlideChannel"
 type: reference
-date: 2026-08-24
+date: 2026-08-25
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -22,6 +22,7 @@ Modelo ORM Odoo
 | `project_phase_ids` | `Many2many` | No | Fases del Proyecto Dummy |
 | `custom_has_pending_request` | `Boolean` | No | Tiene solicitud pendiente |
 | `project_template_id` | `Many2one` | No | Plantilla de Formulario Dinámico |
+| `academic_hours` | `Integer` | No | Horas Académicas |
 
 
 ---
@@ -38,5 +39,5 @@ Modelo ORM Odoo
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Wiki Index](../../index.md)
-- [Index Wiki](../../index.md)
+- [Diagnóstico y Corrección de Quizzes sin Calificación](../../quiz_video_fix.md)
+- [Generación Masiva de Calificaciones (SQL)](../../quiz_promediation_sql.md)

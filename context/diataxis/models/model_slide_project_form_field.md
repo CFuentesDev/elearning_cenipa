@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.form.field"
 type: reference
-date: 2026-08-24
+date: 2026-08-25
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -44,5 +44,5 @@ Campo de Formulario Dinámico
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Wiki Index](../../index.md)
-- [Index Wiki](../../index.md)
+- [Diagnóstico y Corrección de Quizzes sin Calificación](../../quiz_video_fix.md)
+- [Generación Masiva de Calificaciones (SQL)](../../quiz_promediation_sql.md)

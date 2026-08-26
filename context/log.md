@@ -399,3 +399,13 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-24] Corrección de Conteo de Evaluaciones Superadas en Portal de Cursos
 * Se corrigió el cálculo de 'total_quizzes' y 'completed_quizzes' en views/custom_portal_courses.xml y controllers/portal_student.py. Ahora se filtran estrictamente las lecciones vigentes (is_published=True, active=True, is_category=False, question_ids), evitando contar lecciones despublicadas o lecciones archivadas históricas que provocaban discrepancias como 11/10 o 9/10.
+
+## [2026-08-25] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-08-25] E-learning & Cursos | Campo y Visualización de Horas Académicas
+* Se agregó el campo academic_hours (Integer) con etiqueta 'Horas Académicas' en el modelo slide.channel.
+* Se extendió la vista de formulario slide.channel (view_slide_channel_form_inherit_academic_hours) para permitir su configuración en el backend de Odoo.
+* Se actualizó la plantilla de tarjetas de cursos del Website (web_drivers/views/templates.xml) para mostrar las 'Horas Académicas' asignadas en lugar del total_time calculado.
+* Se actualizaron los extractores AST y fichas Diátaxis correspondientes en context/.

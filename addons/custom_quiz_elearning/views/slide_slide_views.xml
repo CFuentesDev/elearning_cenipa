@@ -77,7 +77,17 @@
                     
                 </page>
             </xpath>
-            
+        </field>
+    </record>
+
+    <record id="view_slide_channel_form_inherit_academic_hours" model="ir.ui.view">
+        <field name="name">slide.channel.form.inherit.academic.hours</field>
+        <field name="model">slide.channel</field>
+        <field name="inherit_id" ref="website_slides.view_slide_channel_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='channel_type']" position="after">
+                <field name="academic_hours"/>
+            </xpath>
         </field>
     </record>
 </odoo>

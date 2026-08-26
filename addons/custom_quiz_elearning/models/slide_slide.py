@@ -28,6 +28,12 @@ class SlideChannel(models.Model):
         help='Plantilla de campos dinámicos que se usará cuando los participantes creen un proyecto en este curso.'
     )
 
+    academic_hours = fields.Integer(
+        string="Horas Académicas",
+        default=0,
+        help="Cantidad de horas académicas asignadas a este curso."
+    )
+
     def _compute_custom_has_pending_request(self):
         for channel in self:
             if self.env.user == self.env.ref('base.public_user'):

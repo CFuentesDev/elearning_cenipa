@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: WebsiteSlidesCustom"
 type: reference
-date: 2026-08-24
+date: 2026-08-25
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---
@@ -30,4 +30,5 @@ Controlador HTTP REST del módulo `custom_quiz_elearning`.
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Index Wiki](../../index.md)
+- [Solución a Errores de Actualización de Módulos](../../odoo_module_upgrade_troubleshooting.md)
+- [Diagnóstico y Corrección de Quizzes](../../quiz_video_fix.md)

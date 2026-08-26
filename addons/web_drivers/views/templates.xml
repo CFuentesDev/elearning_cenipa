@@ -471,8 +471,15 @@
                       <div class="cenipa-card-footer">
                         <div class="d-flex align-items-center" style="font-size: 0.85rem; color: #64748b; font-weight: 500;">
                           <i class="fa fa-clock-o me-1" style="color: #00b4d8;"/>
-                          <span t-if="course.total_time" t-esc="course.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
-                          <span t-else="">A tu ritmo</span>
+                          <t t-if="course.academic_hours">
+                            <span><t t-esc="course.academic_hours"/> Horas Académicas</span>
+                          </t>
+                          <t t-elif="course.total_time">
+                            <span t-esc="course.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
+                          </t>
+                          <t t-else="">
+                            <span>A tu ritmo</span>
+                          </t>
                         </div>
                         <div>
                           <t t-if="course.is_member and course.completed">
