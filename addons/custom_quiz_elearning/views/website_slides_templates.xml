@@ -109,22 +109,36 @@
             </div>
         </xpath>
 
-        <xpath expr="//tr[contains(@t-if, 'total_time') or .//i[contains(@class, 'fa-clock')]]" position="replace">
-            <tr t-if="channel.academic_hours or channel.total_time">
-                <th class="border-0">
-                    <i class="fa fa-clock-o fa-fw me-1"/>
-                    <t t-if="channel.academic_hours">Horas Académicas</t>
-                    <t t-else="">Duración</t>
-                </th>
-                <td class="border-0 text-end">
-                    <t t-if="channel.academic_hours">
-                        <t t-esc="channel.academic_hours"/> <t t-if="channel.academic_hours == 1">Hora</t><t t-else="">Horas</t>
-                    </t>
-                    <t t-elif="channel.total_time">
-                        <t t-esc="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
-                    </t>
-                </td>
-            </tr>
+        <xpath expr="//table" position="replace">
+            <table class="table table-sm text-muted">
+                <tr t-if="channel.user_id">
+                    <th class="border-0"><i class="fa fa-user fa-fw me-1"/>Responsable</th>
+                    <td class="border-0 text-end text-truncate" t-esc="channel.user_id.name"/>
+                </tr>
+                <tr t-if="channel.last_publish_date">
+                    <th class="border-0"><i class="fa fa-calendar fa-fw me-1"/>Actualización</th>
+                    <td class="border-0 text-end" t-field="channel.last_publish_date" t-options="{'widget': 'date'}"/>
+                </tr>
+                <tr t-if="channel.academic_hours or channel.total_time">
+                    <th class="border-0">
+                        <i class="fa fa-clock-o fa-fw me-1"/>
+                        <t t-if="channel.academic_hours">Horas Académicas</t>
+                        <t t-else="">Duración</t>
+                    </th>
+                    <td class="border-0 text-end">
+                        <t t-if="channel.academic_hours">
+                            <t t-esc="channel.academic_hours"/> <t t-if="channel.academic_hours == 1">Hora</t><t t-else="">Horas</t>
+                        </t>
+                        <t t-elif="channel.total_time">
+                            <t t-esc="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
+                        </t>
+                    </td>
+                </tr>
+                <tr t-if="channel.members_count">
+                    <th class="border-0"><i class="fa fa-users fa-fw me-1"/>Estudiantes</th>
+                    <td class="border-0 text-end" t-esc="channel.members_count"/>
+                </tr>
+            </table>
         </xpath>
     </template>
 </odoo>

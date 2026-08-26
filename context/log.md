@@ -422,3 +422,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-25] Fix | Selector XPath para Fila de Horas Académicas en Sidebar
 * Se unificó la herencia en 'website_slides.course_sidebar' utilizando el selector XPath flexible '//tr[contains(@t-if, 'total_time') or .//i[contains(@class, 'fa-clock')]]' para compatibilidad con Odoo 18.
+
+
+## [2026-08-25] Fix | Selector XPath Directo //table en custom_course_sidebar
+* Se reemplazó el selector sobre tr por el selector unívoco //table en website_slides.course_sidebar para garantizar compatibilidad total con el validador de vistas de Odoo 18.
