@@ -442,3 +442,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-26] Fix | Botón Unirse a Curso con RPC nativo o_wslides_js_course_join_link
 * Se corrigió el botón de unirse a cursos públicos en la barra lateral para utilizar el manejador JS nativo o_wslides_js_course_join_link y atributos data-channel-id/data-channel-enroll en lugar de una URL GET estática inexistente.
+
+
+## [2026-08-26] Fix | Eliminar conflicto HTTP en /slides/channel/join
+* Se eliminó el método slide_channel_join_http con type='http' que entraba en conflicto con el controlador nativo JSON-RPC de Odoo website_slides.
