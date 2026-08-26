@@ -85,7 +85,7 @@
 
     <template id="custom_course_sidebar" inherit_id="website_slides.course_sidebar">              
         <xpath expr="//div[hasclass('o_wslides_course_sidebar')]" position="replace">
-            <div class="o_wslides_course_sidebar p-4 bg-white shadow-sm border mb-4" style="border-radius: 18px !important; border: 1px solid #e2e8f0 !important; font-family: 'Outfit', sans-serif;">
+            <div class="o_wslides_course_sidebar o_wslides_js_course_join p-4 bg-white shadow-sm border mb-4" style="border-radius: 18px !important; border: 1px solid #e2e8f0 !important; font-family: 'Outfit', sans-serif;">
                 
                 <!-- Estado de Inscripción / Acceso -->
                 <t t-if="channel.is_member">
