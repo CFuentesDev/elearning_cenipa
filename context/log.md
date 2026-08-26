@@ -414,3 +414,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 ## [2026-08-25] E-learning & Website | Visualización de Horas Académicas en Sidebar del Curso
 * Se extendió website_slides.course_sidebar para reemplazar la fila de Duración con la etiqueta 'Horas Académicas' y su valor asignado al curso.
 * Se mantuvo fallback a duración calculada de lecciones si no se asignaron horas académicas.
+
+
+## [2026-08-25] Fix | Herencia de Plantilla en website_slides.course_join
+* Se corrigió la herencia de plantilla para el reemplazo de la fila total_time/academic_hours, asignando el inherit_id hacia 'website_slides.course_join' en lugar de 'website_slides.course_sidebar'.
