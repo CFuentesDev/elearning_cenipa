@@ -117,7 +117,9 @@
                 </tr>
                 <tr t-if="channel.last_publish_date">
                     <th class="border-0"><i class="fa fa-calendar fa-fw me-1"/>Actualización</th>
-                    <td class="border-0 text-end" t-field="channel.last_publish_date" t-options="{'widget': 'date'}"/>
+                    <td class="border-0 text-end">
+                        <span t-field="channel.last_publish_date" t-options="{'widget': 'date'}"/>
+                    </td>
                 </tr>
                 <tr t-if="channel.academic_hours or channel.total_time">
                     <th class="border-0">
@@ -130,7 +132,7 @@
                             <t t-esc="channel.academic_hours"/> <t t-if="channel.academic_hours == 1">Hora</t><t t-else="">Horas</t>
                         </t>
                         <t t-elif="channel.total_time">
-                            <t t-esc="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
+                            <span t-esc="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
                         </t>
                     </td>
                 </tr>

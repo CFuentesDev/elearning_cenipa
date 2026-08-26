@@ -426,3 +426,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-25] Fix | Selector XPath Directo //table en custom_course_sidebar
 * Se reemplazó el selector sobre tr por el selector unívoco //table en website_slides.course_sidebar para garantizar compatibilidad total con el validador de vistas de Odoo 18.
+
+
+## [2026-08-25] Fix | RTE Widget Assertion en Celda TD de last_publish_date
+* Se envolvió el t-field con widget date dentro de una etiqueta span interna en la celda td para cumplir con las restricciones del editor web (RTE) de Odoo 18.
