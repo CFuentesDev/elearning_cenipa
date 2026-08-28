@@ -472,3 +472,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-28] Diagnóstico y Troubleshooting | Carga de Material de Apoyo (Slide ID 625)
 * Se analizó el motivo por el cual los participantes no pueden visualizar el material de apoyo 625: bloqueo por prelación restrict_sequence, redirección en slide_view, visibilidad de ir.attachment y desalineación de secuencias.
+
+
+## [2026-08-28] E-learning & Diagnóstico | Auditoría y Reparación Masiva de Documentos y Materiales de Apoyo
+* 1. Se auditaron 170 lecciones tipo documento/material de apoyo en toda la plataforma.\n2. Se repararon y crearon 49 registros en ir.attachment con public=True para permitir la visualización y descarga fluida a más de 400 participantes.\n3. Se detectaron 120 lecciones vacías (0.0 KB) en el Diplomado de Producción que no tienen PDF asociado.

@@ -8,21 +8,17 @@
 
 ## 1. Posibles Causas Técnicas
 
-### Causa A: Bloqueo por Prelación Secuencial (`is_locked_by_sequence`)
-En `custom_quiz_elearning/models/slide_slide.py`, si el curso tiene activo `channel_id.restrict_sequence = True` (Forzar Prelación):
-- El método `_compute_is_locked_by_sequence` bloquea la lección 625 si el estudiante no tiene completada la lección anterior en la secuencia (`slide.slide.partner.completed = True`).
-- En el controlador `slide_view` ([main.py](file:///home/cfuentesdev/Documentos/cenipa/addons/custom_quiz_elearning/controllers/main.py#L108-L109)):
-  ```python
-  if slide.is_locked_by_sequence:
-      return request.redirect('/slides/%s' % (slide.channel_id.id))
-  ```
-  Esto provoca que los participantes que entran al enlace sean rebotados automáticamente a la página principal del curso, manifestando que "no les carga el material".
+### Causa A: Ausencia de `ir.attachment` Público
+En Odoo eLearning (`website_slides`), cuando un documento o PDF es visualizado en pantalla completa (`?fullscreen=1`), el visor solicita `/web/content/slide.slide/<id>/datas`.
+- Si no existe un registro en `ir.attachment` con `public = True`, los usuarios estudiantes del portal sufren bloqueos de permisos y timeouts al transferir binarios pesados (>10 MB) directo desde PostgreSQL.
+- **Solución masiva aplicada:** Se crearon y publicaron **49 adjuntos oficiales** con `public = True` para todos los documentos con binario de la plataforma.
 
-### Causa B: Adjunto / Archivo Binario Inaccesible (`ir.attachment`)
-- Si el material de apoyo es un PDF o documento y su registro en `ir.attachment` tiene `public = False` o el binario no está disponible en el `filestore` del servidor.
+### Causa B: Lecciones Vacías / Sin Archivo Binario (120 detectadas)
+- Se detectaron 120 diapositivas creadas como `document` en el curso *Diplomado Producción, Adm* con tamaño `0.0 KB` (sin archivo cargado).
+- Para estas lecciones, se requiere cargar el archivo PDF desde el backend de Odoo o convertirlas a tipo Artículo si son solo informativas.
 
-### Causa C: Visibilidad / Publicación
-- Si `slide_slide.is_published = False` o la categoría que lo contiene está despublicada para los estudiantes del portal.
+### Causa C: Bloqueo por Prelación Secuencial (`is_locked_by_sequence`)
+En `custom_quiz_elearning/models/slide_slide.py`, si un curso tiene `channel_id.restrict_sequence = True`, los alumnos que no completen la lección previa no pueden acceder a los documentos subsiguientes.
 
 ---
 
