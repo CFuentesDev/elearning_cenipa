@@ -464,3 +464,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-28] E-learning & Certificados | Ajuste Plantilla 'Certificaciones Contenido' (Página Única)
 * Se retiró la segunda página (reverso de contenidos) de la plantilla report_certificate_custom_3_document, dejando el certificado en formato de página única.
+
+
+## [2026-08-28] E-learning & Certificados | Plantilla 'Certificación Curso' Dinámica (custom_4) y Renombrado de Plantilla 2
+* 1. Se renombró la plantilla 2 (custom_2) a 'Taller Formativo Ordenamiento Pesquero'.\n2. Se creó la plantilla 4 (custom_4) como 'Certificación Curso', la cual extrae dinámicamente el nombre del curso desde el canal (slide.channel) o encuesta (survey.survey).\n3. Se integró el despachador QWeb para report_certificate_custom_4_document en formato de página única.

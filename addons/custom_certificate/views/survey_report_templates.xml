@@ -10,13 +10,18 @@
                 <t t-set="layout_color" t-value="''"/>
             </t>
             <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '2'">
-                <!-- Plantilla 2: Certificación Curso -->
+                <!-- Plantilla 2: Taller Formativo Ordenamiento Pesquero -->
                 <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_2_document'"/>
                 <t t-set="layout_color" t-value="''"/>
             </t>
             <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '3'">
                 <!-- Plantilla 3: Certificaciones Contenido -->
                 <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_3_document'"/>
+                <t t-set="layout_color" t-value="''"/>
+            </t>
+            <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '4'">
+                <!-- Plantilla 4: Certificación Curso -->
+                <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_4_document'"/>
                 <t t-set="layout_color" t-value="''"/>
             </t>
             <t t-else="">
@@ -355,6 +360,82 @@
                                         <div class="col-6 text-center">
                                             <div style="margin-bottom: 5px;">
                                                 <img src="/custom_certificate/static/src/img/firma_juan_nicolas_alvarado.png" style="max-height: 110px;" alt="Firma Coordinador"/>
+                                            </div>
+                                            <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
+                                                <div style="font-weight: bold;">COORDINACIÓN DE FORMACIÓN Y CAPACITACIÓN</div>
+                                            </div>
+                                            <div style="font-style: italic; font-size: 13px;">GERENCIA DE INVESTIGACIÓN Y DESARROLLO</div>
+                                            <div style="font-style: italic; font-size: 13px;">CENIPA</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- 5. Plantilla 4: Certificación Curso (Título dinámico del curso) -->
+    <template id="report_certificate_custom_4_document">
+        <t t-call="web.html_container" t-options="{'force_background': True}">
+            <t t-set="body_classname" t-value="''"/>
+            <t t-foreach="docs" t-as="user_input">
+                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'es_VE')"/>
+                <t t-set="p" t-value="user_input.partner_id"/>
+                <t t-set="course_name" t-value="(user_input.slide_partner_id and user_input.slide_partner_id.channel_id and user_input.slide_partner_id.channel_id.name) or (user_input.survey_id and user_input.survey_id.title) or 'Curso de Formación'"/>
+
+                <!-- Página 1: Certificado Oficial del Curso -->
+                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <div class="o_survey_certificate_container custom_certificate_one">
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content">
+                                
+                                <div class="certification-top" style="text-align: center; margin-top: 70px; color: black;"> 
+                                    <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 90px; top: 70px; max-height: 100px;" alt="Logo Left"/>
+                                    <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 90px; top: 70px; max-height: 100px;" alt="Logo Right"/>
+                                    <h3 style="font-weight: bold; margin-bottom: 20px; margin-top: 120px">El Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA)</h3>
+                                    <p style="font-size: 18px;">otorga el presente certificado de aprobación a:</p>
+                                </div>
+
+                                <div class="certification-content" style="text-align: center; margin-top: 40px; color: black;"> 
+                                    <div t-if="user_input.scoring_success">
+                                        <div style="font-family: 'Monotype Corsiva', cursive; font-size: 34px; margin-bottom: 10px;">
+                                            <span t-esc="p.name or certified_name"/>
+                                        </div>
+                                        <div style="font-size: 20px; margin-bottom: 18px;">
+                                            <span t-esc="(p.cenipa_id_card_prefix and p.cenipa_id_card and ('%s-%s' % (p.cenipa_id_card_prefix, p.cenipa_id_card))) or p.cenipa_id_card or p.vat or 'SIN CÉDULA'"/>
+                                        </div>
+        
+                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5; text-align: center;">
+                                            Por haber cumplido y aprobado satisfactoriamente todos los requerimientos académicos exigidos en el curso:
+                                            <div style="font-weight: bold; font-size: 24px; margin-top: 12px; color: #003366;">
+                                                <span t-esc="course_name"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div t-else="">
+                                        <p>Este participante no cumplió con el requisito mínimo para obtener el certificado.</p>
+                                    </div>
+                                </div>
+        
+                                <div class="certification-footer" style="text-align: center; margin-top: 25px; color: black;" t-if="user_input.scoring_success">
+                                    <div class="row">
+                                        <div class="col-6 text-center">
+                                            <div style="margin-bottom: 5px;">
+                                                <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 110px;" alt="Sello"/>
+                                                <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 110px;" alt="Firma Director"/>
+                                            </div>
+                                            <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
+                                                <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
+                                            </div>
+                                            <div style="font-style: italic; font-size: 13px;">DIRECTOR EJECUTIVO</div>
+                                            <div style="font-style: italic; font-size: 13px;">CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA</div>
+                                        </div>
+                                        <div class="col-6 text-center">
+                                            <div style="margin-bottom: 5px;">
+                                                <img src="/custom_certificate/static/src/img/firma_juan_nicolas_alvarado.png" style="max-height: 110px;" alt="Firma Facilitador"/>
                                             </div>
                                             <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
                                                 <div style="font-weight: bold;">COORDINACIÓN DE FORMACIÓN Y CAPACITACIÓN</div>

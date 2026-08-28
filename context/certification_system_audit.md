@@ -134,16 +134,16 @@ El primer método queda sobrescrito inmediatamente por la segunda definición en
 
 ## 3. Matriz Comparativa de Plantillas
 
-| Característica | Plantilla Estándar Odoo | Plantilla 1 (`custom_1`) | Plantilla 2: Certificación Curso (`custom_2`) | Plantilla 3: Certificaciones Contenido (`custom_3`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Diseño / Branding** | Genérico Odoo | Fondo institucional CENIPA (2 Páginas) | Fondo institucional CENIPA (2 Páginas) | Fondo institucional CENIPA (2 Páginas) |
-| **Nombre del Estudiante** | Dinámico (`partner_id.name`) | Dinámico (`p.name`) | Dinámico (`p.name`) | Dinámico (`p.name`) |
-| **Cédula de Identidad** | No incluida | Dinámica (`cenipa_id_card`/`vat`) | Dinámica (`cenipa_id_card`/`vat`) | Dinámica (`cenipa_id_card`/`vat`) |
-| **Nombre del Curso** | Dinámico (`survey_id.title`) | **Fijo:** "Programa de Formación..." | **Fijo:** "Taller Formativo Ordenamiento..." | **Dinámico:** Canal/Encuesta de la lección |
-| **Duración / Horas** | No incluida | **Fijo:** 40 horas académicas | **Fijo:** 24 horas académicas | Integrado por contenidos |
-| **Fechas del Curso** | Fecha de certificación | **Fijo:** 16 Sept - 30 Oct 2025 | **Fijo:** 21 Oct - 11 Dic 2025 | Conforme a lecciones aprobadas |
-| **Contenido Reverso (Pág 2)** | No disponible | Pensum 1° a 5° año | 7 Temáticas Ordenamiento | Listado de lecciones del curso / Módulos I-II |
-| **Firmantes** | No incluidos | 1 Firma (Director Ejecutivo) | 2 Firmas (Director + Facilitador) | 2 Firmas (Director + Coordinación Formación) |
+| Característica | Plantilla Estándar Odoo | Plantilla 1 (`custom_1`) | Plantilla 2: Taller Formativo Ordenamiento Pesquero (`custom_2`) | Plantilla 3: Certificaciones Contenido (`custom_3`) | Plantilla 4: Certificación Curso (`custom_4`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Diseño / Branding** | Genérico Odoo | Fondo oficial CENIPA (2 Páginas) | Fondo oficial CENIPA (2 Páginas) | Fondo oficial CENIPA (Página Única) | Fondo oficial CENIPA (Página Única) |
+| **Nombre del Estudiante** | Dinámico (`partner_id.name`) | Dinámico (`p.name`) | Dinámico (`p.name`) | Dinámico (`p.name`) | Dinámico (`p.name`) |
+| **Cédula de Identidad** | No incluida | Dinámica (`cenipa_id_card`/`vat`) | Dinámica (`cenipa_id_card`/`vat`) | Dinámica (`cenipa_id_card`/`vat`) | Dinámica (`cenipa_id_card`/`vat`) |
+| **Nombre del Curso** | Dinámico (`survey_id.title`) | **Fijo:** Programa Formación Técnica | **Fijo:** Taller Ordenamiento Pesquero | **Dinámico:** Canal/Encuesta de origen | **Dinámico:** Canal/Encuesta de origen |
+| **Duración / Horas** | No incluida | **Fijo:** 40 horas académicas | **Fijo:** 24 horas académicas | N/A (Contenidos aprobados) | N/A (Requerimientos aprobados) |
+| **Fechas del Curso** | Fecha de certificación | **Fijo:** 16 Sept - 30 Oct 2025 | **Fijo:** 21 Oct - 11 Dic 2025 | Conforme a lecciones aprobadas | Conforme a lecciones aprobadas |
+| **Reverso (Pág 2)** | No disponible | Pensum 1° a 5° año | 7 Temáticas Ordenamiento | No (Página única) | No (Página única) |
+| **Firmantes** | No incluidos | 1 Firma (Director Ejecutivo) | 2 Firmas (Director + Facilitador) | 2 Firmas (Director + Coordinación) | 2 Firmas (Director + Facilitador/Coord) |
 
 ---
 
