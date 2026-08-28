@@ -460,3 +460,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-28] E-learning & Certificados | Implementación de Plantilla 'Certificaciones Contenido' y Actualización de Layouts
 * 1. Se renombró la selección custom_2 a 'Certificación Curso' y se agregó custom_3 como 'Certificaciones Contenido' en survey.survey.\n2. Se implementó la nueva plantilla QWeb report_certificate_custom_3_document con soporte de nombre dinámico de curso y lecciones temáticas en el reverso.\n3. Se corrigieron los saltos de página (page-two) y la extracción de cédula de identidad estudiantil (cenipa_id_card/vat) en todas las plantillas.\n4. Se eliminó la duplicidad de métodos en slide_channel.py.
+
+
+## [2026-08-28] E-learning & Certificados | Ajuste Plantilla 'Certificaciones Contenido' (Página Única)
+* Se retiró la segunda página (reverso de contenidos) de la plantilla report_certificate_custom_3_document, dejando el certificado en formato de página única.
