@@ -7,6 +7,8 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 - [Custom Quiz E-Learning](file:///home/cfuentesdev/Documents/cenipa/addons/custom_quiz_elearning)
 - [Auto Certification](file:///home/cfuentesdev/Documents/cenipa/addons/auto_certification)
 
+- **[Diagnóstico de Carga: Material de Apoyo 625](troubleshooting_material_apoyo_625.md):**
+  Diagnóstico de causas de bloqueo por prelación secuencial, permisos de adjuntos e instrucciones de validación y liberación.
 - **[Auditoría Técnica del Sistema de Certificados](certification_system_audit.md):**
   Análisis exhaustivo del flujo de emisión, plantillas QWeb (`custom_1` y `custom_2`), hooks de auto-certificación, hallazgos críticos de diseño y plan de remediación.
 - **[Diagnóstico y Corrección de Quizzes sin Calificación por Video Previo](quiz_video_fix.md):**

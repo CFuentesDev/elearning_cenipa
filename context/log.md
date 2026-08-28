@@ -468,3 +468,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-28] E-learning & Certificados | Plantilla 'Certificación Curso' Dinámica (custom_4) y Renombrado de Plantilla 2
 * 1. Se renombró la plantilla 2 (custom_2) a 'Taller Formativo Ordenamiento Pesquero'.\n2. Se creó la plantilla 4 (custom_4) como 'Certificación Curso', la cual extrae dinámicamente el nombre del curso desde el canal (slide.channel) o encuesta (survey.survey).\n3. Se integró el despachador QWeb para report_certificate_custom_4_document en formato de página única.
+
+
+## [2026-08-28] Diagnóstico y Troubleshooting | Carga de Material de Apoyo (Slide ID 625)
+* Se analizó el motivo por el cual los participantes no pueden visualizar el material de apoyo 625: bloqueo por prelación restrict_sequence, redirección en slide_view, visibilidad de ir.attachment y desalineación de secuencias.
