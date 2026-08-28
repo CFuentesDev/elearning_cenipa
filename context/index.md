@@ -7,7 +7,8 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 - [Custom Quiz E-Learning](file:///home/cfuentesdev/Documents/cenipa/addons/custom_quiz_elearning)
 - [Auto Certification](file:///home/cfuentesdev/Documents/cenipa/addons/auto_certification)
 
-## Consultas de Mantenimiento y Auditoría
+- **[Auditoría Técnica del Sistema de Certificados](certification_system_audit.md):**
+  Análisis exhaustivo del flujo de emisión, plantillas QWeb (`custom_1` y `custom_2`), hooks de auto-certificación, hallazgos críticos de diseño y plan de remediación.
 - **[Diagnóstico y Corrección de Quizzes sin Calificación por Video Previo](quiz_video_fix.md):**
   Fórmula y scripts ORM / SQL para identificar y resetear participantes con `completed = True` en lecciones de video a las que se les añadió quiz posteriormente sin haber presentado la evaluación.
 - **[Generación Masiva de Calificaciones y Respuestas por Promediación (SQL)](quiz_promediation_sql.md):**
@@ -22,3 +23,7 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 - Ver [log.md](file:///home/cfuentesdev/Documents/cenipa/context/log.md)
 
 * [Módulo Odoo: custom_quiz_elearning](diataxis/modules/module_custom_quiz_elearning.md): Árbol jerárquico de modelos y controladores.
+
+* [Módulo Odoo: custom_certificate](diataxis/modules/module_custom_certificate.md): Árbol jerárquico de modelos y controladores.
+
+* [Módulo Odoo: auto_certification](diataxis/modules/module_auto_certification.md): Árbol jerárquico de modelos y controladores.

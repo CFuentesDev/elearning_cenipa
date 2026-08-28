@@ -9,5 +9,6 @@ class CustomSurvey(models.Model):
     # Extend the selection field 'certification_report_layout' to add our new custom template option.
     certification_report_layout = fields.Selection(selection_add=[
         ('custom_1', 'Plantilla Personalizada'),
-        ('custom_2', 'Plantilla Personalizada 2')
+        ('custom_2', 'Certificación Curso'),
+        ('custom_3', 'Certificaciones Contenido'),
     ])

@@ -1,42 +1,43 @@
 <odoo>
-        <!-- 1. This template inherits the main dispatcher to add our custom layout option -->
-        <template id="certification_report_view_inherit" inherit_id="survey.certification_report_view">
-            <!-- Atomically replace the block that sets layout_template and layout_color -->
-            <xpath expr="//t[@t-set='layout_template']/following-sibling::t[@t-set='layout_color']" position="replace"/>
-            <xpath expr="//t[@t-set='layout_template']" position="replace">
-                <t t-if="layout_values and layout_values[0] == 'custom' and layout_values[1] == '1'">
-                    <!-- If 'custom_1' is selected, set our template name directly -->
-                    <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_1_document'"/>
-                    <!-- Provide a safe default for layout_color to prevent rendering errors -->
-                    <t t-set="layout_color" t-value="''"/>
-                </t>
-                <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '2'">
-                    <!-- If 'custom_2' is selected, set our template name directly -->
-                    <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_2_document'"/>
-                    <t t-set="layout_color" t-value="''"/>
-                </t>
-                <t t-else="">
-                    <!-- Otherwise, let Odoo's original logic run -->
-                    <t t-set="layout_template" t-value="'survey.certification_report_view_%s' % (layout_values[0])"/>
-                    <t t-set="layout_color" t-value="layout_values[1]"/>
-                </t>
-            </xpath>
-        </template>
+    <!-- 1. Despachador principal que intercepta el layout seleccionado en survey.survey -->
+    <template id="certification_report_view_inherit" inherit_id="survey.certification_report_view">
+        <!-- Reemplazo atómico del bloque layout_template y layout_color -->
+        <xpath expr="//t[@t-set='layout_template']/following-sibling::t[@t-set='layout_color']" position="replace"/>
+        <xpath expr="//t[@t-set='layout_template']" position="replace">
+            <t t-if="layout_values and layout_values[0] == 'custom' and layout_values[1] == '1'">
+                <!-- Plantilla 1: Plantilla Personalizada -->
+                <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_1_document'"/>
+                <t t-set="layout_color" t-value="''"/>
+            </t>
+            <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '2'">
+                <!-- Plantilla 2: Certificación Curso -->
+                <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_2_document'"/>
+                <t t-set="layout_color" t-value="''"/>
+            </t>
+            <t t-elif="layout_values and layout_values[0] == 'custom' and layout_values[1] == '3'">
+                <!-- Plantilla 3: Certificaciones Contenido -->
+                <t t-set="layout_template" t-value="'custom_certificate.report_certificate_custom_3_document'"/>
+                <t t-set="layout_color" t-value="''"/>
+            </t>
+            <t t-else="">
+                <!-- Lógica estándar de Odoo -->
+                <t t-set="layout_template" t-value="'survey.certification_report_view_%s' % (layout_values[0])"/>
+                <t t-set="layout_color" t-value="layout_values[1]"/>
+            </t>
+        </xpath>
+    </template>
 
-        <!-- 2. This is the new, self-contained template for your custom certificate design -->
+    <!-- 2. Plantilla 1: Plantilla Personalizada (Programa Técnico) -->
     <template id="report_certificate_custom_1_document">
         <t t-call="web.html_container" t-options="{'force_background': True}">
             <t t-set="body_classname" t-value="''"/>
             <t t-foreach="docs" t-as="user_input">
-                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'en_US')"/>
-                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
-                    <!-- Page 1: Certificate -->
+                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'es_VE')"/>
+                <t t-set="p" t-value="user_input.partner_id"/>
+                
+                <!-- Página 1: Certificado Oficial -->
+                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
                     <div class="o_survey_certificate_container custom_certificate_one">
-<!--                            <div style="color: red; font-size: 28px; font-weight: bold; background-color: yellow; 
-                                        border: 5px solid black; padding: 15px; margin-bottom: 20px;">
-                                ¡VALOR A DEPURAR! (layout_values[0]): <span t-esc="layout_values[0]"/>
-                             </div>
--->
                         <div class="o_survey_certificate_bg">
                             <div class="o_survey_certificate_content">
                                 
@@ -50,30 +51,29 @@
                                 <div class="certification-content" style="text-align: center; margin-top: 50px; color: black;"> 
                                     <div t-if="user_input.scoring_success">
                                         <div style="font-family: 'Monotype Corsiva', cursive; font-size: 32px; margin-bottom: 10px;">
-                                            <span t-esc="user_input.partner_id.name or certified_name"/>
+                                            <span t-esc="p.name or certified_name"/>
                                         </div>
                                         <div style="font-size: 20px; margin-bottom: 18px;">
-                                            <span t-esc="user_input.partner_id.vat or 'SIN CEDULA'"/>
+                                            <span t-esc="(p.cenipa_id_card_prefix and p.cenipa_id_card and ('%s-%s' % (p.cenipa_id_card_prefix, p.cenipa_id_card))) or p.cenipa_id_card or p.vat or 'SIN CÉDULA'"/>
                                         </div>
         
-                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5;">
-                                            Por su participación en el Programa de Formación Técnica Especializada en Pesca y Acuicultura. Con una duración de 40 horas académicas; Con inicio 16 de Septiembre al 30 de Octubre de 2025.
+                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5; text-align: center;">
+                                            Por su participación en el Programa de Formación Técnica Especializada en Pesca y Acuicultura.<br/>
+                                            Con una duración de 40 horas académicas; Con inicio 16 de Septiembre al 30 de Octubre de 2025.
                                         </div>
                                     </div>
                                     <div t-else="">
-                                        <p>Este participante no cumplio con el requisito mínimo para obtener el certificado.</p>
+                                        <p>Este participante no cumplió con el requisito mínimo para obtener el certificado.</p>
                                     </div>
                                 </div>
         
                                 <div class="certification-footer" style="text-align: center; margin-top: 20px; color: black;" t-if="user_input.scoring_success">
                                     <div style="margin-bottom: 5px;">
-                                        <!-- Placeholder for signature image -->
-                                        <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt=""/>
-                                        <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt=""/>
+                                        <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt="Sello"/>
+                                        <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt="Firma"/>
                                     </div>
                                     <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
-                                    
-                                    <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
+                                        <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
                                     </div>
                                     <div style="font-style: italic; font-size: 14px;">DIRECTOR EJECUTIVO</div>
                                     <div style="font-style: italic; font-size: 14px;">CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA</div>
@@ -83,8 +83,8 @@
                     </div>
                 </div>
 
-                    <!-- Page 2: Additional Information -->
-                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                <!-- Página 2: Contenidos / Reverso Académico -->
+                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
                     <div class="o_survey_certificate_container custom_certificate_two">
                         <div class="o_survey_certificate_bg">
                             <div class="o_survey_certificate_content page-two-content">
@@ -92,8 +92,6 @@
                                     <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 10px; top: 0px; max-height: 100px;" alt="Logo Left"/>
                                     <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 10px; top: 0px; max-height: 100px;" alt="Logo Right"/>
                                     <h1 style="font-weight: bold; font-size: 32px; margin: 0; width: 100%; text-align: center; margin-top: 70px;">Contenidos</h1>
-                                    <div class="logos" style="position: absolute; right: 0;">
-                                        </div>
                                 </div>
                                 <div class="content-overlay">
                                     <div class="row">
@@ -183,24 +181,19 @@
         </t>
     </template>
 
-    <!-- 3. This is the second custom template -->
+    <!-- 3. Plantilla 2: Certificación Curso (Taller Formativo Ordenamiento Pesquero) -->
     <template id="report_certificate_custom_2_document">
         <t t-call="web.html_container" t-options="{'force_background': True}">
             <t t-set="body_classname" t-value="''"/>
             <t t-foreach="docs" t-as="user_input">
-                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'en_US')"/>
-                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
-                    <!-- Page 1: Certificate -->
-                    <div class="o_survey_certificate_container">
+                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'es_VE')"/>
+                <t t-set="p" t-value="user_input.partner_id"/>
+
+                <!-- Página 1: Certificado Oficial -->
+                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
                     <div class="o_survey_certificate_container custom_certificate_one">
                         <div class="o_survey_certificate_bg">
                             <div class="o_survey_certificate_content">
-<!--                                
-                            <div style="color: red; font-size: 28px; font-weight: bold; background-color: yellow; 
-                                        border: 5px solid black; padding: 15px; margin-bottom: 20px;">
-                                Aleluyaaaaaaaa! (layout_values[0]): <span t-esc="layout_values[0]"/>
--->
-                            </div>
                                 <div class="certification-top" style="text-align: center; margin-top: 70px; color: black;"> 
                                     <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 90px; top: 70px; max-height: 100px;" alt="Logo Left"/>
                                     <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 90px; top: 70px; max-height: 100px;" alt="Logo Right"/>
@@ -211,10 +204,10 @@
                                 <div class="certification-content" style="text-align: center; margin-top: 30px; color: black;"> 
                                     <div t-if="user_input.scoring_success">
                                         <div style="font-family: 'Monotype Corsiva', cursive; font-size: 32px; margin-bottom: 10px;">
-                                            <span t-esc="user_input.partner_id.name or certified_name"/>
+                                            <span t-esc="p.name or certified_name"/>
                                         </div>
                                         <div style="font-size: 20px; margin-bottom: 18px;">
-                                            <span t-esc="user_input.partner_id.vat or 'SIN CEDULA'"/>
+                                            <span t-esc="(p.cenipa_id_card_prefix and p.cenipa_id_card and ('%s-%s' % (p.cenipa_id_card_prefix, p.cenipa_id_card))) or p.cenipa_id_card or p.vat or 'SIN CÉDULA'"/>
                                         </div>
         
                                         <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5; text-align: center;">
@@ -223,19 +216,16 @@
                                         </div>
                                     </div>
                                     <div t-else="">
-                                        <p>Este participante no cumplio con el requisito mínimo para obtener el certificado.</p>
+                                        <p>Este participante no cumplió con el requisito mínimo para obtener el certificado.</p>
                                     </div>
                                 </div>
         
                                 <div class="certification-footer" style="text-align: center; margin-top: 20px; color: black;" t-if="user_input.scoring_success">
-                                <!-- t-if="user_input.scoring_success" -->
-                                <!-- IMPORTANTE: VOLVER A PONER EL T-IF  -->
                                     <div class="row">
                                         <div class="col-4 offset-2" style="text-align: center;">
                                             <div style="margin-bottom: 5px;">
-                                                <!-- Placeholder for signature image -->
-                                                <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt=""/>
-                                                <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt=""/>
+                                                <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 120px;" alt="Sello"/>
+                                                <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 120px;" alt="Firma"/>
                                             </div>
                                             <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
                                                 <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
@@ -244,15 +234,14 @@
                                             <div style="font-style: italic; font-size: 14px;">CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA</div>
                                         </div>
                                         <div class="col-4" style="text-align: center;">
-                                            <!-- Nueva Firma (Derecha) -->
                                             <div style="margin-bottom: 5px;">
-                                                <img src="/custom_certificate/static/src/img/firma_juan_nicolas_alvarado.png" style="max-height: 120px;" alt=""/>
+                                                <img src="/custom_certificate/static/src/img/firma_juan_nicolas_alvarado.png" style="max-height: 120px;" alt="Firma Facilitador"/>
                                             </div>
                                             <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
-                                                <div style="font-weight: bold;">Biol . Juan Nicolas Alvarado</div>
+                                                <div style="font-weight: bold;">Biól. Juan Nicolás Alvarado</div>
                                             </div>
                                             <div style="font-style: italic; font-size: 14px;">BIÓLOGO MARINO</div>
-                                            <div style="font-style: italic; font-size: 14px;">FACILITARON DEL TALLER FORMATIVO</div>
+                                            <div style="font-style: italic; font-size: 14px;">FACILITADOR DEL TALLER FORMATIVO</div>
                                         </div>
                                     </div>
                                 </div>
@@ -261,16 +250,13 @@
                     </div>
                 </div>
 
-                    <!-- Page 2: Additional Information -->
-                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
-                    <div class="o_survey_certificate_container custom_certificate_one">
+                <!-- Página 2: Contenidos / Reverso Académico -->
+                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <div class="o_survey_certificate_container custom_certificate_two">
                         <div class="o_survey_certificate_bg">
                             <div class="o_survey_certificate_content page-two-content">
                                 <div class="header-content" style="display: flex; justify-content: center; align-items: center; position: relative; padding-top: 20px;">
                                     <h1 style="font-weight: bold; font-size: 32px; margin: 0; width: 100%; text-align: center;">Contenidos</h1>
-                                    
-                                    <div class="logos" style="position: absolute; right: 0;">
-                                        </div>
                                 </div>
                                 <div class="content-overlay" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-top: 20px;">
                                     <div style="margin-bottom: 15px;">
@@ -301,6 +287,147 @@
                                         <div style="font-weight: bold; font-size: 24px; margin-bottom: 5px;">Temática 7</div>
                                         <div style="font-style: italic; font-size: 18px;">La Pesca Dirigida al Ordenamiento de las Actividades Sostenibles de los Recursos Acuáticos.</div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- 4. Plantilla 3: Certificaciones Contenido -->
+    <template id="report_certificate_custom_3_document">
+        <t t-call="web.html_container" t-options="{'force_background': True}">
+            <t t-set="body_classname" t-value="''"/>
+            <t t-foreach="docs" t-as="user_input">
+                <t t-set="user_input" t-value="user_input.with_context(lang=user_input.partner_id.lang or 'es_VE')"/>
+                <t t-set="p" t-value="user_input.partner_id"/>
+                <t t-set="course_name" t-value="(user_input.slide_partner_id and user_input.slide_partner_id.channel_id and user_input.slide_partner_id.channel_id.name) or (user_input.survey_id and user_input.survey_id.title) or 'Programa Formativo Especializado'"/>
+
+                <!-- Página 1: Certificado Oficial -->
+                <div class="article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <div class="o_survey_certificate_container custom_certificate_one">
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content">
+                                
+                                <div class="certification-top" style="text-align: center; margin-top: 70px; color: black;"> 
+                                    <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 90px; top: 70px; max-height: 100px;" alt="Logo Left"/>
+                                    <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 90px; top: 70px; max-height: 100px;" alt="Logo Right"/>
+                                    <h3 style="font-weight: bold; margin-bottom: 20px; margin-top: 120px">El Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA)</h3>
+                                    <p style="font-size: 18px;">otorga el presente certificado a:</p>
+                                </div>
+
+                                <div class="certification-content" style="text-align: center; margin-top: 40px; color: black;"> 
+                                    <div t-if="user_input.scoring_success">
+                                        <div style="font-family: 'Monotype Corsiva', cursive; font-size: 32px; margin-bottom: 10px;">
+                                            <span t-esc="p.name or certified_name"/>
+                                        </div>
+                                        <div style="font-size: 20px; margin-bottom: 18px;">
+                                            <span t-esc="(p.cenipa_id_card_prefix and p.cenipa_id_card and ('%s-%s' % (p.cenipa_id_card_prefix, p.cenipa_id_card))) or p.cenipa_id_card or p.vat or 'SIN CÉDULA'"/>
+                                        </div>
+        
+                                        <div style="text-align: justify; margin: 0 20px; font-size: 18px; line-height: 1.5; text-align: center;">
+                                            Por haber cumplido y aprobado satisfactoriamente todos los módulos y contenidos programáticos correspondientes a:
+                                            <div style="font-weight: bold; font-size: 22px; margin-top: 10px; color: #003366;">
+                                                <span t-esc="course_name"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div t-else="">
+                                        <p>Este participante no cumplió con el requisito mínimo para obtener el certificado.</p>
+                                    </div>
+                                </div>
+        
+                                <div class="certification-footer" style="text-align: center; margin-top: 25px; color: black;" t-if="user_input.scoring_success">
+                                    <div class="row">
+                                        <div class="col-6 text-center">
+                                            <div style="margin-bottom: 5px;">
+                                                <img src="/custom_certificate/static/src/img/sello.png" style="max-height: 110px;" alt="Sello"/>
+                                                <img src="/custom_certificate/static/src/img/firma.png" style="max-height: 110px;" alt="Firma Director"/>
+                                            </div>
+                                            <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
+                                                <div style="font-weight: bold;">ING. ERIC RICARDO MARTÍNEZ GÓMEZ</div>
+                                            </div>
+                                            <div style="font-style: italic; font-size: 13px;">DIRECTOR EJECUTIVO</div>
+                                            <div style="font-style: italic; font-size: 13px;">CENTRO NACIONAL DE INVESTIGACIÓN DE PESCA Y ACUICULTURA</div>
+                                        </div>
+                                        <div class="col-6 text-center">
+                                            <div style="margin-bottom: 5px;">
+                                                <img src="/custom_certificate/static/src/img/firma_juan_nicolas_alvarado.png" style="max-height: 110px;" alt="Firma Coordinador"/>
+                                            </div>
+                                            <div style="border-top: 1px solid black; display: inline-block; padding-top: 5px; margin-top: 5px; font-size: 12px;">
+                                                <div style="font-weight: bold;">COORDINACIÓN DE FORMACIÓN Y CAPACITACIÓN</div>
+                                            </div>
+                                            <div style="font-style: italic; font-size: 13px;">GERENCIA DE INVESTIGACIÓN Y DESARROLLO</div>
+                                            <div style="font-style: italic; font-size: 13px;">CENIPA</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página 2: Reverso con Contenidos Programáticos -->
+                <div class="page-two article" t-att-data-oe-model="user_input._name" t-att-data-oe-id="user_input.id">
+                    <div class="o_survey_certificate_container custom_certificate_two">
+                        <div class="o_survey_certificate_bg">
+                            <div class="o_survey_certificate_content page-two-content">
+                                <div class="header-content" style="display: flex; justify-content: center; align-items: center; position: relative; padding-top: 10px;">
+                                    <img src="/custom_certificate/static/src/img/logo_left.png" style="position: absolute; left: 10px; top: 0px; max-height: 100px;" alt="Logo Left"/>
+                                    <img src="/custom_certificate/static/src/img/logo_right.png" style="position: absolute; right: 10px; top: 0px; max-height: 100px;" alt="Logo Right"/>
+                                    <h1 style="font-weight: bold; font-size: 30px; margin: 0; width: 100%; text-align: center; margin-top: 60px;">Contenidos Programáticos</h1>
+                                </div>
+                                <div class="content-overlay" style="margin-top: 20px;">
+                                    <div class="text-center mb-3">
+                                        <h4 style="font-weight: bold; color: #003366;"><span t-esc="course_name"/></h4>
+                                        <p style="font-size: 14px; font-style: italic;">Acreditación y certificación de competencias teórico-prácticas desarrolladas en la plataforma educativa CENIPA.</p>
+                                    </div>
+                                    
+                                    <!-- Si el curso tiene lecciones publicadas, listarlas dinámicamente -->
+                                    <t t-set="channel" t-value="user_input.slide_partner_id and user_input.slide_partner_id.channel_id"/>
+                                    <t t-if="channel and channel.slide_ids">
+                                        <div class="row" style="margin-top: 15px;">
+                                            <t t-set="published_slides" t-value="channel.slide_ids.filtered(lambda s: s.is_published and not s.is_category and s.slide_type != 'certification')"/>
+                                            <t t-set="half" t-value="int((len(published_slides) + 1) / 2)"/>
+                                            <div class="col-6" style="padding-right: 15px;">
+                                                <ul style="list-style-type: disc; padding-left: 20px; font-size: 13px; line-height: 1.6;">
+                                                    <t t-foreach="published_slides[:half]" t-as="slide_item">
+                                                        <li><strong><span t-esc="slide_item.name"/></strong></li>
+                                                    </t>
+                                                </ul>
+                                            </div>
+                                            <div class="col-6" style="padding-left: 15px; border-left: 2px solid #003366;">
+                                                <ul style="list-style-type: disc; padding-left: 20px; font-size: 13px; line-height: 1.6;">
+                                                    <t t-foreach="published_slides[half:]" t-as="slide_item">
+                                                        <li><strong><span t-esc="slide_item.name"/></strong></li>
+                                                    </t>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <!-- Estructura modular estándar de respaldo -->
+                                        <div class="row" style="margin-top: 15px;">
+                                            <div class="col-6" style="padding-right: 15px;">
+                                                <p><strong>MÓDULO I: Fundamentos y Marco Regulatorio</strong></p>
+                                                <ul style="list-style-type: disc; padding-left: 20px; font-size: 13px; line-height: 1.6;">
+                                                    <li>Bases conceptuales e historia de la pesca y acuicultura en Venezuela.</li>
+                                                    <li>Legislación pesquera, normativas vigentes y decretos regulatorios.</li>
+                                                    <li>Enfoque ecosistémico, sustentabilidad y preservación de especies.</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-6" style="padding-left: 15px; border-left: 2px solid #003366;">
+                                                <p><strong>MÓDULO II: Técnicas Operativas y Desarrollo Sostenible</strong></p>
+                                                <ul style="list-style-type: disc; padding-left: 20px; font-size: 13px; line-height: 1.6;">
+                                                    <li>Artes, métodos de pesca y sistemas de cultivo acuícola continental y marino.</li>
+                                                    <li>Gestión integral de recursos hidrobiológicos y cadena de valor.</li>
+                                                    <li>Procesos productivos, monitoreo técnico e impacto socioeconómico.</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </t>
                                 </div>
                             </div>
                         </div>

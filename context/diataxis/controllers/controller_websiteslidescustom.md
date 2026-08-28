@@ -1,34 +1,29 @@
 ---
 title: "Controlador REST: WebsiteSlidesCustom"
 type: reference
-date: 2026-08-25
-tags: [reference, odoo, controller, custom_quiz_elearning]
+date: 2026-08-28
+tags: [reference, odoo, controller, auto_certification]
 status: active
 ---
 
 # ⚡ Controlador REST: `WebsiteSlidesCustom`
 
-> **Ubicación:** [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
+> **Ubicación:** [← Volver al Módulo auto_certification](../modules/module_auto_certification.md)
 
 ## 📌 Descripción
-Controlador HTTP REST del módulo `custom_quiz_elearning`.
+Controlador HTTP REST del módulo `auto_certification`.
 
 ---
 
 ## 💻 Endpoints y Métodos HTTP
 | Método / Endpoint | Decoradores | Argumentos |
 |---|---|---|
-| `slide_quiz_submit()` | `@http.route` | `self`, `slide_id`, `answer_ids` |
-| `slide_view()` | `@http.route` | `self`, `slide` |
-| `get_last_answers()` | `@http.route` | `self`, `slide_id` |
-| `_get_slide_quiz_data()` | N/A | `self`, `slide` |
-| `track_video_time()` | `@http.route` | `self`, `slide_id`, `time_watched` |
-| `accept_quiz_grade()` | `@http.route` | `self`, `slide_id` |
+| `channel()` | `@http.route` | `self`, `channel`, `category`, `tag`, `search` |
 
 
 ---
 
 ## 🔗 Enlaces Cruzados Relacionados
-- [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
+- [← Volver al Módulo auto_certification](../modules/module_auto_certification.md)
 - [Solución a Errores de Actualización de Módulos](../../odoo_module_upgrade_troubleshooting.md)
 - [Diagnóstico y Corrección de Quizzes](../../quiz_video_fix.md)

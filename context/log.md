@@ -446,3 +446,17 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-26] Fix | Eliminar conflicto HTTP en /slides/channel/join
 * Se eliminó el método slide_channel_join_http con type='http' que entraba en conflicto con el controlador nativo JSON-RPC de Odoo website_slides.
+
+
+## [2026-08-28] Auditoría del Sistema de Certificados (custom_certificate & auto_certification)
+* Auditoría exhaustiva del flujo de generación de certificados, plantillas QWeb custom_1 y custom_2, hooks de auto-certificación, inconsistencias de cédula de identidad y errores estructurales de paginación HTML/CSS.
+
+## [2026-08-28] Árbol Jerárquico | Módulo custom_certificate
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_certificate`.
+
+## [2026-08-28] Árbol Jerárquico | Módulo auto_certification
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `auto_certification`.
+
+
+## [2026-08-28] E-learning & Certificados | Implementación de Plantilla 'Certificaciones Contenido' y Actualización de Layouts
+* 1. Se renombró la selección custom_2 a 'Certificación Curso' y se agregó custom_3 como 'Certificaciones Contenido' en survey.survey.\n2. Se implementó la nueva plantilla QWeb report_certificate_custom_3_document con soporte de nombre dinámico de curso y lecciones temáticas en el reverso.\n3. Se corrigieron los saltos de página (page-two) y la extracción de cédula de identidad estudiantil (cenipa_id_card/vat) en todas las plantillas.\n4. Se eliminó la duplicidad de métodos en slide_channel.py.

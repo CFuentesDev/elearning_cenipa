@@ -7,8 +7,6 @@ class SlideChannel(models.Model):
     _inherit = 'slide.channel'
 
     def _check_and_generate_auto_certification(self, slide, partner):
-        print(f"AutoCertification: Checking requirements for partner {partner.name} (ID: {partner.id}) on slide {slide.id}", flush=True)
-    def _check_and_generate_auto_certification(self, slide, partner):
         """Lógica interna de validación y marcado de certificación automática"""
         print(f"AutoCertification: Checking requirements for partner {partner.name} (ID: {partner.id}) on slide {slide.id}", flush=True)
         
