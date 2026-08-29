@@ -476,3 +476,11 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-28] E-learning & Diagnóstico | Auditoría y Reparación Masiva de Documentos y Materiales de Apoyo
 * 1. Se auditaron 170 lecciones tipo documento/material de apoyo en toda la plataforma.\n2. Se repararon y crearon 49 registros en ir.attachment con public=True para permitir la visualización y descarga fluida a más de 400 participantes.\n3. Se detectaron 120 lecciones vacías (0.0 KB) en el Diplomado de Producción que no tienen PDF asociado.
+
+
+## [2026-08-29] Documentación: Plantilla Oficial y Formato Base de Proyectos
+* Verificación y documentación exhaustiva del formato base de proyectos (slide.project), las 5 fases dinámicas de la 'Plantilla Oficial: Proyecto de Diplomado', matrices de datos, sumatorias y ciclo de vida de entregables.
+
+
+## [2026-08-29] Actualización: Plantilla Oficial con Tablas y Sumatorias Reactivas
+* Actualización de load_template_xmlrpc.py, seed_project_structure.py y project_template_specification.md incorporando tabla de Objetivos Específicos (auto_sequence OE-{0}), enlaces correlativos en finanzas y gastos, sumatoria horizontal en distribución financiera y multiplicación automática (computed_multiply) en desglose de gastos.

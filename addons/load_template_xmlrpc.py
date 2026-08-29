@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Script de Carga de Plantilla de Proyecto mediante Odoo XML-RPC API.
-Carga la 'Plantilla Oficial: Proyecto de Diplomado' con sus 5 Fases y todos sus campos dinámicos.
+Carga la 'Plantilla Oficial: Proyecto de Diplomado' con sus 5 Fases y todos sus campos dinámicos y sumatorias.
 """
 
 import sys
@@ -128,13 +128,20 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
                 'sequence': idx * 10
             }])
 
-    def create_column(field_id, name, col_type='char', seq=10):
-        return execute('slide.project.form.composite.column', 'create', [{
+    def create_column(field_id, name, col_type='char', seq=10, sequence_format=None, correlative_field_id=None, correlative_column_id=None):
+        data = {
             'field_id': field_id,
             'name': name,
             'column_type': col_type,
             'sequence': seq
-        }])
+        }
+        if sequence_format:
+            data['sequence_format'] = sequence_format
+        if correlative_field_id:
+            data['correlative_field_id'] = correlative_field_id
+        if correlative_column_id:
+            data['correlative_column_id'] = correlative_column_id
+        return execute('slide.project.form.composite.column', 'create', [data])
 
     # ==========================================
     # FASE I: Datos Generales
@@ -169,7 +176,11 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
     create_field(phase1_id, 'Beneficiarios Indirectos Femeninos', 'integer', 90)
 
     create_field(phase1_id, 'Objetivo General del Proyecto', 'text', 100)
-    create_field(phase1_id, 'Objetivos Específicos del Proyecto', 'text', 110)
+
+    # Objetivos Específicos como Tabla Compuesta con Identificador
+    f_oe = create_field(phase1_id, 'Objetivos Específicos del Proyecto', 'composite', 110)
+    col_oe_ident = create_column(f_oe, 'Identificador', 'auto_sequence', 10, sequence_format='OE-{0}')
+    create_column(f_oe, 'Descripción del Objetivo Específico', 'char', 20)
 
     # ==========================================
     # FASE II: Indicadores del Proyecto
@@ -233,16 +244,18 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
     phase4_id = create_phase('Fase IV: Acciones Específicas y Financiamiento', 40)
 
     f_acciones = create_field(phase4_id, 'Acciones Específicas', 'composite', 10)
-    create_column(f_acciones, 'Acción Específica', 'char', 10)
+    col_acc_nombre = create_column(f_acciones, 'Acción Específica', 'char', 10)
     create_column(f_acciones, 'Meta', 'float', 20)
     create_column(f_acciones, 'Unidad de Medida', 'char', 30)
     create_column(f_acciones, 'Ponderación (%)', 'float', 40)
     create_column(f_acciones, 'Total ($)', 'float', 50)
 
+    # Distribución Financiera vinculada con Sumatoria Horizontal
     f_finanzas = create_field(phase4_id, 'Distribución Financiera por Mes ($)', 'composite', 20)
-    create_column(f_finanzas, 'Acción Específica', 'char', 10)
+    create_column(f_finanzas, 'Acción Específica', 'correlative_selection', 10, correlative_field_id=f_acciones, correlative_column_id=col_acc_nombre)
     for i, mes in enumerate(meses):
         create_column(f_finanzas, mes, 'float', 20 + (i*10))
+    create_column(f_finanzas, 'Total ($)', 'computed_sum_horizontal', 200)
 
     # ==========================================
     # FASE V: Presupuesto Detallado
@@ -250,22 +263,26 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
     logger.info("Creando Fase V: Presupuesto Detallado...")
     phase5_id = create_phase('Fase V: Presupuesto Detallado', 50)
 
+    # Actividades de Anteproyecto con auto-secuencia
     f_act = create_field(phase5_id, 'Actividades (Formato Anteproyecto)', 'composite', 10)
-    create_column(f_act, 'Identificador', 'char', 10)
+    col_act_ident = create_column(f_act, 'Identificador', 'auto_sequence', 10, sequence_format='ACT{0:02d}')
     create_column(f_act, 'Actividad', 'char', 20)
     create_column(f_act, 'Unidad de Medida', 'char', 30)
     create_column(f_act, 'Meta Física', 'float', 40)
     create_column(f_act, 'Empleos Directos', 'integer', 50)
     col_monto = create_column(f_act, 'Monto', 'float', 60)
 
+    # Sumatoria vertical del monto de actividades
     create_field(phase5_id, 'Cantidad total del Proyecto (Monto)', 'computed_sum_table', 15, target_column_id=col_monto)
 
+    # Desglose de Gastos vinculado a las Actividades con Multiplicación Automática
     f_gastos = create_field(phase5_id, 'Desglose de Gastos por Actividad', 'composite', 20)
-    create_column(f_gastos, 'Identificador Actividad', 'char', 10)
+    create_column(f_gastos, 'Identificador Actividad', 'correlative_selection', 10, correlative_field_id=f_act, correlative_column_id=col_act_ident)
     create_column(f_gastos, 'Material o Servicio', 'char', 20)
     create_column(f_gastos, 'Unidad de Medida', 'char', 30)
     create_column(f_gastos, 'Cantidad', 'float', 40)
     create_column(f_gastos, 'Costo Unitario', 'float', 50)
+    create_column(f_gastos, 'Total', 'computed_multiply', 60)
 
     # ==========================================
     # PROYECTO DE PRUEBA

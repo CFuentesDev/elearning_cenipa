@@ -35,7 +35,7 @@ def run(env):
         return env['slide.project.phase'].create({
             'name': name,
             'sequence': seq,
-            'channel_id': channel.id
+            'template_id': template.id
         })
 
     # Helper para Campos
@@ -68,13 +68,20 @@ def run(env):
                 'sequence': idx * 10
             })
 
-    def create_column(field, name, type='char', seq=10):
-        return env['slide.project.form.composite.column'].create({
+    def create_column(field, name, type='char', seq=10, sequence_format=False, correlative_field=None, correlative_column=None):
+        data = {
             'field_id': field.id,
             'name': name,
             'column_type': type,
             'sequence': seq
-        })
+        }
+        if sequence_format:
+            data['sequence_format'] = sequence_format
+        if correlative_field:
+            data['correlative_field_id'] = correlative_field.id
+        if correlative_column:
+            data['correlative_column_id'] = correlative_column.id
+        return env['slide.project.form.composite.column'].create(data)
 
     # ==========================================
     # FASE I: Datos Generales
@@ -108,7 +115,11 @@ def run(env):
     create_field(phase1, 'Beneficiarios Indirectos Femeninos', 'integer', 90)
     
     create_field(phase1, 'Objetivo General del Proyecto', 'text', 100)
-    create_field(phase1, 'Objetivos Específicos del Proyecto', 'text', 110)
+
+    # Objetivos Específicos como Tabla Compuesta con Identificador
+    f_oe = create_field(phase1, 'Objetivos Específicos del Proyecto', 'composite', 110)
+    col_oe_ident = create_column(f_oe, 'Identificador', 'auto_sequence', 10, sequence_format='OE-{0}')
+    create_column(f_oe, 'Descripción del Objetivo Específico', 'char', 20)
 
 
     # ==========================================
@@ -172,16 +183,18 @@ def run(env):
     phase4 = create_phase('Fase IV: Acciones Específicas y Financiamiento', 40)
     
     f_acciones = create_field(phase4, 'Acciones Específicas', 'composite', 10)
-    create_column(f_acciones, 'Acción Específica', 'char', 10)
+    col_acc_nombre = create_column(f_acciones, 'Acción Específica', 'char', 10)
     create_column(f_acciones, 'Meta', 'float', 20)
     create_column(f_acciones, 'Unidad de Medida', 'char', 30)
     create_column(f_acciones, 'Ponderación (%)', 'float', 40)
     create_column(f_acciones, 'Total ($)', 'float', 50)
     
+    # Distribución Financiera vinculada con Sumatoria Horizontal
     f_finanzas = create_field(phase4, 'Distribución Financiera por Mes ($)', 'composite', 20)
-    create_column(f_finanzas, 'Acción Específica', 'char', 10)
+    create_column(f_finanzas, 'Acción Específica', 'correlative_selection', 10, correlative_field=f_acciones, correlative_column=col_acc_nombre)
     for i, mes in enumerate(meses):
         create_column(f_finanzas, mes, 'float', 20 + (i*10))
+    create_column(f_finanzas, 'Total ($)', 'computed_sum_horizontal', 200)
 
 
     # ==========================================
@@ -189,8 +202,9 @@ def run(env):
     # ==========================================
     phase5 = create_phase('Fase V: Presupuesto Detallado', 50)
     
+    # Actividades con auto-secuencia
     f_act = create_field(phase5, 'Actividades (Formato Anteproyecto)', 'composite', 10)
-    create_column(f_act, 'Identificador', 'char', 10)
+    col_act_ident = create_column(f_act, 'Identificador', 'auto_sequence', 10, sequence_format='ACT{0:02d}')
     create_column(f_act, 'Actividad', 'char', 20)
     create_column(f_act, 'Unidad de Medida', 'char', 30)
     create_column(f_act, 'Meta Física', 'float', 40)
@@ -199,12 +213,14 @@ def run(env):
     
     create_field(phase5, 'Cantidad total del Proyecto (Monto)', 'computed_sum_table', 15, target_column=col_monto)
     
+    # Desglose de Gastos vinculado a las Actividades con Multiplicación Automática
     f_gastos = create_field(phase5, 'Desglose de Gastos por Actividad', 'composite', 20)
-    create_column(f_gastos, 'Identificador Actividad', 'char', 10)
+    create_column(f_gastos, 'Identificador Actividad', 'correlative_selection', 10, correlative_field=f_act, correlative_column=col_act_ident)
     create_column(f_gastos, 'Material o Servicio', 'char', 20)
     create_column(f_gastos, 'Unidad de Medida', 'char', 30)
     create_column(f_gastos, 'Cantidad', 'float', 40)
     create_column(f_gastos, 'Costo Unitario', 'float', 50)
+    create_column(f_gastos, 'Total', 'computed_multiply', 60)
 
 
     # ==========================================
