@@ -380,3 +380,15 @@ class SlideProjectController(http.Controller):
             
         channel = request.env['slide.channel'].sudo().browse(int(channel_id))
         return request.redirect("%s?active_tab=project" % channel.website_url)
+
+import werkzeug.wrappers
+from odoo.addons.web.controllers.main import Database
+
+class DatabaseBlockController(Database):
+    @http.route(['/web/database/selector', '/web/database/manager'], type='http', auth='none', csrf=False)
+    def selector(self, **kw):
+        return werkzeug.wrappers.Response("Forbidden - Database manager is disabled for security (SUSCERTE Compliance)", status=403)
+
+    @http.route('/web/database/list', type='json', auth='none', csrf=False)
+    def list(self, **kw):
+        return []
