@@ -34,6 +34,7 @@
         'views/slide_project_form_views.xml',
         'views/student_document_views.xml',
         'views/portal_student_templates.xml',
+        'views/login_templates.xml',
     ],
     "demo": [],
     'assets': {
