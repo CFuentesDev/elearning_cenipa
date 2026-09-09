@@ -4,7 +4,8 @@
         <field name="name">res.users.tutor.form</field>
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form"/>
-        <field name="mode">primary</field> <field name="arch" type="xml">
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
             
             <xpath expr="//form" position="attributes">
                 <attribute name="duplicate">0</attribute>
@@ -35,6 +36,10 @@
                     <page string="Participantes asignados">
                         
                         <group>
+                            <field name="tutor_state_ids" 
+                                   widget="many2many_tags" 
+                                   options="{'no_create': True}" 
+                                   placeholder="Seleccione los estados a tutorar..."/>
                             <field name="tutor_course_ids" 
                                    widget="many2many_tags" 
                                    options="{'no_create': True}" 
@@ -63,6 +68,7 @@
             <tree string="Tutores">
                 <field name="name"/>
                 <field name="login"/>
+                <field name="tutor_state_ids" widget="many2many_tags" string="Estados Asignados"/>
             </tree>
         </field>
     </record>

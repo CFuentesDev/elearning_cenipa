@@ -19,6 +19,10 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
   Script SQL transaccional para calcular el promedio personal de cada estudiante y generar sus calificaciones (`slide_quiz_grade`) e intentos sintéticos proporcionales (`slide_quiz_attempt`).
 - **[Solución a Columna Inexistente tras git pull en Odoo](odoo_module_upgrade_troubleshooting.md):**
   Instrucciones para resolver `UndefinedColumn: column slide_channel.project_template_id does not exist` mediante la actualización del módulo `custom_quiz_elearning` en servidores de calidad/producción.
+- **[Diagnóstico y Solución: TypeError NewId en Ordenamiento de Contenidos](troubleshooting_newid_sort_error.md):**
+  Resolución del error `TypeError: '<' not supported between instances of 'NewId' and 'NewId'` al agregar o editar diapositivas en cursos mediante la clave segura `_slide_sort_key`.
+- **[Guía Técnica: Paneles y Gráficos del Diplomado en Grafana](grafana_diplomado_dashboard_guide.md):**
+  Consultas SQL optimizadas en PostgreSQL, configuración de paneles nativos (*Bar Chart*) y plugin *Apache ECharts*, y modelo JSON del dashboard (`dashboards/grafana_diplomado_jovenes.json`) para visualizar avance por fases y distribución nacional.
 
 ## Diagramas y Arquitectura
 - **[Plan de Integración CENIPA · Sistema SIRENA](diagrams/cenipa-sirena-integration.html):** Visualización interactiva y flujo de integración entre Odoo CENIPA y el sistema SIRENA.

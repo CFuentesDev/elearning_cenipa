@@ -2,6 +2,29 @@
 from odoo import models, fields, api
 from odoo.exceptions import AccessError
 
+def _slide_sort_key(slide):
+    """Clave de ordenamiento segura para slide.slide que soporta NewId y números enteros.
+
+    Criterios de orden:
+    1. Secuencia (entero, default 0 si es None/False).
+    2. Encabezado de sección primero (0 para is_category=True, 1 para contenidos regulares),
+       garantizando que la sección preceda a sus lecciones hijas si comparten secuencia.
+    3. Identificador de registro:
+       - Registros persistidos en BD: (0, slide.id) ordenados numéricamente.
+       - Registros en memoria (NewId sin persistir): (1, 0), apoyándose en la estabilidad
+         de Timsort para mantener el orden de inserción sin comparar NewId entre sí.
+    """
+    seq = slide.sequence if slide.sequence is not None else 0
+    cat_order = 0 if slide.is_category else 1
+    if isinstance(slide.id, int):
+        rec_id = (0, slide.id)
+    elif getattr(slide, '_origin', None) and isinstance(slide._origin.id, int):
+        rec_id = (0, slide._origin.id)
+    else:
+        rec_id = (1, 0)
+    return (seq, cat_order, rec_id)
+
+
 class SlideChannel(models.Model):
     _inherit = 'slide.channel'
 
@@ -52,7 +75,7 @@ class SlideChannel(models.Model):
 
     def action_fix_slide_sections(self):
         for channel in self:
-            slides = channel.slide_ids.sorted(key=lambda s: (s.sequence, s.is_category, s.id))
+            slides = sorted(channel.slide_ids, key=_slide_sort_key)
             seq = 10
             for slide in slides:
                 slide.sequence = seq
@@ -112,12 +135,12 @@ class Slide(models.Model):
 
         channel_slides = {}
         for slide in self:
-            if slide.channel_id.id not in channel_slides:
-                channel_slides[slide.channel_id.id] = slide.channel_id.slide_ids
+            if slide.channel_id and slide.channel_id not in channel_slides:
+                channel_slides[slide.channel_id] = slide.channel_id.slide_ids
 
         for slides in channel_slides.values():
             current_category = self.env['slide.slide']
-            slide_list = sorted(slides, key=lambda s: (s.sequence, s.is_category, s.id))
+            slide_list = sorted(slides, key=_slide_sort_key)
             for slide in slide_list:
                 if slide.is_category:
                     current_category = slide
@@ -149,10 +172,11 @@ class Slide(models.Model):
         channel_slides_map = {}
         for channel in self.mapped('channel_id'):
             if channel.restrict_sequence and not is_officer:
-                sorted_slides = channel.slide_ids.filtered(
-                    lambda s: not s.is_category and s.is_published
-                ).sorted(key=lambda s: (s.sequence, s.id))
-                channel_slides_map[channel.id] = sorted_slides.ids
+                sorted_slides = sorted(
+                    channel.slide_ids.filtered(lambda s: not s.is_category and s.is_published),
+                    key=_slide_sort_key
+                )
+                channel_slides_map[channel.id] = [s.id for s in sorted_slides]
 
         for slide in self:
             slide.is_locked_by_sequence = False
@@ -187,19 +211,19 @@ class Slide(models.Model):
             return
 
         partner_id = self.env.user.partner_id.id
-        slide_ids = self.ids
-
-        # Consulta por lotes para todos los slides del recordset
-        attempts = self.env['slide.quiz.attempt'].sudo().search([
-            ('slide_id', 'in', slide_ids),
-            ('partner_id', '=', partner_id)
-        ])
+        real_slide_ids = [sid for sid in self.ids if isinstance(sid, int)]
 
         attempts_map = {}
-        for att in attempts:
-            current_max = attempts_map.get(att.slide_id.id, 0)
-            if att.attempt_number > current_max:
-                attempts_map[att.slide_id.id] = att.attempt_number
+        if real_slide_ids:
+            # Consulta por lotes para todos los slides persistidos del recordset
+            attempts = self.env['slide.quiz.attempt'].sudo().search([
+                ('slide_id', 'in', real_slide_ids),
+                ('partner_id', '=', partner_id)
+            ])
+            for att in attempts:
+                current_max = attempts_map.get(att.slide_id.id, 0)
+                if att.attempt_number > current_max:
+                    attempts_map[att.slide_id.id] = att.attempt_number
 
         for slide in self:
             slide.user_attempts_count = attempts_map.get(slide.id, 0)
@@ -211,14 +235,16 @@ class Slide(models.Model):
             return
 
         partner_id = self.env.user.partner_id.id
-        slide_ids = self.ids
+        real_slide_ids = [sid for sid in self.ids if isinstance(sid, int)]
 
-        # Consulta por lotes para todas las calificaciones
-        grades = self.env['slide.quiz.grade'].sudo().search([
-            ('slide_id', 'in', slide_ids),
-            ('partner_id', '=', partner_id)
-        ])
-        grade_map = {g.slide_id.id: g.grade for g in grades}
+        grade_map = {}
+        if real_slide_ids:
+            # Consulta por lotes para todas las calificaciones persistidas
+            grades = self.env['slide.quiz.grade'].sudo().search([
+                ('slide_id', 'in', real_slide_ids),
+                ('partner_id', '=', partner_id)
+            ])
+            grade_map = {g.slide_id.id: g.grade for g in grades}
 
         for slide in self:
             slide.user_grade = grade_map.get(slide.id, 0.0)

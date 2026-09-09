@@ -1,7 +1,7 @@
 ---
 title: "Módulo Odoo: custom_quiz_elearning"
 type: reference
-date: 2026-08-25
+date: 2026-09-07
 tags: [reference, odoo, module, custom_quiz_elearning]
 status: active
 ---
@@ -48,11 +48,12 @@ Módulo personalizado del ecosistema CENIPA en Odoo 18.
 
 ---
 
-## ⚡ Controladores REST (5)
+## ⚡ Controladores REST (6)
 * [Controlador `ProjectFormController`](../controllers/controller_projectformcontroller.md)
 * [Controlador `WebsiteSlidesCustom`](../controllers/controller_websiteslidescustom.md)
 * [Controlador `SlideEnrollController`](../controllers/controller_slideenrollcontroller.md)
 * [Controlador `SlideProjectController`](../controllers/controller_slideprojectcontroller.md)
+* [Controlador `DatabaseBlockController`](../controllers/controller_databaseblockcontroller.md)
 * [Controlador `CenipaStudentPortal`](../controllers/controller_cenipastudentportal.md)
 
 ---

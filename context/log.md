@@ -484,3 +484,27 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-08-29] Actualización: Plantilla Oficial con Tablas y Sumatorias Reactivas
 * Actualización de load_template_xmlrpc.py, seed_project_structure.py y project_template_specification.md incorporando tabla de Objetivos Específicos (auto_sequence OE-{0}), enlaces correlativos en finanzas y gastos, sumatoria horizontal en distribución financiera y multiplicación automática (computed_multiply) en desglose de gastos.
+
+
+## [2026-08-29] Grafana | Paneles y Gráficos Oficiales del Diplomado
+* 1. Se diseñaron y optimizaron las consultas SQL en PostgreSQL para extraer: Cantidad de Estudiantes por Fase (Fase 1, Fase 2, Fase EPS clasificados en Inactivo, En Proceso, Terminado) y Estudiantes a Nivel Nacional (distribución por estados venezolanos).
+* 2. Se documentó la configuración de paneles nativos de Grafana (Bar Chart vertical y horizontal) y la variante de cascada idéntica con el plugin Apache ECharts en context/grafana_diplomado_dashboard_guide.md.
+* 3. Se generó el modelo JSON completo del dashboard importable en context/dashboards/grafana_diplomado_jovenes.json con variables de curso dinámicas y tarjetas KPI de resumen.
+
+
+## [2026-08-29] Grafana | Incorporación de Filtros Dinámicos (Variables) en Queries del Diplomado
+* 1. Se integraron las variables de plantilla de Grafana (, , , , ) y la lógica lateral con las clases exactas de las 3 fases (FI, FII, FEPS).
+* 2. Se actualizó el modelo de salida para soportar tanto la secuencia lineal de 9 barras como la matriz de fases agrupadas.
+* 3. Se sincronizaron context/grafana_diplomado_dashboard_guide.md y context/dashboards/grafana_diplomado_jovenes.json.
+
+
+## [2026-08-29] Grafana | Ordenamiento Territorial Alfabético Z-A
+* 1. Se ajustó el ordenamiento de la consulta de distribución nacional por estados a 'ORDER BY "Estado" DESC' (de la Z a la A) para replicar la visualización del eje vertical.
+* 2. Se sincronizaron context/grafana_diplomado_dashboard_guide.md y context/dashboards/grafana_diplomado_jovenes.json.
+
+## [2026-09-07] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-09-07] Fix TypeError NewId en ordenamiento de contenidos slide.slide
+* Se corrigió la excepción TypeError en Python 3 ('<' not supported between instances of 'NewId' and 'NewId') al añadir o editar contenidos/secciones en cursos eLearning. Se implementó la función auxiliar _slide_sort_key en slide_slide.py garantizando tuplas de enteros comparables y estabilidad Timsort, y se filtraron IDs numéricos en consultas ORM por lotes de intentos y calificaciones.

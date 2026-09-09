@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: SlideProjectController"
 type: reference
-date: 2026-08-25
+date: 2026-09-07
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---
@@ -21,7 +21,6 @@ Controlador HTTP REST del módulo `custom_quiz_elearning`.
 | `create_project()` | `@http.route` | `self`, `channel_id`, `name`, `description` |
 | `action_project()` | `@http.route` | `self`, `channel_id`, `action` |
 | `upload_deliverable()` | `@http.route` | `self`, `channel_id`, `project_id`, `phase_id`, `file_upload` |
-| `slide_channel_join_http()` | `@http.route` | `self`, `channel_id` |
 
 
 ---

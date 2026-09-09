@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: ProjectFormController"
 type: reference
-date: 2026-08-25
+date: 2026-09-07
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---

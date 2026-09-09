@@ -1,0 +1,480 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "title": "Filtros y Métricas Generales",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Cantidad de Estudiantes",
+            "axisPlacement": "auto",
+            "fillOpacity": 90,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE 1 INACTIVO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#48cae4",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE 1 EN PROCESO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#0096c7",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE 1 TERMINADO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#023e8a",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE 2 INACTIVO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#ffb703",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE 2 EN PROCESO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#fb8500",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE 2 TERMINADO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#d95f02",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE EPS INACTIVO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#a7c957",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE EPS EN PROCESO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#6a994e",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FASE EPS TERMINADO"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#386641",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "barRadius": 0.05,
+        "barWidth": 0.75,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": -45,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH conteos AS (\n    SELECT\n        COUNT(DISTINCT CASE WHEN stats.total_fase_1 > 0 AND stats.completadas_fase_1 = stats.total_fase_1 THEN rp.id END) AS f1_terminados,\n        COUNT(DISTINCT CASE WHEN stats.total_fase_1 > 0 AND stats.completadas_fase_1 > 0 AND stats.completadas_fase_1 < stats.total_fase_1 THEN rp.id END) AS f1_proceso,\n        COUNT(DISTINCT CASE WHEN stats.total_fase_1 > 0 AND stats.completadas_fase_1 = 0 THEN rp.id END) AS f1_inactivos,\n\n        COUNT(DISTINCT CASE WHEN stats.total_fase_2 > 0 AND stats.completadas_fase_2 = stats.total_fase_2 THEN rp.id END) AS f2_terminados,\n        COUNT(DISTINCT CASE WHEN stats.total_fase_2 > 0 AND stats.completadas_fase_2 > 0 AND stats.completadas_fase_2 < stats.total_fase_2 THEN rp.id END) AS f2_proceso,\n        COUNT(DISTINCT CASE WHEN stats.total_fase_2 > 0 AND stats.completadas_fase_2 = 0 THEN rp.id END) AS f2_inactivos,\n\n        COUNT(DISTINCT CASE WHEN stats.total_feps > 0 AND stats.completadas_feps = stats.total_feps THEN rp.id END) AS feps_terminados,\n        COUNT(DISTINCT CASE WHEN stats.total_feps > 0 AND stats.completadas_feps > 0 AND stats.completadas_feps < stats.total_feps THEN rp.id END) AS feps_proceso,\n        COUNT(DISTINCT CASE WHEN stats.total_feps > 0 AND stats.completadas_feps = 0 THEN rp.id END) AS feps_inactivos\n    FROM\n        slide_channel_partner scp\n        INNER JOIN slide_channel sc ON scp.channel_id = sc.id\n        INNER JOIN res_partner rp ON scp.partner_id = rp.id\n        LEFT JOIN res_users ru ON rp.id = ru.partner_id\n        LEFT JOIN res_country_state rgs ON ru.custom_state_id = rgs.id\n        LEFT JOIN LATERAL (\n            SELECT \n                (SELECT COUNT(id)::numeric FROM slide_slide WHERE channel_id = sc.id AND name IN ('FI - Clase 1', 'FI - Clase 2', 'FI - Clase 3') AND active = true AND is_published = true) AS total_fase_1,\n                (SELECT COUNT(ssp.id)::numeric FROM slide_slide_partner ssp INNER JOIN slide_slide ss ON ssp.slide_id = ss.id WHERE ssp.partner_id = scp.partner_id AND ssp.channel_id = sc.id AND ssp.completed = true AND ss.name IN ('FI - Clase 1', 'FI - Clase 2', 'FI - Clase 3') AND ss.active = true) AS completadas_fase_1,\n\n                (SELECT COUNT(id)::numeric FROM slide_slide WHERE channel_id = sc.id AND name IN ('FII - Clase 1', 'FII - Clase 2', 'FII - Clase 3', 'FII - Clase 4', 'FII - Clase 5', 'FII - Clase 5.1') AND active = true AND is_published = true) AS total_fase_2,\n                (SELECT COUNT(ssp.id)::numeric FROM slide_slide_partner ssp INNER JOIN slide_slide ss ON ssp.slide_id = ss.id WHERE ssp.partner_id = scp.partner_id AND ssp.channel_id = sc.id AND ssp.completed = true AND ss.name IN ('FII - Clase 1', 'FII - Clase 2', 'FII - Clase 3', 'FII - Clase 4', 'FII - Clase 5', 'FII - Clase 5.1') AND ss.active = true) AS completadas_fase_2,\n\n                (SELECT COUNT(id)::numeric FROM slide_slide WHERE channel_id = sc.id AND name IN ('FEPS - Clase 1', 'FEPS - Clase 2', 'FEPS - Clase 3', 'FEPS - Clase 4', 'FEPS - Clase 5', 'FEPS - Clase 6', 'FEPS - Clase 7') AND active = true AND is_published = true) AS total_feps,\n                (SELECT COUNT(ssp.id)::numeric FROM slide_slide_partner ssp INNER JOIN slide_slide ss ON ssp.slide_id = ss.id WHERE ssp.partner_id = scp.partner_id AND ssp.channel_id = sc.id AND ssp.completed = true AND ss.name IN ('FEPS - Clase 1', 'FEPS - Clase 2', 'FEPS - Clase 3', 'FEPS - Clase 4', 'FEPS - Clase 5', 'FEPS - Clase 6', 'FEPS - Clase 7') AND ss.active = true) AS completadas_feps\n        ) stats ON true\n    WHERE\n        sc.name IN ($Curso)\n        AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado))\n        AND (\n            '${FiltroEdad:raw}' = 'Todos'         \n            OR ('${FiltroEdad:raw}' = 'Mayores de 35' AND EXTRACT(YEAR FROM age(CURRENT_DATE, ru.custom_dob)) > 35)         \n            OR ('${FiltroEdad:raw}' = 'Menores de 35' AND EXTRACT(YEAR FROM age(CURRENT_DATE, ru.custom_dob)) <= 35)     \n        )\n        AND rp.name ILIKE '%${participante}%'\n        AND COALESCE(REGEXP_REPLACE(rp.vat, '\\D', '', 'g'), '') ILIKE '%' || REGEXP_REPLACE('${cedula}', '\\D', '', 'g') || '%'\n        AND ru.active = true\n        AND rp.active = true\n)\nSELECT 'FASE 1 INACTIVO' AS \"Fase y Estado\", f1_inactivos AS \"Cantidad\", 1 AS orden FROM conteos\nUNION ALL SELECT 'FASE 1 EN PROCESO', f1_proceso, 2 FROM conteos\nUNION ALL SELECT 'FASE 1 TERMINADO', f1_terminados, 3 FROM conteos\nUNION ALL SELECT 'FASE 2 INACTIVO', f2_inactivos, 4 FROM conteos\nUNION ALL SELECT 'FASE 2 EN PROCESO', f2_proceso, 5 FROM conteos\nUNION ALL SELECT 'FASE 2 TERMINADO', f2_terminados, 6 FROM conteos\nUNION ALL SELECT 'FASE EPS INACTIVO', feps_inactivos, 7 FROM conteos\nUNION ALL SELECT 'FASE EPS EN PROCESO', feps_proceso, 8 FROM conteos\nUNION ALL SELECT 'FASE EPS TERMINADO', feps_terminados, 9 FROM conteos\nORDER BY orden;",
+          "refId": "A"
+        }
+      ],
+      "title": "CANTIDAD DE ESTUDIANTES POR FASE",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Cantidad de Estudiantes",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 6,
+      "options": {
+        "barRadius": 0.05,
+        "barWidth": 0.85,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT \n    COALESCE(UPPER(rgs.name), 'SIN ESTADO ASIGNADO') AS \"Estado\",\n    COUNT(DISTINCT rp.id) AS \"Cantidad de Estudiantes\"\nFROM\n    slide_channel_partner scp\n    INNER JOIN slide_channel sc ON scp.channel_id = sc.id\n    INNER JOIN res_partner rp ON scp.partner_id = rp.id\n    LEFT JOIN res_users ru ON rp.id = ru.partner_id\n    LEFT JOIN res_country_state rgs ON ru.custom_state_id = rgs.id\nWHERE\n    sc.name IN ($Curso)\n    AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado))\n    AND (\n        '${FiltroEdad:raw}' = 'Todos'         \n        OR ('${FiltroEdad:raw}' = 'Mayores de 35' AND EXTRACT(YEAR FROM age(CURRENT_DATE, ru.custom_dob)) > 35)         \n        OR ('${FiltroEdad:raw}' = 'Menores de 35' AND EXTRACT(YEAR FROM age(CURRENT_DATE, ru.custom_dob)) <= 35)     \n    )\n    AND rp.name ILIKE '%${participante}%'\n    AND COALESCE(REGEXP_REPLACE(rp.vat, '\\D', '', 'g'), '') ILIKE '%' || REGEXP_REPLACE('${cedula}', '\\D', '', 'g') || '%'\n    AND ru.active = true\n    AND rp.active = true\nGROUP BY rgs.name\nORDER BY \"Estado\" DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Estudiantes a nivel Nacional",
+      "type": "barchart"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "cenipa",
+    "diplomado",
+    "elearning",
+    "odoo"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "Diplomado de la Pesca y Acuicultura para Jóvenes",
+          "value": "Diplomado de la Pesca y Acuicultura para Jóvenes"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "P1E2281A4F236E082"
+        },
+        "definition": "SELECT name FROM slide_channel WHERE active = true ORDER BY name;",
+        "description": "Filtro de Curso / Diplomado",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Curso",
+        "multi": false,
+        "name": "Curso",
+        "options": [],
+        "query": "SELECT name FROM slide_channel WHERE active = true ORDER BY name;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Todos",
+          "value": "Todos"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "P1E2281A4F236E082"
+        },
+        "definition": "SELECT 'Todos' AS __text, 'Todos' AS __value UNION ALL SELECT name, name FROM res_country_state WHERE country_id = (SELECT id FROM res_country WHERE code = 'VE') ORDER BY __text;",
+        "description": "Filtro por Estado",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Estado",
+        "multi": true,
+        "name": "Estado",
+        "options": [],
+        "query": "SELECT 'Todos' AS __text, 'Todos' AS __value UNION ALL SELECT name, name FROM res_country_state WHERE country_id = (SELECT id FROM res_country WHERE code = 'VE') ORDER BY __text;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Todos",
+          "value": "Todos"
+        },
+        "description": "Filtro por Rango de Edad",
+        "hide": 0,
+        "label": "Filtro Edad",
+        "name": "FiltroEdad",
+        "options": [
+          {
+            "selected": true,
+            "text": "Todos",
+            "value": "Todos"
+          },
+          {
+            "selected": false,
+            "text": "Menores de 35",
+            "value": "Menores de 35"
+          },
+          {
+            "selected": false,
+            "text": "Mayores de 35",
+            "value": "Mayores de 35"
+          }
+        ],
+        "query": "Todos, Menores de 35, Mayores de 35",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "description": "Búsqueda por nombre de participante",
+        "hide": 0,
+        "label": "Participante",
+        "name": "participante",
+        "options": [],
+        "query": "",
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "description": "Búsqueda por cédula de identidad",
+        "hide": 0,
+        "label": "Cédula",
+        "name": "cedula",
+        "options": [],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "timezone": "browser",
+  "title": "CENIPA · Dashboard Diplomado para Jóvenes",
+  "uid": "cenipa_diplomado_jovenes",
+  "version": 2,
+  "weekStart": ""
+}
