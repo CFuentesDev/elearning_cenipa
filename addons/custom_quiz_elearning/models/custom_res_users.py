@@ -86,6 +86,87 @@ class ResUsers(models.Model):
     @api.model
     def create(self, vals):
         if vals.get('is_tutor'):
+            # 0. Adopción automática: Si el usuario ya existe por login, email o cédula (vat)
+            login = (vals.get('login') or '').strip()
+            email = (vals.get('email') or '').strip()
+            vat = (vals.get('vat') or '').strip()
+
+            domain_or = []
+            if login:
+                domain_or.append(('login', '=ilike', login))
+                domain_or.append(('email', '=ilike', login))
+            if email and email.lower() != login.lower():
+                domain_or.append(('email', '=ilike', email))
+                domain_or.append(('login', '=ilike', email))
+            if vat:
+                import re
+                clean_vat = re.sub(r'[\s\.\-]', '', vat)
+                if clean_vat:
+                    domain_or.append(('vat', '=', clean_vat))
+
+            existing_user = False
+            if domain_or:
+                search_domain = ['|'] * (len(domain_or) - 1) + domain_or
+                existing_user = self.sudo().search(search_domain, limit=1)
+
+            if existing_user:
+                # El usuario ya existe en el sistema.
+                # Lo marcamos automáticamente como tutor y le asignamos nuestro estado.
+                creator_states = (self.env.user.custom_state_id | self.env.user.secondary_state_ids | self.env.user.tutor_state_ids)
+                canon_creator_state_ids = [self._canonicalize_state_id(s.id) for s in creator_states if s.id]
+
+                # Estados provenientes del formulario
+                form_state_ids = []
+                if vals.get('tutor_state_ids') and isinstance(vals['tutor_state_ids'], list):
+                    for cmd in vals['tutor_state_ids']:
+                        if cmd[0] == 6 and cmd[2]:
+                            form_state_ids.extend([self._canonicalize_state_id(sid) for sid in cmd[2]])
+                        elif cmd[0] == 4:
+                            form_state_ids.append(self._canonicalize_state_id(cmd[1]))
+                if vals.get('custom_state_id'):
+                    form_state_ids.append(self._canonicalize_state_id(vals['custom_state_id']))
+
+                # Combinar estados existentes con los del creador y formulario
+                all_target_states = set(existing_user.tutor_state_ids.ids) | set(canon_creator_state_ids) | set(form_state_ids)
+                ve_states = self.env['res.country.state'].sudo().search([
+                    ('id', 'in', list(all_target_states)),
+                    ('country_id.code', '=', 'VE')
+                ])
+                final_state_ids = ve_states.ids
+
+                update_vals = {
+                    'is_tutor': True,
+                    'tutor_state_ids': [(6, 0, final_state_ids)],
+                }
+
+                # Cursos si vinieron en el formulario
+                form_course_ids = []
+                if vals.get('tutor_course_ids') and isinstance(vals['tutor_course_ids'], list):
+                    for cmd in vals['tutor_course_ids']:
+                        if cmd[0] == 6 and cmd[2]:
+                            form_course_ids.extend(cmd[2])
+                        elif cmd[0] == 4:
+                            form_course_ids.append(cmd[1])
+                if form_course_ids:
+                    merged_courses = set(existing_user.tutor_course_ids.ids) | set(form_courses)
+                    update_vals['tutor_course_ids'] = [(6, 0, list(merged_courses))]
+
+                # Si no tiene estado principal, asignar el primero
+                if not existing_user.custom_state_id and final_state_ids:
+                    update_vals['custom_state_id'] = final_state_ids[0]
+
+                # Completar campos de contacto si están vacíos
+                if vals.get('name') and (not existing_user.name or existing_user.name == existing_user.login):
+                    update_vals['name'] = vals['name']
+                if vals.get('phone') and not existing_user.phone:
+                    update_vals['phone'] = vals['phone']
+                if vals.get('vat') and not existing_user.vat:
+                    update_vals['vat'] = vals['vat']
+
+                existing_user.sudo().write(update_vals)
+                existing_user._limpiar_y_forzar_grupos_tutor()
+                return existing_user
+
             # 1. Canonicalizar custom_state_id si viene en vals
             if vals.get('custom_state_id'):
                 vals['custom_state_id'] = self._canonicalize_state_id(vals['custom_state_id'])
@@ -207,6 +288,12 @@ class ResUsers(models.Model):
         for user in self:
             tutor_group = self.env.ref('custom_quiz_elearning.group_gestion_participantes_tutor', raise_if_not_found=False)
             base_user_group = self.env.ref('base.group_user', raise_if_not_found=False)
+            portal_group = self.env.ref('base.group_portal', raise_if_not_found=False)
             
             if tutor_group and base_user_group:
-                user.with_context(evitar_bucle_tutor=True).sudo().groups_id = [(6, 0, [base_user_group.id, tutor_group.id])]
+                current_groups = set(user.sudo().groups_id.ids)
+                if portal_group and portal_group.id in current_groups:
+                    current_groups.remove(portal_group.id)
+                current_groups.add(base_user_group.id)
+                current_groups.add(tutor_group.id)
+                user.with_context(evitar_bucle_tutor=True).sudo().groups_id = [(6, 0, list(current_groups))]
