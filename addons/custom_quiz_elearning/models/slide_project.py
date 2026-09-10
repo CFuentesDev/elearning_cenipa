@@ -128,11 +128,15 @@ class SlideProject(models.Model):
 
     @api.model
     def create(self, vals):
-        if 'phase_id' not in vals and 'channel_id' in vals:
+        if 'channel_id' in vals:
             channel = self.env['slide.channel'].browse(vals['channel_id'])
-            if channel.project_template_id and channel.project_template_id.phase_ids:
-                first_phase = channel.project_template_id.phase_ids.sorted(key=lambda p: p.sequence)[0]
-                vals['phase_id'] = first_phase.id
+            template = channel.project_template_id or self.env['slide.project.form.template'].search([], limit=1)
+            if template:
+                if 'form_template_id' not in vals:
+                    vals['form_template_id'] = template.id
+                if 'phase_id' not in vals and template.phase_ids:
+                    first_phase = template.phase_ids.sorted(key=lambda p: p.sequence)[0]
+                    vals['phase_id'] = first_phase.id
 
         project = super(SlideProject, self).create(vals)
         
@@ -320,8 +324,9 @@ class SlideProjectDeliverable(models.Model):
         if 'state' in vals and vals['state'] == 'approved':
             for record in self:
                 project_sudo = record.project_id.sudo()
-                if project_sudo and record.phase_id and project_sudo.channel_id and project_sudo.channel_id.project_template_id:
-                    phases = project_sudo.channel_id.project_template_id.phase_ids.sorted(key=lambda p: p.sequence)
+                template = project_sudo.form_template_id or (project_sudo.channel_id and project_sudo.channel_id.project_template_id)
+                if project_sudo and record.phase_id and template:
+                    phases = template.phase_ids.sorted(key=lambda p: p.sequence)
                     for i, phase in enumerate(phases):
                         if phase.id == record.phase_id.id and i + 1 < len(phases):
                             next_phase = phases[i + 1]

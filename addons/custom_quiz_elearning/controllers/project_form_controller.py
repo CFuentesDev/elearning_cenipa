@@ -38,17 +38,29 @@ class ProjectFormController(http.Controller):
         if not has_access:
             return {'error': err_msg}
 
-        template = project.channel_id.project_template_id
+        template = project.form_template_id or project.channel_id.project_template_id
         if not template:
-            return {'error': 'No hay plantilla configurada para este curso'}
+            default_tmpl = request.env['slide.project.form.template'].sudo().search([], limit=1)
+            if default_tmpl:
+                template = default_tmpl
+                project.sudo().write({'form_template_id': template.id})
+                if not project.channel_id.project_template_id:
+                    project.channel_id.sudo().write({'project_template_id': template.id})
+            else:
+                return {'error': 'No hay plantilla configurada para este curso'}
 
         if phase_id:
             phase = request.env['slide.project.phase'].sudo().browse(int(phase_id))
         else:
             phase = project.phase_id
 
-        if not phase or not phase.exists():
-            return {'error': 'No hay fase activa para este proyecto'}
+        # Robustez: Si la fase es nula o no pertenece a las fases de la plantilla actual
+        if not phase or not phase.exists() or (template.phase_ids and phase not in template.phase_ids):
+            if template.phase_ids:
+                phase = template.phase_ids.sorted(key=lambda p: p.sequence)[0]
+                project.sudo().write({'phase_id': phase.id})
+            else:
+                return {'error': 'No hay fase activa para este proyecto'}
 
         fields = request.env['slide.project.form.field'].sudo().search([
             ('template_id', '=', template.id),
@@ -349,9 +361,10 @@ class ProjectFormController(http.Controller):
 
         # Garantizar que todos los campos no compuestas de la fase activa tengan un registro en slide.project.form.value
         target_phase = phase or project.phase_id
-        if target_phase and project.form_template_id:
+        target_template = project.form_template_id or project.channel_id.project_template_id
+        if target_phase and target_template:
             all_phase_fields = request.env['slide.project.form.field'].sudo().search([
-                ('template_id', '=', project.form_template_id.id),
+                ('template_id', '=', target_template.id),
                 ('phase_id', '=', target_phase.id),
                 ('field_type', '!=', 'composite')
             ])
@@ -486,8 +499,9 @@ class ProjectFormController(http.Controller):
             return {'success': False, 'error': 'Esta fase ya fue enviada a revisión'}
 
         # Validar campos obligatorios de la fase activa
+        target_template = project.form_template_id or project.channel_id.project_template_id
         required_fields = request.env['slide.project.form.field'].sudo().search([
-            ('template_id', '=', project.form_template_id.id),
+            ('template_id', '=', target_template.id if target_template else False),
             ('phase_id', '=', phase.id),
             ('required', '=', True)
         ])
