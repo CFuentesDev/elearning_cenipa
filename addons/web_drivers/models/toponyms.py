@@ -6,9 +6,9 @@ def _check_territory_mutation(env):
     """
     Bloquea estrictamente cualquier intento de creación, edición o eliminación
     de datos toponímicos (estados, municipios, parroquias) a todos los usuarios,
-    excepto si se ejecuta en modo superusuario o con el rol de Administrador (base.group_system).
+    excepto si se ejecuta en modo superusuario o con el rol de Administrador de Ajustes (base.group_system).
     """
-    if not (env.is_superuser() or env.is_admin()):
+    if not (env.is_superuser() or env.user.has_group('base.group_system')):
         raise AccessError(
             _("Acción no permitida: Los estados, municipios y parroquias son datos maestros protegidos del sistema y ningún usuario tiene permisos para crearlos, modificarlos o eliminarlos.")
         )
