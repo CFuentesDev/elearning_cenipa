@@ -38,7 +38,7 @@
                         <group>
                             <field name="tutor_state_ids" 
                                    widget="many2many_tags" 
-                                   options="{'no_create': True}" 
+                                   options="{'no_create': True, 'no_create_edit': True}" 
                                    placeholder="Seleccione los estados a tutorar..."/>
                             <field name="tutor_course_ids" 
                                    widget="many2many_tags" 

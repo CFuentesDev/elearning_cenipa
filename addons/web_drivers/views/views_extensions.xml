@@ -24,21 +24,25 @@
                                 string="Cédula de Identidad" />
                         <field
                                 name="custom_country_id"
-                                string="Pais" />
+                                string="Pais"
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="custom_state_id"
-                                string="Estado" />
+                                string="Estado"
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="secondary_state_ids"
                                 string="Estados Secundarios"
                                 widget="many2many_tags"
-                                options="{'no_create': True}" />
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="custom_municipality_id"
-                                string="Municipio" />
+                                string="Municipio"
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="custom_parish_id"
-                                string="Parroquia" />
+                                string="Parroquia"
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="custom_ethnic_group_id"
                                 string="Grupo Étnico" />
@@ -100,10 +104,12 @@
                                 attrs="{'readonly':True}" />
                         <field
                                 name="user_country_id"
-                                string="Pais" />
+                                string="Pais"
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="user_state_id"
-                                string="Estado" />
+                                string="Estado"
+                                options="{'no_create': True, 'no_create_edit': True}" />
                         <field
                                 name="user_dob"
                                 string="Fecha de Nacimiento" />
