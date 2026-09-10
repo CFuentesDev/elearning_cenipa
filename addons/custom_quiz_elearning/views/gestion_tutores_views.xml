@@ -102,22 +102,20 @@
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[hasclass('oe_title')]" position="inside">
-                <group name="tutor_role_group">
-                    <field name="is_tutor"/>
-                </group>
-            </xpath>
             <xpath expr="//page[@name='access_rights']" position="inside">
-                <group string="Configuración de Tutoría" attrs="{'invisible': [('is_tutor', '=', False)]}">
+                <group string="Configuración de Tutoría" name="tutor_settings_group" groups="base.group_erp_manager">
+                    <field name="is_tutor"/>
                     <field name="tutor_state_ids" 
                            widget="many2many_tags" 
                            options="{'no_create': True, 'no_create_edit': True}" 
                            domain="[('country_id.code', '=', 'VE')]"
-                           placeholder="Seleccione los estados a tutorar..."/>
+                           placeholder="Seleccione los estados a tutorar..."
+                           attrs="{'invisible': [('is_tutor', '=', False)]}"/>
                     <field name="tutor_course_ids" 
                            widget="many2many_tags" 
                            options="{'no_create': True}" 
-                           placeholder="Seleccione los cursos a tutorar..."/>
+                           placeholder="Seleccione los cursos a tutorar..."
+                           attrs="{'invisible': [('is_tutor', '=', False)]}"/>
                 </group>
             </xpath>
         </field>
