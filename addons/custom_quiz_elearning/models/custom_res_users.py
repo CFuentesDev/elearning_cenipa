@@ -30,7 +30,8 @@ class ResUsers(models.Model):
         'tutor_res_country_state_rel',
         'tutor_id',
         'state_id',
-        string='Estados Asignados (Tutor)'
+        string='Estados Asignados (Tutor)',
+        domain="[('country_id.code', '=', 'VE')]"
     )
 
     @api.model

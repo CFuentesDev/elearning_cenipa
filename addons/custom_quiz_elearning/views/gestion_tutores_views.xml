@@ -39,6 +39,7 @@
                             <field name="tutor_state_ids" 
                                    widget="many2many_tags" 
                                    options="{'no_create': True, 'no_create_edit': True}" 
+                                   domain="[('country_id.code', '=', 'VE')]"
                                    placeholder="Seleccione los estados a tutorar..."/>
                             <field name="tutor_course_ids" 
                                    widget="many2many_tags" 
