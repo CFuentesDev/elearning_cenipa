@@ -615,6 +615,18 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
         }
 
+        formatOption(name, maxLen = 105) {
+            if (!name) return '';
+            if (name.length <= maxLen) return name;
+            return name.substring(0, maxLen - 3) + '...';
+        }
+
+        getSelectedText(listName, valueId) {
+            if (!valueId || !this.state.options[listName]) return '';
+            const found = this.state.options[listName].find(opt => String(opt.id) === String(valueId));
+            return found ? found.name : '';
+        }
+
         async submitNativeData() {
             this.state.saving = true;
             this.state.successMessage = null;
@@ -693,41 +705,77 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
                 <h5 class="text-secondary font-weight-bold mb-3 mt-4 border-bottom pb-2">Plan de la Patria (7T)</h5>
                 <div class="row">
-                    <div class="col-md-6 form-group mb-3">
-                        <label class="font-weight-bold small text-muted">Transformación</label>
+                    <div class="col-12 col-lg-6 form-group mb-3">
+                        <label class="font-weight-bold small text-muted">Transformación (7T)</label>
                         <select class="form-control custom-select-input" t-att-value="state.values.transformation_id" t-on-change="(ev) => this.onChangeField(ev, 'transformation_id')">
                             <option value="">Seleccione...</option>
                             <t t-foreach="state.options.transformations" t-as="opt" t-key="opt.id">
-                                <option t-att-value="opt.id" t-att-selected="state.values.transformation_id == opt.id ? 'selected' : undefined"><t t-esc="opt.name"/></option>
+                                <option t-att-value="opt.id" t-att-title="opt.name" t-att-selected="state.values.transformation_id == opt.id ? 'selected' : undefined"><t t-esc="formatOption(opt.name, 105)"/></option>
                             </t>
                         </select>
+                        <div t-if="getSelectedText('transformations', state.values.transformation_id)" class="selected-detail-card mt-2 p-2 px-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fa fa-flag text-primary mt-1 mr-2 flex-shrink-0"></i>
+                                <div class="small text-dark" style="line-height: 1.45;">
+                                    <strong class="text-primary d-block mb-1">Transformación Seleccionada:</strong>
+                                    <t t-esc="getSelectedText('transformations', state.values.transformation_id)"/>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6 form-group mb-3">
+                    <div class="col-12 col-lg-6 form-group mb-3">
                         <label class="font-weight-bold small text-muted">Eje de Alineación Histórica</label>
                         <select class="form-control custom-select-input" t-att-value="state.values.historic_alignment_axis_id" t-on-change="(ev) => this.onChangeField(ev, 'historic_alignment_axis_id')" t-att-disabled="!state.values.transformation_id">
                             <option value="">Seleccione...</option>
                             <t t-foreach="state.options.axes" t-as="opt" t-key="opt.id">
-                                <option t-att-value="opt.id" t-att-selected="state.values.historic_alignment_axis_id == opt.id ? 'selected' : undefined"><t t-esc="opt.name"/></option>
+                                <option t-att-value="opt.id" t-att-title="opt.name" t-att-selected="state.values.historic_alignment_axis_id == opt.id ? 'selected' : undefined"><t t-esc="formatOption(opt.name, 105)"/></option>
                             </t>
                         </select>
+                        <div t-if="getSelectedText('axes', state.values.historic_alignment_axis_id)" class="selected-detail-card mt-2 p-2 px-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fa fa-compass text-info mt-1 mr-2 flex-shrink-0"></i>
+                                <div class="small text-dark" style="line-height: 1.45;">
+                                    <strong class="text-info d-block mb-1">Eje Histórico Seleccionado:</strong>
+                                    <t t-esc="getSelectedText('axes', state.values.historic_alignment_axis_id)"/>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6 form-group mb-3">
+                    <div class="col-12 form-group mb-3">
                         <label class="font-weight-bold small text-muted">Línea de Impulso Estratégica</label>
                         <select class="form-control custom-select-input" t-att-value="state.values.strategic_impulse_line_id" t-on-change="(ev) => this.onChangeField(ev, 'strategic_impulse_line_id')" t-att-disabled="!state.values.historic_alignment_axis_id">
                             <option value="">Seleccione...</option>
                             <t t-foreach="state.options.lines" t-as="opt" t-key="opt.id">
-                                <option t-att-value="opt.id" t-att-selected="state.values.strategic_impulse_line_id == opt.id ? 'selected' : undefined"><t t-esc="opt.name"/></option>
+                                <option t-att-value="opt.id" t-att-title="opt.name" t-att-selected="state.values.strategic_impulse_line_id == opt.id ? 'selected' : undefined"><t t-esc="formatOption(opt.name, 105)"/></option>
                             </t>
                         </select>
+                        <div t-if="getSelectedText('lines', state.values.strategic_impulse_line_id)" class="selected-detail-card mt-2 p-2 px-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fa fa-bullseye text-warning mt-1 mr-2 flex-shrink-0"></i>
+                                <div class="small text-dark" style="line-height: 1.45;">
+                                    <strong class="text-warning d-block mb-1" style="color: #d97706 !important;">Línea Estratégica Seleccionada:</strong>
+                                    <t t-esc="getSelectedText('lines', state.values.strategic_impulse_line_id)"/>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6 form-group mb-3">
+                    <div class="col-12 form-group mb-3">
                         <label class="font-weight-bold small text-muted">Foco de Acción</label>
                         <select class="form-control custom-select-input" t-att-value="state.values.action_focus_id" t-on-change="(ev) => this.onChangeField(ev, 'action_focus_id')" t-att-disabled="!state.values.strategic_impulse_line_id">
                             <option value="">Seleccione...</option>
                             <t t-foreach="state.options.focuses" t-as="opt" t-key="opt.id">
-                                <option t-att-value="opt.id" t-att-selected="state.values.action_focus_id == opt.id ? 'selected' : undefined"><t t-esc="opt.name"/></option>
+                                <option t-att-value="opt.id" t-att-title="opt.name" t-att-selected="state.values.action_focus_id == opt.id ? 'selected' : undefined"><t t-esc="formatOption(opt.name, 105)"/></option>
                             </t>
                         </select>
+                        <div t-if="getSelectedText('focuses', state.values.action_focus_id)" class="selected-detail-card mt-2 p-2 px-3">
+                            <div class="d-flex align-items-start">
+                                <i class="fa fa-check-circle text-success mt-1 mr-2 flex-shrink-0"></i>
+                                <div class="small text-dark" style="line-height: 1.45;">
+                                    <strong class="text-success d-block mb-1">Foco de Acción Seleccionado:</strong>
+                                    <t t-esc="getSelectedText('focuses', state.values.action_focus_id)"/>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

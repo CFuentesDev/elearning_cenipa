@@ -236,3 +236,28 @@
     animation: fadeIn 0.4s ease-out;
 }
 
+
+
+/* Card de Detalle para Opciones Extensas (Plan de la Patria) */
+.selected-detail-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0284c7 !important;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+.custom-select-input {
+    width: 100%;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.custom-select-input option {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    max-width: 100%;
+}
