@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: ResUsers"
 type: reference
-date: 2026-09-07
+date: 2026-09-14
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -29,6 +29,8 @@ Modelo ORM Odoo
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `_canonicalize_state_id()` | `@api.model` | `self`, `state_id` |
+| `_get_allowed_and_equivalent_state_ids()` | `@api.model` | `self`, `user` |
 | `create()` | `@api.model` | `self`, `vals` |
 | `write()` | N/A | `self`, `vals` |
 | `_limpiar_y_forzar_grupos_tutor()` | N/A | `self` |
@@ -38,5 +40,6 @@ Modelo ORM Odoo
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Diagnóstico y Corrección de Quizzes sin Calificación](../../quiz_video_fix.md)
-- [Generación Masiva de Calificaciones (SQL)](../../quiz_promediation_sql.md)
+- [Especificación Técnica: Plantilla Oficial y Formato Base de Proyectos](../../project_template_specification.md)
+- [Solución a Columna Inexistente tras git pull en Odoo](../../odoo_module_upgrade_troubleshooting.md)
+- [Índice General de Documentación](../../index.md)

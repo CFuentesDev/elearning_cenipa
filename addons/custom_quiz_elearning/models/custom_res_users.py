@@ -148,7 +148,7 @@ class ResUsers(models.Model):
                         elif cmd[0] == 4:
                             form_course_ids.append(cmd[1])
                 if form_course_ids:
-                    merged_courses = set(existing_user.tutor_course_ids.ids) | set(form_courses)
+                    merged_courses = set(existing_user.tutor_course_ids.ids) | set(form_course_ids)
                     update_vals['tutor_course_ids'] = [(6, 0, list(merged_courses))]
 
                 # Si no tiene estado principal, asignar el primero

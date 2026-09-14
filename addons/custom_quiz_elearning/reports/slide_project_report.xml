@@ -218,8 +218,9 @@
                         <div style="page-break-before: always;"/>
 
                         <!-- Fases -->
-                        <t t-if="doc.channel_id.project_template_id">
-                            <t t-foreach="doc.channel_id.project_template_id.phase_ids.sorted(key=lambda p: p.sequence)" t-as="phase">
+                        <t t-set="tmpl" t-value="doc.form_template_id or doc.channel_id.project_template_id"/>
+                        <t t-if="tmpl">
+                            <t t-foreach="tmpl.phase_ids.sorted(key=lambda p: p.sequence)" t-as="phase">
                                 <h3 class="phase-title">
                                     <t t-esc="phase.name"/>
                                     <t t-set="deliverable" t-value="doc.deliverable_ids.filtered(lambda d: d.phase_id.id == phase.id)"/>
@@ -232,7 +233,7 @@
                                         <span class="badge badge-secondary float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Sin Empezar</span>
                                     </t>
                                 </h3>
-                                <t t-set="phase_fields" t-value="doc.channel_id.project_template_id.field_ids.filtered(lambda f: f.phase_id.id == phase.id).sorted(key=lambda f: f.sequence)"/>
+                                <t t-set="phase_fields" t-value="tmpl.field_ids.filtered(lambda f: f.phase_id.id == phase.id).sorted(key=lambda f: f.sequence)"/>
                                 <t t-foreach="phase_fields" t-as="field">
                                     <t t-if="field.field_type != 'composite'">
                                         <!-- Pregunta Simple -->

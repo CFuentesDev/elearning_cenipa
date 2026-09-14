@@ -1,7 +1,7 @@
 ---
 title: "Módulo Odoo: custom_quiz_elearning"
 type: reference
-date: 2026-09-07
+date: 2026-09-14
 tags: [reference, odoo, module, custom_quiz_elearning]
 status: active
 ---
@@ -59,6 +59,6 @@ Módulo personalizado del ecosistema CENIPA en Odoo 18.
 ---
 
 ## 🔗 Enlaces Cruzados de Arquitectura
-- [Diagnóstico y Corrección de Quizzes sin Calificación](../../quiz_video_fix.md)
-- [Generación Masiva de Calificaciones (SQL)](../../quiz_promediation_sql.md)
-- [Solución a Errores de Actualización de Módulos](../../odoo_module_upgrade_troubleshooting.md)
+- [Especificación Técnica: Plantilla Oficial y Formato Base de Proyectos](../../project_template_specification.md)
+- [Solución a Columna Inexistente tras git pull en Odoo](../../odoo_module_upgrade_troubleshooting.md)
+- [Índice General de Documentación](../../index.md)

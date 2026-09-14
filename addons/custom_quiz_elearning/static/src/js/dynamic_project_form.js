@@ -136,7 +136,30 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             try {
                 console.log("Iniciando guardado de formulario...");
                 const dataPayload = JSON.parse(JSON.stringify(this.state.values));
+                if (this.state.schema) {
+                    this.state.schema.filter(f => f.type === 'computed_sum_table').forEach(f => {
+                        dataPayload[f.id] = this.getTableVerticalSum(f);
+                    });
+                }
                 const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
+                if (this.state.schema) {
+                    this.state.schema.forEach(field => {
+                        if (field.type === 'composite' && field.columns && compositePayload[field.id]) {
+                            const compCols = field.columns.filter(c => c.type === 'computed_sum_horizontal' || c.type === 'computed_multiply');
+                            if (compCols.length > 0) {
+                                compositePayload[field.id].forEach(row => {
+                                    compCols.forEach(col => {
+                                        if (col.type === 'computed_sum_horizontal') {
+                                            row.cells[col.id] = this.getHorizontalSum(row, field);
+                                        } else if (col.type === 'computed_multiply') {
+                                            row.cells[col.id] = this.getHorizontalMultiply(row, field);
+                                        }
+                                    });
+                                });
+                            }
+                        }
+                    });
+                }
 
                 const result = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
@@ -189,7 +212,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             rows.forEach((row, index) => {
                 seqCols.forEach(col => {
                     const format = col.sequence_format || '{0}';
-                    row.cells[col.id] = format.replace('{0}', index + 1);
+                    row.cells[col.id] = format.replace(/\{0(?::0?(\d+)d)?\}/g, (match, pad) => {
+                        return pad ? String(index + 1).padStart(parseInt(pad, 10), '0') : String(index + 1);
+                    });
                 });
             });
         }

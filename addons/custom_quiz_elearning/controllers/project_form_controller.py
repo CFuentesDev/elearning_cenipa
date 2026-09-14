@@ -19,11 +19,9 @@ class ProjectFormController(http.Controller):
         if user in project.tutor_ids:
             return True, None
 
-        channel_partners = request.env['slide.channel.partner'].sudo().search([
-            ('channel_id', '=', project.channel_id.id),
-            ('partner_id', '=', user.partner_id.id)
-        ])
-        if channel_partners:
+        # Verificar si el usuario es miembro participante del proyecto
+        user_partner_id = user.partner_id.id
+        if any(p.partner_id.id == user_partner_id for p in project.participant_ids):
             return True, None
 
         return False, 'No tienes permiso para acceder a este proyecto'
@@ -340,11 +338,13 @@ class ProjectFormController(http.Controller):
                     val_dict['value_integer'] = int(val) if val is not None and str(val).strip() != "" else 0
                 except (ValueError, TypeError):
                     val_dict['value_integer'] = 0
-            elif field.field_type == 'float':
+            elif field.field_type in ('float', 'computed_sum_table'):
                 try:
                     val_dict['value_float'] = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
+                    val_dict['value_char'] = str(val) if val is not None else ""
                 except (ValueError, TypeError):
                     val_dict['value_float'] = 0.0
+                    val_dict['value_char'] = ""
             elif field.field_type == 'selection':
                 try:
                     val_dict['value_selection_id'] = int(val) if val else False

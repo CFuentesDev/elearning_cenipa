@@ -150,7 +150,30 @@ graph TD
 
 ---
 
-## 4. Reporte Oficial Académico (Formato APA)
+## 4. Seguridad, Aislamiento y Reglas de Negocio
+
+1. **Aislamiento Estricto por Proyecto (`_check_project_access`):**
+   - El acceso de lectura, modificación de borrador (`/project/form/submit`) y entrega (`/project/form/deliver`) está restringido exclusivamente a:
+     - Administradores (`base.group_system`, `group_gestion_participantes_admin`).
+     - Líder del proyecto (`project.leader_id.partner_id`).
+     - Participantes asignados al proyecto (`project.participant_ids`).
+     - Tutores evaluadores asignados (`project.tutor_ids`).
+   - Se prohíbe el acceso cruzado entre estudiantes del mismo curso que no formen parte del equipo de proyecto.
+
+2. **Resolución Unificada de Plantilla (`form_template_id` vs `project_template_id`):**
+   - Tanto controladores, componentes OWL como el reporte QWeb APA resuelven la plantilla activa bajo la política:
+     `template = project.form_template_id or project.channel_id.project_template_id`
+   - Los entregables vinculan su fase a la plantilla del proyecto mediante el campo computado `project_template_id` con dominio `[('template_id', '=', project_template_id)]`.
+
+3. **Cálculos Dinámicos y Persistencia Tabular:**
+   - `auto_sequence`: Generación reactiva de identificadores formateados (ej. `OE-1`, `ACT01`) mediante expresiones regulares compatibles con padding (`{0:02d}`).
+   - `computed_sum_horizontal`: Suma reactiva por fila sincronizada en el payload de celdas (`composite_data`) y formateada para el reporte APA.
+   - `computed_multiply`: Multiplicación horizontal automática de factores cuantitativos (ej. Cantidad × Costo Unitario).
+   - `computed_sum_table`: Sumatoria vertical de tabla consolidada y persistida en `slide.project.form.value` para garantizar su disponibilidad tanto en backend como en el informe académico impreso.
+
+---
+
+## 5. Reporte Oficial Académico (Formato APA)
 El sistema incluye la acción de reporte QWeb-PDF `custom_quiz_elearning.action_report_slide_project` (`slide_project_report.xml`) que genera automáticamente el documento final con:
 - **Portada Formal:** Título del proyecto, ubicación regional, nombres de participantes y fecha de presentación.
 - **Ficha Institucional:** Cuadro resumen con metadatos del Plan de la Patria (7T), Comuna, Presupuesto y Tutor.
@@ -158,9 +181,10 @@ El sistema incluye la acción de reporte QWeb-PDF `custom_quiz_elearning.action_
 
 ---
 
-## 5. Documentos Relacionados
+## 6. Documentos Relacionados
 - [Árbol y Modelos del Módulo custom_quiz_elearning](diataxis/modules/module_custom_quiz_elearning.md)
 - [Solución a Columna Inexistente tras git pull en Odoo](odoo_module_upgrade_troubleshooting.md)
 - [Auditoría Técnica del Sistema de Certificados](certification_system_audit.md)
 - [Índice Principal de Documentación](index.md)
+
 

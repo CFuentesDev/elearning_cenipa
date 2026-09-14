@@ -183,11 +183,12 @@ class SlideProjectDeliverable(models.Model):
 
     project_id = fields.Many2one('slide.project', string='Proyecto', ondelete='cascade')
     project_channel_id = fields.Many2one(related='project_id.channel_id')
+    project_template_id = fields.Many2one(related='project_id.form_template_id', store=True, readonly=True)
 
     phase_id = fields.Many2one(
         'slide.project.phase', 
         string='Fase del Proyecto',
-        domain="[('channel_id', '=', project_channel_id)]",
+        domain="[('template_id', '=', project_template_id)]",
         required=True
     )
 

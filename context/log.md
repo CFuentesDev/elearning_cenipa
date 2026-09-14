@@ -508,3 +508,10 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-07] Fix TypeError NewId en ordenamiento de contenidos slide.slide
 * Se corrigió la excepción TypeError en Python 3 ('<' not supported between instances of 'NewId' and 'NewId') al añadir o editar contenidos/secciones en cursos eLearning. Se implementó la función auxiliar _slide_sort_key en slide_slide.py garantizando tuplas de enteros comparables y estabilidad Timsort, y se filtraron IDs numéricos en consultas ORM por lotes de intentos y calificaciones.
+
+## [2026-09-14] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-09-14] Auditoría Profunda y Blindaje del Módulo de Proyectos
+* Auditoría exhaustiva del subsistema de Proyectos (slide.project) en custom_quiz_elearning. Se corrigió el dominio inválido en SlideProjectDeliverable.phase_id mediante project_template_id; se blindó el control de acceso en ProjectFormController restringiendo operaciones a miembros legítimos del proyecto; se solventó la visualización y persistencia de columnas computadas (computed_sum_horizontal, computed_multiply, computed_sum_table); se corrigió el formateo regex de auto-secuencias con padding {0:02d}; y se unificó el fallback de plantillas en el reporte QWeb-PDF APA.

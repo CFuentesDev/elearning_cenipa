@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.deliverable"
 type: reference
-date: 2026-09-07
+date: 2026-09-14
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -20,6 +20,7 @@ Entregable del Proyecto
 |---|---|---|---|
 | `project_id` | `Many2one` | No | Proyecto |
 | `project_channel_id` | `Many2one` | No |  |
+| `project_template_id` | `Many2one` | No |  |
 | `phase_id` | `Many2one` | **Sí** | Fase del Proyecto |
 | `author_id` | `Many2one` | No | Autor de la Carga |
 | `file_data` | `Binary` | **Sí** | Archivo Adjunto |
@@ -48,5 +49,6 @@ Entregable del Proyecto
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Diagnóstico y Corrección de Quizzes sin Calificación](../../quiz_video_fix.md)
-- [Generación Masiva de Calificaciones (SQL)](../../quiz_promediation_sql.md)
+- [Especificación Técnica: Plantilla Oficial y Formato Base de Proyectos](../../project_template_specification.md)
+- [Solución a Columna Inexistente tras git pull en Odoo](../../odoo_module_upgrade_troubleshooting.md)
+- [Índice General de Documentación](../../index.md)

@@ -131,8 +131,11 @@ class SlideProjectFormValue(models.Model):
                 rec.display_value = rec.value_text or "(Sin Respuesta)"
             elif f_type == 'integer':
                 rec.display_value = str(rec.value_integer) if rec.value_integer is not False and rec.value_integer is not None else "0"
-            elif f_type == 'float':
-                rec.display_value = str(rec.value_float) if rec.value_float is not False and rec.value_float is not None else "0.0"
+            elif f_type in ('float', 'computed_sum_table'):
+                if rec.value_char:
+                    rec.display_value = rec.value_char
+                else:
+                    rec.display_value = str(rec.value_float) if rec.value_float is not False and rec.value_float is not None else "0.0"
             elif f_type == 'selection':
                 rec.display_value = rec.value_selection_id.name if rec.value_selection_id else "(Sin Respuesta)"
             elif f_type == 'date':
@@ -187,7 +190,7 @@ class SlideProjectFormCompositeCell(models.Model):
     def _compute_display_value(self):
         for rec in self:
             c_type = rec.column_id.column_type
-            if c_type in ['char', 'correlative_selection', 'related', 'auto_sequence']:
+            if c_type in ['char', 'correlative_selection', 'related', 'auto_sequence', 'computed_sum_horizontal', 'computed_multiply']:
                 rec.display_value = rec.value_char or ""
             elif c_type == 'integer':
                 rec.display_value = str(rec.value_integer) if rec.value_integer else "0"
