@@ -23,6 +23,8 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
   Resolución del error `TypeError: '<' not supported between instances of 'NewId' and 'NewId'` al agregar o editar diapositivas en cursos mediante la clave segura `_slide_sort_key`.
 - **[Guía Técnica: Paneles y Gráficos del Diplomado en Grafana](grafana_diplomado_dashboard_guide.md):**
   Consultas SQL optimizadas en PostgreSQL, configuración de paneles nativos (*Bar Chart*) y plugin *Apache ECharts*, y modelo JSON del dashboard (`dashboards/grafana_diplomado_jovenes.json`) para visualizar avance por fases y distribución nacional.
+- **[Guía Técnica: Gráficos y Dashboard del Módulo de Proyectos en Grafana](grafana_proyectos_dashboard_guide.md):**
+  Consultas SQL completas, filtros por curso/fase/estado/financiamiento, métricas KPI, avance por fases, alineación con Plan de la Patria (7T), carga de tutores, y modelo JSON exportable (`dashboards/grafana_modulo_proyectos.json`).
 
 ## Diagramas y Arquitectura
 - **[Plan de Integración CENIPA · Sistema SIRENA](diagrams/cenipa-sirena-integration.html):** Visualización interactiva y flujo de integración entre Odoo CENIPA y el sistema SIRENA.

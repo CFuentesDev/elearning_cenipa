@@ -515,3 +515,14 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-14] Auditoría Profunda y Blindaje del Módulo de Proyectos
 * Auditoría exhaustiva del subsistema de Proyectos (slide.project) en custom_quiz_elearning. Se corrigió el dominio inválido en SlideProjectDeliverable.phase_id mediante project_template_id; se blindó el control de acceso en ProjectFormController restringiendo operaciones a miembros legítimos del proyecto; se solventó la visualización y persistencia de columnas computadas (computed_sum_horizontal, computed_multiply, computed_sum_table); se corrigió el formateo regex de auto-secuencias con padding {0:02d}; y se unificó el fallback de plantillas en el reporte QWeb-PDF APA.
+
+
+## [2026-09-15] Diseño e Implementación de Gráficos y Dashboard de Grafana para Módulo de Proyectos
+* Generación completa de especificación técnica, consultas SQL en PostgreSQL transaccionales optimizadas con variables de plantilla de Grafana ($Curso, $Estado, $Fase, $FuenteFinanciamiento, $BuscarProyecto), métricas KPI, paneles Bar Chart (avance de proyectos por fases y distribución nacional), Pie/Donut Chart (Plan de la Patria 7T y fuentes de financiamiento), Stacked Bar Chart (estatus de entregables), rendimiento de tutores y matriz de auditoría. Se creó el modelo exportable context/dashboards/grafana_modulo_proyectos.json y la guía context/grafana_proyectos_dashboard_guide.md con 100% conectividad en el linter del wiki.
+
+## [2026-09-20] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-09-20] Implementación de Entrega Continua de Fases sin Prelación de Bloqueo
+* Se implementó el campo continuous_delivery_mode en slide.channel para permitir que los participantes avancen y entreguen todas las fases de sus proyectos sin depender de la aprobación secuencial previa de tutores. En el frontend se incorporó una barra selectora superior de fases en dynamic_project_form.js que permite conmutar entre Fases I a V y cargar datos concurrentemente. En el backend (project_form_controller.py), submit_deliverable valida y registra cada entregable en estado 'delivered' preservando el rigor académico y la evaluación humana por tutores sin auto-aprobación.

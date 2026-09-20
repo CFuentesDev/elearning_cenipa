@@ -1,0 +1,1245 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Indicadores Clave de Desempeño (KPIs)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#0077b6",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0077b6",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT sp.id) AS \"Total Proyectos\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Total Proyectos",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#023e8a",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#023e8a",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT scp.partner_id) AS \"Estudiantes en Proyectos\" FROM slide_project_channel_partner_rel rel INNER JOIN slide_project sp ON rel.project_id = sp.id INNER JOIN slide_channel_partner scp ON rel.channel_partner_id = scp.id INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Estudiantes en Equipos",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#d90429",
+                "value": null
+              },
+              {
+                "color": "#fb8500",
+                "value": 50
+              },
+              {
+                "color": "#386641",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 10,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(COALESCE(COUNT(CASE WHEN spd.state = 'approved' THEN 1 END)::numeric * 100.0 / NULLIF(COUNT(spd.id), 0), 0), 1) AS \"Tasa Aprobación\" FROM slide_project_deliverable spd INNER JOIN slide_project sp ON spd.project_id = sp.id INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "% Entregables Aprobados",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#2a9d8f",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#2a9d8f",
+                "value": null
+              }
+            ]
+          },
+          "unit": "currencyVED"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 14,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(sp.total_amount_current_year), 0) AS \"Presupuesto Total\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%';",
+          "refId": "A"
+        }
+      ],
+      "title": "Presupuesto Solicitado",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#e76f51",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e76f51",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 19,
+        "y": 1
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT TRIM(LOWER(sp.commune_name))) AS \"Comunas Impactadas\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' AND NULLIF(TRIM(sp.commune_name), '') IS NOT NULL;",
+          "refId": "A"
+        }
+      ],
+      "title": "Comunas Impactadas",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 7,
+      "title": "Distribución por Fases y Cobertura Territorial",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Cantidad de Proyectos",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "id": 8,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": -30
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(spp.name, 'Sin Fase Asignada') AS \"Fase\", COUNT(sp.id) AS \"Cantidad de Proyectos\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' GROUP BY spp.sequence, spp.name ORDER BY spp.sequence NULLS LAST, spp.name;",
+          "refId": "A"
+        }
+      ],
+      "title": "Avance de Proyectos por Fase de Formulación",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Cantidad de Proyectos",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "id": 9,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.85,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(UPPER(rgs.name), 'SIN ESTADO ASIGNADO') AS \"Estado\", COUNT(sp.id) AS \"Cantidad de Proyectos\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' GROUP BY rgs.name ORDER BY \"Cantidad de Proyectos\" DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Distribución Territorial Nacional (Proyectos por Estado)",
+      "type": "barchart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 10,
+      "title": "Alineación Estratégica y Fuentes de Financiamiento",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "id": 11,
+      "options": {
+        "displayLabels": [
+          "percent",
+          "value"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(cpt.name, 'No Alineado') AS \"Transformación (7T)\", COUNT(sp.id) AS \"Proyectos\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN cenipa_plan_transformation cpt ON sp.transformation_id = cpt.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' GROUP BY cpt.name ORDER BY \"Proyectos\" DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Alineación Estratégica: Plan de la Patria (7T)",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Público"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#0077b6",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Comunal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#2a9d8f",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Privado"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76f51",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mixto"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#f4a261",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "id": 12,
+      "options": {
+        "displayLabels": [
+          "percent",
+          "value"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN sp.funding_source = 'publico' THEN 'Público' WHEN sp.funding_source = 'privado' THEN 'Privado' WHEN sp.funding_source = 'comunal' THEN 'Comunal' WHEN sp.funding_source = 'mixto' THEN 'Mixto' ELSE 'No Definido' END AS \"Fuente de Financiamiento\", COUNT(sp.id) AS \"Cantidad de Proyectos\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' GROUP BY sp.funding_source ORDER BY \"Cantidad de Proyectos\" DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Fuentes de Financiamiento de los Proyectos",
+      "type": "piechart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "id": 13,
+      "title": "Evaluaciones, Entregables y Gestión Académica",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Cantidad de Entregables",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aprobados"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#386641",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entregados (En Revisión)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#0077b6",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requiere Modificación"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#e76f51",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 14,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.75,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "stacked",
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xTickLabelRotation": -30
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(spp.name, 'Fase General') AS \"Fase\", COUNT(CASE WHEN spd.state = 'approved' THEN 1 END) AS \"Aprobados\", COUNT(CASE WHEN spd.state = 'delivered' THEN 1 END) AS \"Entregados (En Revisión)\", COUNT(CASE WHEN spd.state = 'needs_modification' THEN 1 END) AS \"Requiere Modificación\" FROM slide_project_deliverable spd INNER JOIN slide_project sp ON spd.project_id = sp.id INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN slide_project_phase spp ON spd.phase_id = spp.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' GROUP BY spp.sequence, spp.name ORDER BY spp.sequence NULLS LAST, spp.name;",
+          "refId": "A"
+        }
+      ],
+      "title": "Estatus de Entregables por Fase (Apilado)",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Entregables Evaluados",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 15,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(rp.name, 'Sin Tutor Asignado') AS \"Tutor Evaluador\", COUNT(spd.id) AS \"Total Evaluaciones\", COUNT(CASE WHEN spd.state = 'approved' THEN 1 END) AS \"Aprobados\", COUNT(CASE WHEN spd.state = 'needs_modification' THEN 1 END) AS \"Con Observaciones\" FROM slide_project_deliverable spd INNER JOIN slide_project sp ON spd.project_id = sp.id INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN res_users ru ON spd.tutor_id = ru.id LEFT JOIN res_partner rp ON ru.partner_id = rp.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' AND spd.tutor_id IS NOT NULL GROUP BY rp.name ORDER BY \"Total Evaluaciones\" DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Carga y Evaluaciones Realizadas por Tutores",
+      "type": "barchart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 16,
+      "title": "Matriz Detallada de Monitoreo y Auditoría",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "P1E2281A4F236E082"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Presupuesto (Bs)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyVED"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 17,
+      "options": {
+        "footer": {
+          "countRows": true,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": true
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "ID"
+          }
+        ]
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "P1E2281A4F236E082"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sp.id AS \"ID\", sp.name AS \"Nombre del Proyecto\", COALESCE(leader_part.name, 'Sin Líder') AS \"Líder\", COALESCE(rgs.name, 'N/A') AS \"Estado\", COALESCE(spp.name, 'N/A') AS \"Fase Actual\", COALESCE(sp.funding_source, 'N/A') AS \"Financiamiento\", COALESCE(sp.total_amount_current_year, 0) AS \"Presupuesto (Bs)\", COUNT(DISTINCT rel.channel_partner_id) AS \"Total Miembros\", COUNT(DISTINCT CASE WHEN spd.state = 'approved' THEN spd.id END) AS \"Entregables Aprobados\", COUNT(DISTINCT spd.id) AS \"Total Entregables\", TO_CHAR(sp.create_date, 'DD/MM/YYYY') AS \"Fecha Creación\" FROM slide_project sp INNER JOIN slide_channel sc ON sp.channel_id = sc.id LEFT JOIN slide_channel_partner leader_scp ON sp.leader_id = leader_scp.id LEFT JOIN res_partner leader_part ON leader_scp.partner_id = leader_part.id LEFT JOIN res_country_state rgs ON sp.state_id = rgs.id LEFT JOIN slide_project_phase spp ON sp.phase_id = spp.id LEFT JOIN slide_project_channel_partner_rel rel ON sp.id = rel.project_id LEFT JOIN slide_project_deliverable spd ON sp.id = spd.project_id WHERE sc.name IN ($Curso) AND (rgs.name IN ($Estado) OR 'Todos' IN ($Estado)) AND (spp.name IN ($Fase) OR 'Todas' IN ($Fase)) AND (sp.funding_source IN ($FuenteFinanciamiento) OR 'Todas' IN ($FuenteFinanciamiento)) AND sp.name ILIKE '%${BuscarProyecto}%' GROUP BY sp.id, sp.name, leader_part.name, rgs.name, spp.name, sp.funding_source, sp.total_amount_current_year, sp.create_date ORDER BY sp.id DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Matriz de Seguimiento Individual de Proyectos",
+      "type": "table"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "cenipa",
+    "odoo",
+    "proyectos",
+    "elearning"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "Diplomado de la Pesca y Acuicultura para Jóvenes",
+          "value": "Diplomado de la Pesca y Acuicultura para Jóvenes"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "P1E2281A4F236E082"
+        },
+        "definition": "SELECT name FROM slide_channel WHERE active = true ORDER BY name;",
+        "description": "Filtro por Curso / Diplomado",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Curso",
+        "multi": true,
+        "name": "Curso",
+        "options": [],
+        "query": "SELECT name FROM slide_channel WHERE active = true ORDER BY name;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Todos",
+          "value": "Todos"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "P1E2281A4F236E082"
+        },
+        "definition": "SELECT 'Todos' AS __text, 'Todos' AS __value UNION ALL SELECT name, name FROM res_country_state WHERE country_id = (SELECT id FROM res_country WHERE code = 'VE') ORDER BY __text;",
+        "description": "Filtro por Estado Territorial",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Estado",
+        "multi": true,
+        "name": "Estado",
+        "options": [],
+        "query": "SELECT 'Todos' AS __text, 'Todos' AS __value UNION ALL SELECT name, name FROM res_country_state WHERE country_id = (SELECT id FROM res_country WHERE code = 'VE') ORDER BY __text;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Todas",
+          "value": "Todas"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "P1E2281A4F236E082"
+        },
+        "definition": "SELECT 'Todas' AS __text, 'Todas' AS __value UNION ALL SELECT DISTINCT name, name FROM slide_project_phase ORDER BY __text;",
+        "description": "Filtro por Fase de Formulación",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Fase",
+        "multi": true,
+        "name": "Fase",
+        "options": [],
+        "query": "SELECT 'Todas' AS __text, 'Todas' AS __value UNION ALL SELECT DISTINCT name, name FROM slide_project_phase ORDER BY __text;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Todas",
+          "value": "Todas"
+        },
+        "description": "Filtro por Fuente de Financiamiento",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Financiamiento",
+        "name": "FuenteFinanciamiento",
+        "options": [
+          {
+            "selected": true,
+            "text": "Todas",
+            "value": "Todas"
+          },
+          {
+            "selected": false,
+            "text": "Público",
+            "value": "publico"
+          },
+          {
+            "selected": false,
+            "text": "Privado",
+            "value": "privado"
+          },
+          {
+            "selected": false,
+            "text": "Comunal",
+            "value": "comunal"
+          },
+          {
+            "selected": false,
+            "text": "Mixto",
+            "value": "mixto"
+          }
+        ],
+        "query": "Todas, publico, privado, comunal, mixto",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "description": "Búsqueda por nombre de proyecto",
+        "hide": 0,
+        "label": "Buscar Proyecto",
+        "name": "BuscarProyecto",
+        "options": [],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h"
+    ]
+  },
+  "timezone": "browser",
+  "title": "CENIPA · Monitoreo y Gestión del Módulo de Proyectos",
+  "uid": "cenipa_modulo_proyectos",
+  "version": 1,
+  "weekStart": ""
+}

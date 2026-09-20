@@ -51,6 +51,12 @@ class SlideChannel(models.Model):
         help='Plantilla de campos dinámicos que se usará cuando los participantes creen un proyecto en este curso.'
     )
 
+    continuous_delivery_mode = fields.Boolean(
+        string="Habilitar Entrega Continua de Fases",
+        default=True,
+        help="Permite a los participantes cargar y entregar todas las fases del proyecto sin esperar la aprobación previa del tutor entre fases."
+    )
+
     academic_hours = fields.Integer(
         string="Horas Académicas",
         default=0,

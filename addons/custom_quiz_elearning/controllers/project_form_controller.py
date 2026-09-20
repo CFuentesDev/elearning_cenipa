@@ -260,6 +260,23 @@ class ProjectFormController(http.Controller):
         if deliverable:
             deliverable_state = deliverable.state
 
+        # Listado de todas las fases de la plantilla para la navegación continua
+        phases_status = []
+        for ph in template.phase_ids.sorted(key=lambda p: p.sequence):
+            deliv = request.env['slide.project.deliverable'].sudo().search([
+                ('project_id', '=', project.id),
+                ('phase_id', '=', ph.id)
+            ], limit=1)
+            phases_status.append({
+                'id': ph.id,
+                'name': ph.name,
+                'sequence': ph.sequence,
+                'state': deliv.state if deliv else 'draft',
+                'is_current': ph.id == phase.id
+            })
+
+        continuous_mode = bool(project.channel_id.continuous_delivery_mode)
+
         return {
             'schema': schema,
             'values': values,
@@ -267,7 +284,10 @@ class ProjectFormController(http.Controller):
             'composite_values': composite_values,
             'composite_feedback': composite_feedback,
             'phase_name': phase.name,
-            'deliverable_state': deliverable_state
+            'phase_id': phase.id,
+            'deliverable_state': deliverable_state,
+            'continuous_mode': continuous_mode,
+            'phases_status': phases_status
         }
 
     @http.route('/project/form/submit', type='json', auth='user', website=True)
@@ -477,7 +497,7 @@ class ProjectFormController(http.Controller):
         return {'success': True}
 
     @http.route('/project/form/deliver', type='json', auth='user', website=True)
-    def submit_deliverable(self, project_id):
+    def submit_deliverable(self, project_id, phase_id=None):
         project = request.env['slide.project'].sudo().browse(int(project_id))
         if not project.exists():
             return {'success': False, 'error': 'Proyecto no encontrado'}
@@ -486,9 +506,13 @@ class ProjectFormController(http.Controller):
         if not has_access:
             return {'success': False, 'error': err_msg}
 
-        phase = project.phase_id
-        if not phase:
-            return {'success': False, 'error': 'El proyecto no tiene una fase activa'}
+        if phase_id:
+            phase = request.env['slide.project.phase'].sudo().browse(int(phase_id))
+        else:
+            phase = project.phase_id
+
+        if not phase or not phase.exists():
+            return {'success': False, 'error': 'El proyecto no tiene una fase activa válida'}
             
         existing = request.env['slide.project.deliverable'].sudo().search([
             ('project_id', '=', project.id),
@@ -599,8 +623,29 @@ class ProjectFormController(http.Controller):
                 'author_id': request.env.user.id
             })
             deliverable.sudo()._compute_filtered_values()
+
+        # En modo continuo, avanzar el puntero del proyecto a la siguiente fase si la fase entregada era la actual
+        next_phase_id = False
+        if project.channel_id.continuous_delivery_mode:
+            template = project.form_template_id or project.channel_id.project_template_id
+            if template:
+                phases = template.phase_ids.sorted(key=lambda p: p.sequence)
+                for i, ph in enumerate(phases):
+                    if ph.id == phase.id and i + 1 < len(phases):
+                        next_phase = phases[i + 1]
+                        next_phase_id = next_phase.id
+                        if project.phase_id.id == phase.id:
+                            project.sudo().write({'phase_id': next_phase.id})
+                        break
             
-        return {'success': True}
+        return {
+            'success': True,
+            'state': 'delivered',
+            'phase_id': phase.id,
+            'phase_name': phase.name,
+            'next_phase_id': next_phase_id,
+            'message': '¡Fase enviada a revisión con éxito!'
+        }
 
     @http.route('/project/native/options', type='json', auth='user', website=True)
     def get_native_options(self, model, domain=None):

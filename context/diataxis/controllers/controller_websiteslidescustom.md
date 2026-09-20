@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: WebsiteSlidesCustom"
 type: reference
-date: 2026-09-14
+date: 2026-09-20
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---

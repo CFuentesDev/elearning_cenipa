@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: SlideChannel"
 type: reference
-date: 2026-09-14
+date: 2026-09-20
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -22,6 +22,7 @@ Modelo ORM Odoo
 | `project_phase_ids` | `Many2many` | No | Fases del Proyecto Dummy |
 | `custom_has_pending_request` | `Boolean` | No | Tiene solicitud pendiente |
 | `project_template_id` | `Many2one` | No | Plantilla de Formulario Dinámico |
+| `continuous_delivery_mode` | `Boolean` | No | Habilitar Entrega Continua de Fases |
 | `academic_hours` | `Integer` | No | Horas Académicas |
 
 

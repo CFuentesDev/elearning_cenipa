@@ -137,16 +137,21 @@ graph TD
 ## 3. Flujo Operativo y Evaluación por Tutores
 
 1. **Carga y Modificación por Estudiantes:**
-   - A través de la vista web interactiva (componentes OWL en `website_slides_project.xml` y `dynamic_project_form.js`), el líder o los participantes guardan borradores y entregan su formulario para la fase activa.
+   - A través de la vista web interactiva (componentes OWL en `website_slides_project.xml` y `dynamic_project_form.js`), el líder o los participantes guardan borradores y entregan su formulario para la fase activa o cualquier fase habilitada.
 2. **Generación de Entregable (`slide.project.deliverable`):**
-   - Se crea un registro de entregable vinculado a la fase, congelando las respuestas simples (`form_value_ids`) y filas de tablas (`composite_row_ids`).
-3. **Revisión y Feedback por Tutores:**
-   - Los tutores evalúan línea por línea (`is_approved`). Si alguna línea no es aprobada, es mandatorio agregar un `tutor_comment` explicativo.
-   - El estado del entregable pasa a:
-     - `approved`: Todas las filas/campos aprobados.
-     - `needs_modification`: Requiere corrección por parte del equipo.
-4. **Desbloqueo Automático de Siguiente Fase:**
-   - Al marcar el entregable como `approved`, el método `write` de `slide.project.deliverable` avanza automáticamente el campo `phase_id` del proyecto a la siguiente fase según la secuencia de la plantilla.
+   - Se crea un registro de entregable vinculado a la fase, congelando las respuestas simples (`form_value_ids`), filas de tablas (`composite_row_ids`) y generando el comprobante en formato PDF.
+   - El estado del entregable pasa formalmente a `delivered` (Entregado / En Revisión).
+3. **Modo de Entrega Continua (`continuous_delivery_mode`):**
+   - Para evitar cuellos de botella por falta temporal de tutores, el curso puede activar `continuous_delivery_mode = True` en `slide.channel`.
+   - **Navegación Abierta de Fases:** Se habilita un selector superior interactivo (`phase-navigation-bar`) en el componente OWL que permite a los estudiantes conmutar entre las Fases I a V, cargar datos y guardar borradores de todas en paralelo.
+   - **Sin Auto-Aprobación (Preservación del Rigor):** Al entregar cada fase, el entregable queda estrictamente en `delivered` (nunca `approved`). El sistema NO bloquea el avance; el estudiante puede continuar inmediatamente a la siguiente fase y entregarla.
+4. **Revisión y Feedback por Tutores:**
+   - Los tutores o evaluadores ingresan al backend y revisan campo por campo (`is_approved`). Si alguna línea no es aprobada, es mandatorio agregar un `tutor_comment` explicativo.
+   - El veredicto del tutor define el estado final:
+     - `approved`: Todas las filas/campos aprobados por evaluación humana.
+     - `needs_modification`: Requiere corrección por parte del equipo, reactivando la edición en el portal del estudiante.
+5. **Desbloqueo Secuencial Tradicional:**
+   - En modo estándar (sin entrega continua), al marcar el entregable como `approved`, el método `write` de `slide.project.deliverable` avanza automáticamente el campo `phase_id` del proyecto a la siguiente fase.
 
 ---
 

@@ -40,6 +40,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 compositeValues: {},
                 compositeFeedback: {},
                 phaseName: '',
+                selectedPhaseId: this.props.phaseId || null,
+                phasesStatus: [],
+                continuousMode: false,
                 deliverableState: false,
                 isReadonly: false,
                 showFeedback: false,
@@ -55,11 +58,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             });
         }
 
-        async loadSchema() {
+        async loadSchema(targetPhaseId) {
+            this.state.loading = true;
+            this.state.error = null;
             try {
                 const rpcParams = { project_id: this.props.projectId };
-                if (this.props.phaseId) {
-                    rpcParams.phase_id = this.props.phaseId;
+                const phaseToLoad = targetPhaseId || this.state.selectedPhaseId || this.props.phaseId;
+                if (phaseToLoad) {
+                    rpcParams.phase_id = phaseToLoad;
                 }
                 const result = await ajax.rpc('/project/form/schema', rpcParams);
 
@@ -67,17 +73,19 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.error = result.error;
                 } else {
                     this.state.schema = result.schema || [];
-                    if (this.state.schema.length > 0 && !this.state.activeTab) {
-                        this.state.activeTab = this.state.schema[0].tab || 'General';
-                    }
+                    this.state.activeTab = (this.state.schema.length > 0) ? (this.state.schema[0].tab || 'General') : '';
                     this.state.values = result.values || {};
                     this.state.feedback = result.feedback || {};
                     this.state.compositeValues = result.composite_values || {};
                     this.state.compositeFeedback = result.composite_feedback || {};
                     this.state.phaseName = result.phase_name || '';
+                    this.state.selectedPhaseId = result.phase_id || (this.props.phaseId || null);
+                    this.state.phasesStatus = result.phases_status || [];
+                    this.state.continuousMode = !!result.continuous_mode;
                     this.state.deliverableState = result.deliverable_state || false;
                     this.state.isReadonly = ['delivered'].includes(this.state.deliverableState);
                     this.state.showFeedback = ['approved', 'needs_modification', 'rejected'].includes(this.state.deliverableState);
+                    this.state.isDirty = false;
                     
                     if (this.state.schema) {
                         this.state.schema.filter(f => f.type === 'composite').forEach(f => {
@@ -91,6 +99,16 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             } finally {
                 this.state.loading = false;
             }
+        }
+
+        async switchPhase(phaseId) {
+            if (this.state.selectedPhaseId === phaseId) return;
+            if (this.state.isDirty) {
+                if (!confirm("Tienes cambios sin guardar en esta fase. Si cambias de fase sin guardar, dichos cambios se perderán. ¿Deseas continuar?")) {
+                    return;
+                }
+            }
+            await this.loadSchema(phaseId);
         }
 
         get tabs() {
@@ -335,7 +353,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         async submitDeliverable() {
-            if (!confirm("¿Estás seguro de enviar esta fase a revisión? Una vez enviada, no podrás modificar los datos hasta que el tutor la evalúe.")) {
+            if (!confirm("¿Estás seguro de enviar esta fase a revisión? Una vez enviada, quedará registrada y podrás continuar cargando las siguientes fases.")) {
                 return;
             }
             this.state.saving = true;
@@ -392,19 +410,36 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
 
                 // Then, submit the deliverable
-                const deliverResult = await ajax.rpc('/project/form/deliver', {
+                const deliverParams = {
                     project_id: this.props.projectId
-                });
+                };
+                if (this.state.selectedPhaseId) {
+                    deliverParams.phase_id = this.state.selectedPhaseId;
+                }
+                const deliverResult = await ajax.rpc('/project/form/deliver', deliverParams);
 
                 if (deliverResult.success) {
-                    this.state.successMessage = "¡Fase enviada a revisión exitosamente!";
+                    this.state.successMessage = deliverResult.message || "¡Fase enviada a revisión exitosamente!";
                     this.state.deliverableState = 'delivered';
                     this.state.isReadonly = true;
                     this.state.showFeedback = false;
-                    setTimeout(() => {
+                    this.state.isDirty = false;
+
+                    // Actualizar estado de la fase en el selector
+                    if (this.state.phasesStatus && this.state.selectedPhaseId) {
+                        const curPhase = this.state.phasesStatus.find(p => p.id === this.state.selectedPhaseId);
+                        if (curPhase) curPhase.state = 'delivered';
+                    }
+
+                    const nextPhaseId = deliverResult.next_phase_id;
+                    setTimeout(async () => {
                         this.state.successMessage = null;
-                        window.location.reload();
-                    }, 2000);
+                        if (this.state.continuousMode && nextPhaseId) {
+                            await this.loadSchema(nextPhaseId);
+                        } else {
+                            window.location.reload();
+                        }
+                    }, 1800);
                 } else {
                     this.state.error = formatErrorMessage(deliverResult.error || "Error al enviar la fase a revisión.");
                 }
@@ -913,6 +948,39 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     <t t-esc="state.phaseName"/>
                 </h3>
             </div>
+
+            <!-- Selector de Fases / Barra de Navegación Continua -->
+            <div t-if="state.phasesStatus and state.phasesStatus.length > 1" class="phase-navigation-bar mb-4 p-3 bg-light rounded border shadow-sm">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-uppercase font-weight-bold text-muted small">
+                        <i class="fa fa-tasks mr-1"></i> Fases del Proyecto:
+                    </span>
+                    <span t-if="state.continuousMode" class="badge badge-info font-weight-normal py-1 px-2">
+                        <i class="fa fa-bolt mr-1"></i> Entrega Continua Habilitada
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap" style="gap: 8px;">
+                    <t t-foreach="state.phasesStatus" t-as="phaseItem" t-key="phaseItem.id">
+                        <button type="button"
+                                t-attf-class="btn btn-sm d-flex align-items-center py-2 px-3 #{phaseItem.id === state.selectedPhaseId ? 'btn-primary shadow-sm font-weight-bold' : 'btn-outline-secondary bg-white'}"
+                                t-on-click="() => this.switchPhase(phaseItem.id)">
+                            <span><t t-esc="phaseItem.name"/></span>
+                            <t t-if="phaseItem.state === 'approved'">
+                                <span class="badge badge-success ml-2" title="Aprobado"><i class="fa fa-check"></i></span>
+                            </t>
+                            <t t-elif="phaseItem.state === 'delivered'">
+                                <span class="badge badge-info ml-2" title="Entregado (En Revisión)"><i class="fa fa-clock-o"></i></span>
+                            </t>
+                            <t t-elif="phaseItem.state === 'needs_modification'">
+                                <span class="badge badge-warning ml-2 text-dark" title="Requiere Modificación"><i class="fa fa-exclamation-triangle"></i></span>
+                            </t>
+                            <t t-elif="phaseItem.state === 'draft'">
+                                <span class="badge badge-light text-muted ml-2 border" title="Borrador / Sin Entregar"><i class="fa fa-pencil"></i></span>
+                            </t>
+                        </button>
+                    </t>
+                </div>
+            </div>
             
             <div t-if="state.loading" class="text-center p-5 loading-container">
                 <div class="spinner-grow text-primary mb-3" role="status"></div>
@@ -930,10 +998,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 </div>
                 
                 <!-- Delivered (En Revisión) -->
-                <div t-if="state.deliverableState === 'delivered'" class="alert alert-warning shadow-sm border-0 d-flex align-items-center mb-4">
+                <div t-if="state.deliverableState === 'delivered'" class="alert alert-info shadow-sm border-0 d-flex align-items-center mb-4" style="background-color: #e8f4f8; color: #0c5460; border-left: 5px solid #17a2b8 !important;">
                     <i class="fa fa-clock-o fa-2x mr-3"></i>
                     <div>
-                        <strong>Fase en Revisión:</strong> Este formulario ya fue enviado y actualmente está siendo evaluado por el tutor.
+                        <strong>Fase Entregada (En Revisión):</strong> Este formulario ya fue enviado formalmente y se encuentra en espera de revisión por el tutor.
+                        <span t-if="state.continuousMode" class="d-block text-info mt-1 font-weight-bold">
+                            <i class="fa fa-arrow-circle-right mr-1"></i> Puedes continuar cargando y entregando las demás fases del proyecto arriba.
+                        </span>
                     </div>
                 </div>
 

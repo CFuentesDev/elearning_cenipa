@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.video.interaction"
 type: reference
-date: 2026-09-14
+date: 2026-09-20
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---

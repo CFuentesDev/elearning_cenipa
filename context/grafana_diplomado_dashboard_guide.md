@@ -157,3 +157,10 @@ ORDER BY "Estado" DESC;
 - **Show value:** `Always`
 - **Color mode:** `By value` / `Palette Classic`
 - **Bar Width:** `0.85`
+
+---
+
+## 5. Documentos Relacionados
+- [Guía Técnica: Gráficos y Dashboard del Módulo de Proyectos en Grafana](grafana_proyectos_dashboard_guide.md)
+- [Índice General de Documentación](index.md)
+
