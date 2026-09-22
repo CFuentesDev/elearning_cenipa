@@ -57,3 +57,11 @@ Referencias de implementación: [despliegue de Odoo 15](https://www.odoo.com/doc
 Validación local realizada antes de retirar el CAPTCHA: instalación y actualización de ambos módulos; 9 pruebas Odoo y 14 pruebas Python/HTTP aprobadas; `nginx -t`, configuración Compose y arranque con la configuración del repositorio aprobados. Las pruebas usaron una base desechable, no la base de producción.
 
 Después de retirar el CAPTCHA, reinicie Odoo y actualice `web_drivers` con el procedimiento anterior para eliminar también las vistas de verificación de una base ya instalada.
+
+## Comprobación de disponibilidad del proxy
+
+Configure el chequeo del proxy existente como **GET /healthz** sobre HTTP al puerto **9069**. Nginx consulta el login de Odoo y conserva los errores del upstream, por lo que este endpoint comprueba ambos servicios. Por ejemplo, en HAProxy: `option httpchk GET /healthz`.
+
+Como compatibilidad con el chequeo anterior, únicamente el peer TCP `172.17.88.13` puede recibir 200 para `OPTIONS / HTTP/1.0` sin Host ni cabeceras de cliente reenviadas. Este chequeo antiguo sólo verifica Nginx; OPTIONS continúa bloqueado para las solicitudes normales. Tras cambiar el proxy a GET /healthz, puede retirar esta excepción.
+
+El log ahora conserva el método y la ruta originales (sin parámetros), además del estado del upstream. Antes, una redirección interna a la página de error podía registrar `GET /_errors/error.html` aunque la solicitud original fuera OPTIONS.

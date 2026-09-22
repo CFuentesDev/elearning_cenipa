@@ -26,6 +26,12 @@ class SecurityHTTPTest(unittest.TestCase):
             with self.subTest(method=method):
                 self.assertEqual(self.fetch('/web/login', method).status, 405)
 
+    def test_health_probe(self):
+        self.assertEqual(self.fetch('/healthz').status, 200)
+        for method in ('POST', 'OPTIONS', 'TRACE'):
+            with self.subTest(method=method):
+                self.assertEqual(self.fetch('/healthz', method).status, 405)
+
     def test_sensitive_routes(self):
         for path in ('/web/database/manager', '/xmlrpc/2/common', '/jsonrpc', '/web_drivers/static/test.xml', '/.env'):
             with self.subTest(path=path):
