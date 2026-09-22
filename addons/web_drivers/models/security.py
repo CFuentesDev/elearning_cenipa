@@ -7,8 +7,11 @@ from odoo.http import request, Response
 
 def local_admin_request():
     # Nginx overwrites this header; Odoo has no published host ports.
-    return (request.httprequest.headers.get('X-Cenipa-Admin-Network') == '1'
-            or request.httprequest.remote_addr in ('127.0.0.1', '::1'))
+    marker = request.httprequest.headers.get('X-Cenipa-Admin-Network')
+    if marker is not None:
+        return marker == '1'
+    # Direct loopback callbacks (e.g. PDF rendering) have no proxy marker.
+    return request.httprequest.remote_addr in ('127.0.0.1', '::1')
 
 
 class ResUsers(models.Model):

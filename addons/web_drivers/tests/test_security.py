@@ -42,3 +42,11 @@ class SecurityTest(common.TransactionCase):
         state = self.env['res.country.state'].search([('country_id', '!=', country.id)], limit=1)
         with self.assertRaises(ValueError):
             validate_model_values(self.env, 'res.users', {'custom_country_id': country.id, 'custom_state_id': state.id})
+
+    def test_public_proxy_marker_overrides_loopback(self):
+        fake = SimpleNamespace(httprequest=SimpleNamespace(remote_addr='127.0.0.1', headers={'X-Cenipa-Admin-Network': '0'}))
+        with patch.object(security, 'request', fake):
+            self.assertFalse(security.local_admin_request())
+        fake.httprequest.headers = {}
+        with patch.object(security, 'request', fake):
+            self.assertTrue(security.local_admin_request())
