@@ -25,6 +25,8 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
   Consultas SQL optimizadas en PostgreSQL, configuración de paneles nativos (*Bar Chart*) y plugin *Apache ECharts*, y modelo JSON del dashboard (`dashboards/grafana_diplomado_jovenes.json`) para visualizar avance por fases y distribución nacional.
 - **[Guía Técnica: Gráficos y Dashboard del Módulo de Proyectos en Grafana](grafana_proyectos_dashboard_guide.md):**
   Consultas SQL completas, filtros por curso/fase/estado/financiamiento, métricas KPI, avance por fases, alineación con Plan de la Patria (7T), carga de tutores, y modelo JSON exportable (`dashboards/grafana_modulo_proyectos.json`).
+- **[Diagnóstico y Solución: Error Nginx 'No se pudo completar la solicitud'](troubleshooting_nginx_solicitud_no_disponible.md):**
+  Diagnóstico de causas de intercepción HTTP, desbloqueo de acceso `/web`, calibración de rate limits y configuración de subredes de proxies de confianza.
 
 ## Diagramas y Arquitectura
 - **[Plan de Integración CENIPA · Sistema SIRENA](diagrams/cenipa-sirena-integration.html):** Visualización interactiva y flujo de integración entre Odoo CENIPA y el sistema SIRENA.

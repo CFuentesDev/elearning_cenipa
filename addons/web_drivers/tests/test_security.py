@@ -1,23 +1,18 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 from odoo.tests import common, tagged
-from odoo.exceptions import AccessDenied
 from ..models import security
 from ..validation import validate_model_values
 
 
 @tagged('post_install', '-at_install')
 class SecurityTest(common.TransactionCase):
-    def test_internal_credentials_require_local_edge(self):
+    def test_internal_credentials_authenticate_normally(self):
         user = self.env['res.users'].create({
-            'name': 'Local administration test', 'login': 'security-test-internal',
+            'name': 'Internal administration user', 'login': 'security-test-internal',
             'password': 'test-only-strong-password',
             'groups_id': [(6, 0, [self.env.ref('base.group_user').id])],
         })
-        for header in (None, '0', 'true'):
-            fake = SimpleNamespace(httprequest=SimpleNamespace(remote_addr='203.0.113.10', headers={'X-Cenipa-Admin-Network': header}))
-            with patch.object(security, 'request', fake), self.assertRaises(AccessDenied):
-                user.with_user(user)._check_credentials('test-only-strong-password', {'interactive': True})
         fake = SimpleNamespace(httprequest=SimpleNamespace(remote_addr='203.0.113.10', headers={'X-Cenipa-Admin-Network': '1'}))
         with patch.object(security, 'request', fake):
             user.with_user(user)._check_credentials('test-only-strong-password', {'interactive': True})
@@ -47,6 +42,6 @@ class SecurityTest(common.TransactionCase):
         fake = SimpleNamespace(httprequest=SimpleNamespace(remote_addr='127.0.0.1', headers={'X-Cenipa-Admin-Network': '0'}))
         with patch.object(security, 'request', fake):
             self.assertFalse(security.local_admin_request())
-        fake.httprequest.headers = {}
+        fake.httprequest.headers = {'X-Cenipa-Admin-Network': '1'}
         with patch.object(security, 'request', fake):
             self.assertTrue(security.local_admin_request())

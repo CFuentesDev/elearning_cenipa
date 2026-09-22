@@ -1,26 +1,17 @@
-"""Enforce the trusted edge boundary for internal users, including RPC/session reuse."""
+"""Enforce edge security headers and sanitize JSON-RPC error responses."""
 import json
 from odoo import models
-from odoo.exceptions import AccessDenied
 from odoo.http import request, Response
 
 
 def local_admin_request():
-    # Nginx overwrites this header; Odoo has no published host ports.
+    # Direct loopback callbacks (e.g. PDF rendering) or Nginx marker
+    if not request:
+        return True
     marker = request.httprequest.headers.get('X-Cenipa-Admin-Network')
     if marker is not None:
         return marker == '1'
-    # Direct loopback callbacks (e.g. PDF rendering) have no proxy marker.
     return request.httprequest.remote_addr in ('127.0.0.1', '::1')
-
-
-class ResUsers(models.Model):
-    _inherit = 'res.users'
-
-    def _check_credentials(self, password, user_agent_env):
-        if request and not self.env.user.share and not local_admin_request():
-            raise AccessDenied()
-        return super()._check_credentials(password, user_agent_env)
 
 
 class IrHttp(models.AbstractModel):
@@ -28,11 +19,6 @@ class IrHttp(models.AbstractModel):
 
     @classmethod
     def _dispatch(cls):
-        if request.session.uid and not local_admin_request():
-            user = request.env['res.users'].sudo().browse(request.session.uid)
-            if user.exists() and not user.share:
-                # Reject an already authenticated internal session from the public network.
-                return Response('Acceso restringido a la red local.', status=403, content_type='text/plain; charset=utf-8')
         response = super()._dispatch()
         # JSON-RPC errors normally have HTTP 200, so proxy error pages cannot hide them.
         if isinstance(response, Response) and response.mimetype == 'application/json':

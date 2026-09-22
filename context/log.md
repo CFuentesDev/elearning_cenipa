@@ -533,3 +533,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-22] Corrección UndefinedColumn en slide_project_deliverable.project_template_id
 * Se eliminó el parámetro store=True en el campo project_template_id del modelo slide.project.deliverable (addons/custom_quiz_elearning/models/slide_project.py). Al ser un campo relacional para filtrado en memoria (domain de fases), no requiere persistencia física en PostgreSQL, eliminando la excepción psycopg2.errors.UndefinedColumn sin necesidad de alterar el esquema de base de datos.
+
+
+## [2026-09-22] Desbloqueo de acceso /web y calibración de Nginx en Plataforma Educativa
+* Se eliminó la restricción arbitraria en config/nginx/nginx.conf que forzaba status 403 en /web y /web/session/authenticate desde plataformaeducativa.cenipa.gob.ve.\n* Se configuraron los rangos de proxies de confianza (127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) en config/nginx/trusted-proxies.conf para extraer la IP real de clientes desde X-Forwarded-For.\n* Se calibró el Rate Limiting a 20r/m con burst=10 en rutas de autenticación para evitar bloqueos por reintentos legítimos.\n* En addons/web_drivers/models/security.py se removió la expulsión arbitraria de usuarios internos en _check_credentials y _dispatch, manteniendo la sanitización de trazas JSON-RPC.\n* Se actualizaron los tests unitarios y HTTP en addons/web_drivers/tests/test_security.py, tests/test_security_http.py y tests/test_session_boundary.py.
