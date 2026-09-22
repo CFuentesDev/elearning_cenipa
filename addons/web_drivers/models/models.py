@@ -4,6 +4,7 @@ from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 from odoo.http import request
 import re
+from ..validation import validate_model_values
 
 
 # class web_drivers(models.Model):
@@ -220,6 +221,12 @@ class ResUsers(models.Model):
                     except ValueError:
                         pass 
                         
+        try:
+            validate_model_values(self.env, 'res.users', {
+                k: v for k, v in values.items() if self._fields.get(k) and self._fields[k].type not in ('many2many', 'one2many')
+            })
+        except ValueError as error:
+            raise ValidationError(str(error)) from None
         return super(ResUsers, self)._signup_create_user(values)
 
 

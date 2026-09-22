@@ -1,22 +1,32 @@
-version: '3.1'
 services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: always
+    depends_on:
+      - web
+    ports:
+      - "9069:80"
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/nginx/snippets:/etc/nginx/snippets:ro
+      - ./config/nginx/admin-networks.conf:/etc/nginx/admin-networks.conf:ro
+      - ./config/nginx/errors:/usr/share/nginx/html/_errors:ro
   web:
-    image: odoo:15.0
+    image: ${ODOO_IMAGE:-odoo:15.0}
     depends_on:
       - db
     restart: always
-    ports:
-      - "9069:8069"
-      - "9072:8072"
-    entrypoint: "/usr/bin/odoo -c /etc/odoo/odoo.conf -r ${DB_USER} -w ${DB_PASSWORD} --no-database-list"
-    env_file:
-      - .env
+    expose:
+      - "8069"
+      - "8072"
+    entrypoint: ["python3", "/opt/cenipa/start-odoo.py"]
     environment:
       - HOST=db
-      - USER=${DB_USER}
-      - PASSWORD=${DB_PASSWORD}
+      - USER=${DB_USER:?Set DB_USER in .env}
+      - PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
-      - ./config:/etc/odoo
+      - ./scripts/start-odoo.py:/opt/cenipa/start-odoo.py:ro
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
       - ./addons:/mnt/extra-addons
       - ./addons-customize:/mnt/extra-addons-customize
       - ./odoo.log:/var/log/odoo/odoo-server.log
@@ -28,8 +38,6 @@ services:
     command: postgres -c 'max_connections=200'
     volumes:
       - ./pg-data:/var/lib/postgresql/data
-    ports:
-      - "5555:5432"
     environment:
       - POSTGRES_DB=postgres
       - POSTGRES_PASSWORD=${DB_PASSWORD}

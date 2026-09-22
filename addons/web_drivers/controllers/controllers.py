@@ -6,7 +6,13 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.http import request
 from odoo.exceptions import ValidationError
 
+import re
+from ..validation import validate_model_values
+
 from datetime import date
+import re
+from ..validation import validate_model_values
+
 from datetime import datetime
 
 class MyController(http.Controller):
@@ -40,6 +46,28 @@ class MyController(http.Controller):
 
 
 class AuthSignupHomeVat(AuthSignupHome):
+    @http.route()
+    def web_login(self, redirect=None, **kw):
+        if request.httprequest.method == 'POST':
+            login = kw.get('login', '')
+            password = kw.get('password', '')
+            if not isinstance(login, str) or not 1 <= len(login) <= 254 or not isinstance(password, str) or not 1 <= len(password) <= 1024:
+                values = self.get_auth_signup_qcontext()
+                values['error'] = 'Introduzca un usuario y una contraseña válidos.'
+                return request.render('web.login', values)
+        return super().web_login(redirect=redirect, **kw)
+
+    @http.route()
+    def web_auth_reset_password(self, *args, **kw):
+        if request.httprequest.method == 'POST':
+            values = self.get_auth_signup_qcontext()
+            try:
+                validate_model_values(request.env, 'res.users', {k: v for k, v in kw.items() if k in ('login', 'password', 'confirm_password')})
+            except ValueError as error:
+                values['error'] = str(error)
+                return request.render('auth_signup.reset_password', values)
+        return super().web_auth_reset_password(*args, **kw)
+
     def _prepare_signup_values(self, qcontext):
         values = super(AuthSignupHomeVat, self)._prepare_signup_values(qcontext)
 
@@ -80,7 +108,13 @@ class AuthSignupHomeVat(AuthSignupHome):
         
         # 1. Validar duplicados de Cédula y Teléfono MANUALMENTE antes de molestar a la base de datos
         if request.httprequest.method == "POST":
-            import re
+            try:
+                validate_model_values(request.env, 'res.users', {
+                    key: value for key, value in kw.items()
+                    if key in request.env['res.users']._fields or key in ('password', 'confirm_password')
+                })
+            except ValueError as error:
+                qcontext['error'] = str(error)
             vat_clean = re.sub(r'[\s\.]', '', kw.get("vat") or '')
             phone_clean = re.sub(r'[\s\.]', '', kw.get("phone") or '')
             

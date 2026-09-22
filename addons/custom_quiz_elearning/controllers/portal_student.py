@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 import base64
 import json
+import logging
+from odoo.addons.web_drivers.validation import validate_model_values
+
+_logger = logging.getLogger(__name__)
 from odoo import http, fields, _
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -208,176 +212,198 @@ class CenipaStudentPortal(CustomerPortal):
         user = request.env.user
         
         try:
-            first_name = (post.get('cenipa_first_name') or '').strip()
-            middle_name = (post.get('cenipa_middle_name') or '').strip()
-            last_name = (post.get('cenipa_last_name') or '').strip()
-            second_last_name = (post.get('cenipa_second_last_name') or '').strip()
+            with request.env.cr.savepoint():
+                user_vals = {}
+                first_name = (post.get('cenipa_first_name') or '').strip()
+                middle_name = (post.get('cenipa_middle_name') or '').strip()
+                last_name = (post.get('cenipa_last_name') or '').strip()
+                second_last_name = (post.get('cenipa_second_last_name') or '').strip()
 
-            full_name = " ".join(filter(None, [first_name, middle_name, last_name, second_last_name]))
-            if not full_name:
-                full_name = post.get('name', partner.name)
+                full_name = " ".join(filter(None, [first_name, middle_name, last_name, second_last_name]))
+                if not full_name:
+                    full_name = post.get('name', partner.name)
 
-            selected_entity = post.get('cenipa_ente_adscripcion') or post.get('user_entity_sel') or partner.cenipa_ente_adscripcion
+                selected_entity = post.get('cenipa_ente_adscripcion') or post.get('user_entity_sel') or partner.cenipa_ente_adscripcion
 
-            write_vals = {
-                'name': full_name,
-                'cenipa_first_name': first_name,
-                'cenipa_middle_name': middle_name,
-                'cenipa_last_name': last_name,
-                'cenipa_second_last_name': second_last_name,
-                'phone': post.get('phone', partner.phone),
-                'mobile': post.get('mobile', partner.mobile),
-                'street': post.get('street', partner.street),
-                'city': post.get('city', partner.city),
-                'cenipa_id_card_prefix': post.get('cenipa_id_card_prefix', partner.cenipa_id_card_prefix or 'V'),
-                'cenipa_id_card': post.get('cenipa_id_card', partner.cenipa_id_card),
-                'cenipa_gender': post.get('cenipa_gender', partner.cenipa_gender),
-                'cenipa_profession': post.get('cenipa_profession', partner.cenipa_profession),
-                'cenipa_ente_adscripcion': selected_entity,
-                'cenipa_institution': post.get('cenipa_institution', partner.cenipa_institution),
-                'cenipa_academic_level': post.get('cenipa_academic_level', partner.cenipa_academic_level),
-                'emergency_contact_name': post.get('emergency_contact_name', partner.emergency_contact_name),
-                'emergency_contact_phone': post.get('emergency_contact_phone', partner.emergency_contact_phone),
-            }
+                write_vals = {
+                    'name': full_name,
+                    'cenipa_first_name': first_name,
+                    'cenipa_middle_name': middle_name,
+                    'cenipa_last_name': last_name,
+                    'cenipa_second_last_name': second_last_name,
+                    'phone': post.get('phone', partner.phone),
+                    'mobile': post.get('mobile', partner.mobile),
+                    'street': post.get('street', partner.street),
+                    'city': post.get('city', partner.city),
+                    'cenipa_id_card_prefix': post.get('cenipa_id_card_prefix', partner.cenipa_id_card_prefix or 'V'),
+                    'cenipa_id_card': post.get('cenipa_id_card', partner.cenipa_id_card),
+                    'cenipa_gender': post.get('cenipa_gender', partner.cenipa_gender),
+                    'cenipa_profession': post.get('cenipa_profession', partner.cenipa_profession),
+                    'cenipa_ente_adscripcion': selected_entity,
+                    'cenipa_institution': post.get('cenipa_institution', partner.cenipa_institution),
+                    'cenipa_academic_level': post.get('cenipa_academic_level', partner.cenipa_academic_level),
+                    'emergency_contact_name': post.get('emergency_contact_name', partner.emergency_contact_name),
+                    'emergency_contact_phone': post.get('emergency_contact_phone', partner.emergency_contact_phone),
+                }
 
-            if hasattr(partner, 'user_entity_sel') and selected_entity:
-                write_vals['user_entity_sel'] = selected_entity
+                legacy_entities = dict(user._fields['entity_sel']._description_selection(request.env))
+                if hasattr(partner, 'user_entity_sel') and selected_entity in legacy_entities:
+                    write_vals['user_entity_sel'] = selected_entity
 
-            # Municipio
-            muni_val = post.get('municipality_id') or post.get('custom_municipality_id') or post.get('user_municipality_id')
-            if muni_val:
-                m_id = int(muni_val)
-                if hasattr(partner, 'user_municipality_id'):
-                    write_vals['user_municipality_id'] = m_id
-                if hasattr(user, 'custom_municipality_id'):
-                    user.sudo().write({'custom_municipality_id': m_id})
+                # Municipio
+                muni_val = post.get('municipality_id') or post.get('custom_municipality_id') or post.get('user_municipality_id')
+                if muni_val:
+                    m_id = int(muni_val)
+                    if hasattr(partner, 'user_municipality_id'):
+                        write_vals['user_municipality_id'] = m_id
+                    if hasattr(user, 'custom_municipality_id'):
+                        user_vals['custom_municipality_id'] = m_id
 
-            # Parroquia
-            parish_val = post.get('parish_id') or post.get('custom_parish_id') or post.get('user_parish_id')
-            if parish_val:
-                p_id = int(parish_val)
-                if hasattr(partner, 'user_parish_id'):
-                    write_vals['user_parish_id'] = p_id
-                if hasattr(user, 'custom_parish_id'):
-                    user.sudo().write({'custom_parish_id': p_id})
+                # Parroquia
+                parish_val = post.get('parish_id') or post.get('custom_parish_id') or post.get('user_parish_id')
+                if parish_val:
+                    p_id = int(parish_val)
+                    if hasattr(partner, 'user_parish_id'):
+                        write_vals['user_parish_id'] = p_id
+                    if hasattr(user, 'custom_parish_id'):
+                        user_vals['custom_parish_id'] = p_id
 
-            if post.get('country_id'):
-                write_vals['country_id'] = int(post.get('country_id'))
-            if post.get('state_id'):
-                write_vals['state_id'] = int(post.get('state_id'))
-            if post.get('cenipa_birthdate'):
-                write_vals['cenipa_birthdate'] = post.get('cenipa_birthdate')
+                if post.get('country_id'):
+                    write_vals['country_id'] = int(post.get('country_id'))
+                if post.get('state_id'):
+                    write_vals['state_id'] = int(post.get('state_id'))
+                if post.get('cenipa_birthdate'):
+                    write_vals['cenipa_birthdate'] = post.get('cenipa_birthdate')
 
-            if hasattr(user, 'entity_sel') and selected_entity:
-                user.sudo().write({'entity_sel': selected_entity})
+                if hasattr(user, 'entity_sel') and selected_entity in legacy_entities:
+                    user_vals['entity_sel'] = selected_entity
 
-            partner.sudo().write(write_vals)
-            return request.redirect('/my/student/profile?tab=personal&success_msg=1')
-        except Exception as e:
-            return request.redirect(f'/my/student/profile?tab=personal&error_msg={str(e)}')
+                # Validate all values before making either write.
+                validate_model_values(request.env, 'res.partner', write_vals)
+                validate_model_values(request.env, 'res.users', user_vals)
+                validate_model_values(request.env, 'res.users', {
+                    'custom_country_id': write_vals.get('country_id', partner.country_id.id),
+                    'custom_state_id': write_vals.get('state_id', partner.state_id.id),
+                    'custom_municipality_id': user_vals.get('custom_municipality_id', user.custom_municipality_id.id),
+                    'custom_parish_id': user_vals.get('custom_parish_id', user.custom_parish_id.id),
+                })
+                if user_vals:
+                    user.sudo().write(user_vals)
+                partner.sudo().write(write_vals)
+                return request.redirect('/my/student/profile?tab=personal&success_msg=1')
+        except Exception:
+            _logger.exception('Student profile update failed')
+            return request.redirect('/my/student/profile?tab=personal&error_msg=Revise+los+datos+introducidos.')
 
-    @http.route(['/my/student/upload_document'], type='http', auth='user', methods=['POST'], website=True, csrf=False)
+    @http.route(['/my/student/upload_document'], type='http', auth='user', methods=['POST'], website=True, csrf=True)
     def portal_upload_student_document(self, **post):
         """Sube un documento y lo asocia al estudiante de forma segura y atómica"""
         partner = request.env.user.partner_id
         
         try:
-            doc_type_id = post.get('doc_type_id') or request.httprequest.form.get('doc_type_id')
-            file = request.httprequest.files.get('file') or post.get('file')
+            with request.env.cr.savepoint():
+                doc_type_id = post.get('doc_type_id') or request.httprequest.form.get('doc_type_id')
+                file = request.httprequest.files.get('file') or post.get('file')
 
-            if not doc_type_id:
-                return request.make_response(json.dumps({
-                    'success': False,
-                    'message': 'No se ha seleccionado el tipo de documento.'
-                }), headers=[('Content-Type', 'application/json')])
+                if not doc_type_id:
+                    return request.make_response(json.dumps({
+                        'success': False,
+                        'message': 'No se ha seleccionado el tipo de documento.'
+                    }), headers=[('Content-Type', 'application/json')])
 
-            if not file or not hasattr(file, 'read'):
-                return request.make_response(json.dumps({
-                    'success': False,
-                    'message': 'No se ha recibido ningún archivo válido.'
-                }), headers=[('Content-Type', 'application/json')])
+                if not file or not hasattr(file, 'read'):
+                    return request.make_response(json.dumps({
+                        'success': False,
+                        'message': 'No se ha recibido ningún archivo válido.'
+                    }), headers=[('Content-Type', 'application/json')])
 
-            doc_type = request.env['cenipa.student.document.type'].sudo().browse(int(doc_type_id))
-            if not doc_type.exists():
-                return request.make_response(json.dumps({
-                    'success': False,
-                    'message': 'Tipo de documento no válido.'
-                }), headers=[('Content-Type', 'application/json')])
+                doc_type = request.env['cenipa.student.document.type'].sudo().browse(int(doc_type_id))
+                if not doc_type.exists():
+                    return request.make_response(json.dumps({
+                        'success': False,
+                        'message': 'Tipo de documento no válido.'
+                    }), headers=[('Content-Type', 'application/json')])
 
-            # Buscar si ya existe un documento de este tipo
-            existing_doc = request.env['cenipa.student.document'].sudo().search([
-                ('partner_id', '=', partner.id),
-                ('document_type_id', '=', doc_type.id)
-            ], limit=1)
+                # Buscar si ya existe un documento de este tipo
+                existing_doc = request.env['cenipa.student.document'].sudo().search([
+                    ('partner_id', '=', partner.id),
+                    ('document_type_id', '=', doc_type.id)
+                ], limit=1)
 
-            if existing_doc and existing_doc.state == 'approved':
-                return request.make_response(json.dumps({
-                    'success': False,
-                    'message': 'Este documento ya ha sido aprobado por la administración y no puede modificarse.'
-                }), headers=[('Content-Type', 'application/json')])
+                if existing_doc and existing_doc.state == 'approved':
+                    return request.make_response(json.dumps({
+                        'success': False,
+                        'message': 'Este documento ya ha sido aprobado por la administración y no puede modificarse.'
+                    }), headers=[('Content-Type', 'application/json')])
 
-            filename = getattr(file, 'filename', 'documento') or 'documento'
-            file_content = file.read()
-            file_size_mb = len(file_content) / (1024 * 1024)
+                filename = getattr(file, 'filename', 'documento') or 'documento'
+                max_bytes = min(int(doc_type.max_size_mb * 1024 * 1024), 25 * 1024 * 1024)
+                file_content = file.read(max_bytes + 1)
 
-            # Validar tamaño
-            if file_size_mb > doc_type.max_size_mb:
-                return request.make_response(json.dumps({
-                    'success': False,
-                    'message': f'El archivo supera el límite permitido de {doc_type.max_size_mb} MB.'
-                }), headers=[('Content-Type', 'application/json')])
+                # Validar tamaño
+                if len(file_content) > max_bytes:
+                    return request.make_response(json.dumps({
+                        'success': False,
+                        'message': f'El archivo supera el límite permitido de {doc_type.max_size_mb} MB.'
+                    }), headers=[('Content-Type', 'application/json')])
 
-            # Validar extensión
-            ext = filename.split('.')[-1].lower() if '.' in filename else ''
-            allowed = [e.strip().lower() for e in (doc_type.allowed_extensions or '').split(',') if e.strip()]
-            if allowed and ext not in allowed:
-                return request.make_response(json.dumps({
-                    'success': False,
-                    'message': f'Extensión .{ext} no permitida. Formatos válidos: {", ".join(allowed)}'
-                }), headers=[('Content-Type', 'application/json')])
+                # Validar extensión
+                ext = filename.split('.')[-1].lower() if '.' in filename else ''
+                allowed = [e.strip().lower() for e in (doc_type.allowed_extensions or '').split(',') if e.strip()]
+                if allowed and ext not in allowed:
+                    return request.make_response(json.dumps({
+                        'success': False,
+                        'message': f'Extensión .{ext} no permitida. Formatos válidos: {", ".join(allowed)}'
+                    }), headers=[('Content-Type', 'application/json')])
 
-            # Crear o actualizar el adjunto ir.attachment
-            encoded_content = base64.b64encode(file_content).decode('ascii')
-            attachment = request.env['ir.attachment'].sudo().create({
-                'name': filename,
-                'datas': encoded_content,
-                'res_model': 'cenipa.student.document',
-                'res_id': existing_doc.id if existing_doc else 0,
-                'type': 'binary',
-                'public': False
-            })
+                # Never accept active XML/HTML content as student documents.
+                signatures = {'pdf': b'%PDF-', 'png': b'\x89PNG\r\n\x1a\n', 'jpg': b'\xff\xd8\xff', 'jpeg': b'\xff\xd8\xff'}
+                if ext not in signatures or not file_content.startswith(signatures[ext]) or len(filename) > 255:
+                    return request.make_response(json.dumps({'success': False, 'message': 'Seleccione un archivo PDF, PNG o JPEG válido.'}), headers=[('Content-Type', 'application/json')])
 
-            if existing_doc:
-                existing_doc.write({
-                    'attachment_id': attachment.id,
-                    'state': 'pending',
-                    'rejection_reason': False,
-                    'upload_date': fields.Datetime.now()
+                # Crear o actualizar el adjunto ir.attachment
+                encoded_content = base64.b64encode(file_content).decode('ascii')
+                attachment = request.env['ir.attachment'].sudo().create({
+                    'name': filename,
+                    'datas': encoded_content,
+                    'res_model': 'cenipa.student.document',
+                    'res_id': existing_doc.id if existing_doc else 0,
+                    'type': 'binary',
+                    'public': False
                 })
-                doc_record = existing_doc
-            else:
-                doc_record = request.env['cenipa.student.document'].sudo().create({
-                    'partner_id': partner.id,
-                    'document_type_id': doc_type.id,
-                    'attachment_id': attachment.id,
+
+                if existing_doc:
+                    existing_doc.write({
+                        'attachment_id': attachment.id,
+                        'state': 'pending',
+                        'rejection_reason': False,
+                        'upload_date': fields.Datetime.now()
+                    })
+                    doc_record = existing_doc
+                else:
+                    doc_record = request.env['cenipa.student.document'].sudo().create({
+                        'partner_id': partner.id,
+                        'document_type_id': doc_type.id,
+                        'attachment_id': attachment.id,
+                        'state': 'pending',
+                        'upload_date': fields.Datetime.now()
+                    })
+                    attachment.write({'res_id': doc_record.id})
+
+                return request.make_response(json.dumps({
+                    'success': True,
+                    'message': f'Documento "{doc_type.name}" cargado exitosamente. Ahora está en revisión.',
+                    'doc_id': doc_record.id,
+                    'file_name': filename,
                     'state': 'pending',
-                    'upload_date': fields.Datetime.now()
-                })
-                attachment.write({'res_id': doc_record.id})
+                    'state_label': 'En Revisión'
+                }), headers=[('Content-Type', 'application/json')])
 
-            return request.make_response(json.dumps({
-                'success': True,
-                'message': f'Documento "{doc_type.name}" cargado exitosamente. Ahora está en revisión.',
-                'doc_id': doc_record.id,
-                'file_name': filename,
-                'state': 'pending',
-                'state_label': 'En Revisión'
-            }), headers=[('Content-Type', 'application/json')])
-
-        except Exception as e:
+        except Exception:
+            _logger.exception('Student document upload failed')
             return request.make_response(json.dumps({
                 'success': False,
-                'message': f'Error al procesar el archivo: {str(e)}'
+                'message': 'No se pudo procesar el archivo. Revise los datos e inténtelo nuevamente.'
             }), headers=[('Content-Type', 'application/json')])
 
     @http.route(['/my/student/delete_document'], type='json', auth='user', website=True)

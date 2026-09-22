@@ -14,3 +14,4 @@ data/*
 .agents
 *.dump
 addons/scratch/
+config/nginx/tls/
