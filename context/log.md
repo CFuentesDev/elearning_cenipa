@@ -526,3 +526,10 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-20] Implementación de Entrega Continua de Fases sin Prelación de Bloqueo
 * Se implementó el campo continuous_delivery_mode en slide.channel para permitir que los participantes avancen y entreguen todas las fases de sus proyectos sin depender de la aprobación secuencial previa de tutores. En el frontend se incorporó una barra selectora superior de fases en dynamic_project_form.js que permite conmutar entre Fases I a V y cargar datos concurrentemente. En el backend (project_form_controller.py), submit_deliverable valida y registra cada entregable en estado 'delivered' preservando el rigor académico y la evaluación humana por tutores sin auto-aprobación.
+
+## [2026-09-22] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-09-22] Corrección UndefinedColumn en slide_project_deliverable.project_template_id
+* Se eliminó el parámetro store=True en el campo project_template_id del modelo slide.project.deliverable (addons/custom_quiz_elearning/models/slide_project.py). Al ser un campo relacional para filtrado en memoria (domain de fases), no requiere persistencia física en PostgreSQL, eliminando la excepción psycopg2.errors.UndefinedColumn sin necesidad de alterar el esquema de base de datos.

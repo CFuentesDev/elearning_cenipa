@@ -85,5 +85,37 @@ docker compose restart web
 ```
 
 ---
+
+## Caso Específico: `slide_project_deliverable.project_template_id`
+
+### Error
+```text
+psycopg2.errors.UndefinedColumn: column "project_template_id" of relation "slide_project_deliverable" does not exist
+LINE 1: UPDATE "slide_project_deliverable" SET "project_template_id"...
+```
+
+### Causa Raíz
+En el modelo `slide.project.deliverable` (`addons/custom_quiz_elearning/models/slide_project.py`), el campo relacional hacia la plantilla:
+```python
+project_template_id = fields.Many2one(related='project_id.form_template_id', store=True, readonly=True)
+```
+tenía configurado `store=True`. Al dispararse una sincronización o `flush()` del ORM, Odoo intentó ejecutar un `UPDATE` en la tabla física de entregables. Al no haberse actualizado el módulo tras añadir este atributo, la columna física no existía en PostgreSQL.
+
+### Solución Definitiva en Código
+Dado que `project_template_id` solo se utiliza en memoria para limitar el dominio de selección de fases (`domain="[('template_id', '=', project_template_id)]"`), no requiere persistirse físicamente en la base de datos (al igual que `project_channel_id`).
+
+Se retira `store=True`:
+```python
+project_template_id = fields.Many2one(related='project_id.form_template_id', readonly=True)
+```
+Esto elimina inmediatamente las sentencias `UPDATE` en SQL hacia `slide_project_deliverable` y resuelve el error sin necesidad de alterar el esquema de PostgreSQL.
+
+### Solución Alternativa en PostgreSQL (Si se mantiene `store=True`)
+En caso de requerir la columna física en el esquema de base de datos:
+```sql
+docker exec -it cenipa-db-1 psql -U odooUser -d main -c "ALTER TABLE slide_project_deliverable ADD COLUMN IF NOT EXISTS project_template_id INTEGER;"
+```
+
+---
 - [Volver al Índice General de Documentación](index.md)
 

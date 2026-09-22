@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: cenipa.plan.action_focus"
 type: reference
-date: 2026-09-20
+date: 2026-09-22
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -33,6 +33,5 @@ Foco de Acción
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Especificación Técnica: Plantilla Oficial y Formato Base de Proyectos](../../project_template_specification.md)
-- [Solución a Columna Inexistente tras git pull en Odoo](../../odoo_module_upgrade_troubleshooting.md)
-- [Índice General de Documentación](../../index.md)
+- [Gestión de Cuotas de Compromiso y Desembolso](../../sigecof_cuotas_compromiso_desembolso.md)
+- [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)

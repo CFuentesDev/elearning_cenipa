@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: DatabaseBlockController"
 type: reference
-date: 2026-09-20
+date: 2026-09-22
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---
@@ -26,5 +26,4 @@ Controlador HTTP REST del módulo `custom_quiz_elearning`.
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Especificación Técnica: Plantilla Oficial y Formato Base de Proyectos](../../project_template_specification.md)
-- [Índice General de Documentación](../../index.md)
+- [Protocolo de Sincronización](../explanation_offline_sync_protocol.md)
