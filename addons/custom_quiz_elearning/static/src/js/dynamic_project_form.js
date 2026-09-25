@@ -196,8 +196,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error submitting form:", error);
-                this.state.error = "Error de conexión o validación al guardar el formulario.";
-                alert("Ocurrió un error: " + (error.message || JSON.stringify(error)));
+                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : JSON.stringify(error));
+                this.state.error = rawMsg;
+                alert("Ocurrió un error al guardar: " + rawMsg);
             } finally {
                 this.state.saving = false;
             }

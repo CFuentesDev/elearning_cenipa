@@ -183,7 +183,21 @@ class SlideProjectDeliverable(models.Model):
 
     project_id = fields.Many2one('slide.project', string='Proyecto', ondelete='cascade')
     project_channel_id = fields.Many2one(related='project_id.channel_id')
-    project_template_id = fields.Many2one(related='project_id.form_template_id', readonly=True)
+    project_template_id = fields.Many2one(
+        'slide.project.form.template',
+        string='Plantilla del Proyecto',
+        compute='_compute_project_template_id',
+        store=False,
+        readonly=True
+    )
+
+    @api.depends('project_id.form_template_id', 'project_id.channel_id.project_template_id')
+    def _compute_project_template_id(self):
+        for rec in self:
+            rec.project_template_id = (
+                rec.project_id.form_template_id or 
+                (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id)
+            )
 
     phase_id = fields.Many2one(
         'slide.project.phase', 

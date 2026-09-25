@@ -537,3 +537,13 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-22] Desbloqueo de acceso /web y calibración de Nginx en Plataforma Educativa
 * Se eliminó la restricción arbitraria en config/nginx/nginx.conf que forzaba status 403 en /web y /web/session/authenticate desde plataformaeducativa.cenipa.gob.ve.\n* Se configuraron los rangos de proxies de confianza (127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) en config/nginx/trusted-proxies.conf para extraer la IP real de clientes desde X-Forwarded-For.\n* Se calibró el Rate Limiting a 20r/m con burst=10 en rutas de autenticación para evitar bloqueos por reintentos legítimos.\n* En addons/web_drivers/models/security.py se removió la expulsión arbitraria de usuarios internos en _check_credentials y _dispatch, manteniendo la sanitización de trazas JSON-RPC.\n* Se actualizaron los tests unitarios y HTTP en addons/web_drivers/tests/test_security.py, tests/test_security_http.py y tests/test_session_boundary.py.
+
+## [2026-09-25] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+## [2026-09-25] Árbol Jerárquico | Módulo web_drivers
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `web_drivers`.
+
+
+## [2026-09-25] Resolución de excepciones UndefinedColumn y ValidationError en formularios de proyectos CENIPA
+* 1. Se convirtió project_template_id en slide.project.deliverable en un campo Many2one computado en memoria con store=False y fallback a channel_id, previniendo sentencias SQL UPDATE erróneas en PostgreSQL sin importar el estado del esquema físico.\n2. Se robusteció el validador _validate_form_data en ProjectFormController para soportar fallback automático de plantilla, tolerancia a celdas vacías o booleanas (False/false), soporte de opciones de selección tanto por ID como por nombre, y sanitización de montos monetarios con coma decimal.\n3. Se ajustó validation.py para permitir saltos de línea y tabuladores en campos de texto libre y comas en campos numéricos.\n4. En dynamic_project_form.js se mejoró la captura y formateo de excepciones RPC para presentar mensajes descriptivos y limpios al usuario sin volcar JSONs crudos.\n5. Se documentaron los comandos SQL ALTER TABLE y odoo -u requeridos para servidores de calidad y producción.

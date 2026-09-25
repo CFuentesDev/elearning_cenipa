@@ -15,7 +15,7 @@ def validate_values(values):
             limit = 254 if key in ('email', 'login') else 255
             if key in ('password', 'confirm_password'):
                 limit = 1024
-            if len(value) > limit or any(ord(c) < 32 for c in value):
+            if len(value) > limit or any(ord(c) < 32 and c not in ('\n', '\r', '\t') for c in value):
                 raise ValueError('Uno de los campos supera la longitud permitida o contiene caracteres inválidos.')
         if key in ('email', 'login') and (not isinstance(value, str) or not EMAIL.fullmatch(value)):
             raise ValueError('Introduzca un correo electrónico válido (máximo 254 caracteres).')
@@ -51,13 +51,14 @@ def validate_model_values(env, model_name, values):
                 raise ValueError('Introduzca una fecha válida.') from None
         if field.type in ('integer', 'float', 'monetary'):
             try:
-                number = float(value)
+                clean_num = str(value).replace(',', '.').strip()
+                number = float(clean_num)
                 if not math.isfinite(number) or abs(number) > 1e12:
                     raise ValueError()
                 if field.type == 'integer' and not number.is_integer():
                     raise ValueError()
             except (ValueError, TypeError, OverflowError):
-                raise ValueError('Introduzca un número válido.') from None
+                raise ValueError('Introduzca un número válido para %s.' % (field.string or name)) from None
         if field.type == 'selection' and value not in dict(field._description_selection(env)):
             raise ValueError('Seleccione una opción válida para %s.' % field.string)
         if field.type == 'many2one':

@@ -1,7 +1,7 @@
 ---
 title: "Módulo Odoo: custom_quiz_elearning"
 type: reference
-date: 2026-09-22
+date: 2026-09-25
 tags: [reference, odoo, module, custom_quiz_elearning]
 status: active
 ---
@@ -15,7 +15,8 @@ Módulo personalizado del ecosistema CENIPA en Odoo 18.
 
 ---
 
-## 🗄️ Modelos ORM (29)
+## 🗄️ Modelos ORM (30)
+* [Modelo `ProjectSecurityTest`](../models/model_ProjectSecurityTest.md): Modelo ORM Odoo
 * [Modelo `SlideChannel`](../models/model_SlideChannel.md): Modelo ORM Odoo
 * [Modelo `slide.project.phase`](../models/model_slide_project_phase.md): Fase del Proyecto
 * [Modelo `Slide`](../models/model_Slide.md): Modelo ORM Odoo

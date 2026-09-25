@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: SlideProjectController"
 type: reference
-date: 2026-09-22
+date: 2026-09-25
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---

@@ -39,3 +39,5 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 * [Módulo Odoo: custom_certificate](diataxis/modules/module_custom_certificate.md): Árbol jerárquico de modelos y controladores.
 
 * [Módulo Odoo: auto_certification](diataxis/modules/module_auto_certification.md): Árbol jerárquico de modelos y controladores.
+
+* [Módulo Odoo: web_drivers](diataxis/modules/module_web_drivers.md): Árbol jerárquico de modelos y controladores.

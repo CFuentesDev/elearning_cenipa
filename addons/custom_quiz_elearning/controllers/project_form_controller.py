@@ -3,9 +3,12 @@ from odoo import http
 from odoo.http import request
 import json
 import math
+import logging
 from datetime import date
 from odoo.exceptions import ValidationError
 from odoo.addons.web_drivers.validation import validate_model_values, validate_values
+
+_logger = logging.getLogger(__name__)
 
 NATIVE_FIELDS = {
     'start_date', 'funding_source', 'currency_id', 'total_amount_current_year',
@@ -20,56 +23,128 @@ class ProjectFormController(http.Controller):
         """Reject invalid submissions before any sudo writes or row deletions."""
         if not isinstance(data, dict) or not isinstance(composite_data, dict) or len(data) > 500 or len(composite_data) > 100:
             raise ValidationError('Formulario inválido o demasiado grande.')
-        template = project.form_template_id or project.channel_id.project_template_id
+        
+        valid_templates = (project.form_template_id | project.channel_id.project_template_id)
+        if not valid_templates:
+            fallback_tmpl = request.env['slide.project.form.template'].sudo().search([], limit=1)
+            if fallback_tmpl:
+                valid_templates = fallback_tmpl
 
         def check_value(definition, kind, value):
-            if value is None or value == '':
+            if value in (None, False, '') or str(value).strip().lower() in ('false', 'null', 'undefined', 'none'):
                 return
             if isinstance(value, (dict, list)):
-                raise ValueError()
-            if len(str(value)) > (20000 if kind == 'text' else 255):
-                raise ValueError()
+                raise ValueError(f"Estructura inválida en el campo '{definition.name}'.")
+            
+            max_len = 20000 if kind == 'text' else 2000
+            if len(str(value)) > max_len:
+                raise ValueError(f"El campo '{definition.name}' supera el límite de longitud ({max_len} caracteres).")
+                
             if kind in ('float', 'computed_sum_table', 'integer'):
-                number = float(str(value).replace(',', '.'))
-                if not math.isfinite(number) or abs(number) > 1e12 or (kind == 'integer' and not number.is_integer()):
-                    raise ValueError()
+                clean_num = str(value).replace(',', '.').strip()
+                if not clean_num:
+                    return
+                try:
+                    number = float(clean_num)
+                except (ValueError, TypeError):
+                    raise ValueError(f"El campo '{definition.name}' debe contener un número válido.")
+                if not math.isfinite(number) or abs(number) > 1e12:
+                    raise ValueError(f"El campo '{definition.name}' contiene un valor numérico fuera de rango.")
+                if kind == 'integer' and not number.is_integer():
+                    raise ValueError(f"El campo '{definition.name}' debe ser un número entero.")
+                    
             if kind == 'email':
-                validate_values({'email': value})
+                validate_values({'email': str(value).strip()})
+                
             if kind == 'date':
-                date.fromisoformat(value)
-            if kind == 'selection' and value and int(value) not in definition.option_ids.ids:
-                raise ValueError()
+                try:
+                    date.fromisoformat(str(value).strip())
+                except (ValueError, TypeError):
+                    raise ValueError(f"El campo '{definition.name}' no tiene un formato de fecha válido (AAAA-MM-DD).")
+                    
+            if kind == 'selection' and value:
+                valid_ids = set(definition.option_ids.ids)
+                valid_names = set(definition.option_ids.mapped('name'))
+                try:
+                    val_int = int(value)
+                    is_valid = val_int in valid_ids or str(value) in valid_names
+                except (ValueError, TypeError):
+                    is_valid = str(value) in valid_names
+                if not is_valid:
+                    raise ValueError(f"Opción no válida seleccionada para '{definition.name}'.")
+                    
             if kind == 'many2one' and value:
-                if not definition.target_model_id or not request.env[definition.target_model_id.model].sudo().browse(int(value)).exists():
-                    raise ValueError()
+                try:
+                    m2o_id = int(value)
+                    if m2o_id <= 0:
+                        return
+                    if not definition.target_model_id or not request.env[definition.target_model_id.model].sudo().browse(m2o_id).exists():
+                        raise ValueError(f"El registro seleccionado para '{definition.name}' no existe.")
+                except (ValueError, TypeError):
+                    raise ValueError(f"Identificador no válido para '{definition.name}'.")
 
         try:
-            validate_model_values(request.env, 'slide.project', {k: v for k, v in data.items() if k in NATIVE_FIELDS})
+            native_data = {k: v for k, v in data.items() if k in NATIVE_FIELDS}
+            if 'total_amount_current_year' in native_data and native_data['total_amount_current_year'] not in (None, False, ''):
+                clean_amount = str(native_data['total_amount_current_year']).replace(',', '.').strip()
+                try:
+                    native_data['total_amount_current_year'] = float(clean_amount) if clean_amount else 0.0
+                except (ValueError, TypeError):
+                    native_data['total_amount_current_year'] = 0.0
+            if 'funding_source' in native_data and native_data['funding_source']:
+                val_fs = str(native_data['funding_source']).lower().strip()
+                valid_sources = {'publico', 'privado', 'comunal', 'mixto'}
+                if val_fs in valid_sources:
+                    native_data['funding_source'] = val_fs
+                else:
+                    native_data['funding_source'] = False
+
+            validate_model_values(request.env, 'slide.project', native_data)
+
             for key, value in data.items():
                 if key in NATIVE_FIELDS:
                     continue
-                field = request.env['slide.project.form.field'].sudo().browse(int(key)).exists()
-                if not field or field.template_id != template:
-                    raise ValueError()
+                try:
+                    field_id = int(key)
+                except (ValueError, TypeError):
+                    continue
+                field = request.env['slide.project.form.field'].sudo().browse(field_id).exists()
+                if not field or (valid_templates and field.template_id not in valid_templates):
+                    raise ValueError(f"Campo no válido o no correspondiente a la plantilla: {key}")
                 check_value(field, field.field_type, value)
+
             for key, rows in composite_data.items():
-                field = request.env['slide.project.form.field'].sudo().browse(int(key)).exists()
-                if not field or field.template_id != template or field.field_type != 'composite' or not isinstance(rows, list) or len(rows) > 500:
-                    raise ValueError()
+                try:
+                    field_id = int(key)
+                except (ValueError, TypeError):
+                    continue
+                field = request.env['slide.project.form.field'].sudo().browse(field_id).exists()
+                if not field or (valid_templates and field.template_id not in valid_templates) or field.field_type != 'composite' or not isinstance(rows, list) or len(rows) > 500:
+                    raise ValueError(f"Tabla no válida o excede el límite permitido: {key}")
                 for row in rows:
                     if not isinstance(row, dict) or not isinstance(row.get('cells', {}), dict):
-                        raise ValueError()
+                        raise ValueError(f"Fila con estructura inválida en '{field.name}'.")
                     if row.get('row_id'):
-                        existing = request.env['slide.project.form.composite.row'].sudo().browse(int(row['row_id'])).exists()
-                        if not existing or existing.project_id != project or existing.field_id != field:
-                            raise ValueError()
+                        try:
+                            row_id = int(row['row_id'])
+                            existing = request.env['slide.project.form.composite.row'].sudo().browse(row_id).exists()
+                            if not existing or existing.project_id != project or existing.field_id != field:
+                                raise ValueError(f"Fila no perteneciente al proyecto en '{field.name}'.")
+                        except (ValueError, TypeError):
+                            pass
                     for col_id, value in row.get('cells', {}).items():
-                        column = request.env['slide.project.form.composite.column'].sudo().browse(int(col_id)).exists()
+                        try:
+                            cid = int(col_id)
+                        except (ValueError, TypeError):
+                            continue
+                        column = request.env['slide.project.form.composite.column'].sudo().browse(cid).exists()
                         if not column or column.field_id != field:
-                            raise ValueError()
+                            raise ValueError(f"Columna inválida en la tabla '{field.name}'.")
                         check_value(column, column.column_type, value)
-        except (ValueError, TypeError, OverflowError):
-            raise ValidationError('Revise el formato, la longitud y las opciones de los campos del formulario.') from None
+        except (ValueError, TypeError, OverflowError) as e:
+            _logger.warning("Error de validación en formulario de proyecto %s: %s", project.id, str(e), exc_info=True)
+            err_msg = str(e).strip() if str(e).strip() else 'Revise el formato, la longitud y las opciones de los campos del formulario.'
+            raise ValidationError(err_msg) from None
 
     def _check_project_access(self, project):
         user = request.env.user

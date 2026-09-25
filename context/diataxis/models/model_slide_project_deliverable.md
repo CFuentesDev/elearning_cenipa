@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.deliverable"
 type: reference
-date: 2026-09-22
+date: 2026-09-25
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -20,7 +20,7 @@ Entregable del Proyecto
 |---|---|---|---|
 | `project_id` | `Many2one` | No | Proyecto |
 | `project_channel_id` | `Many2one` | No |  |
-| `project_template_id` | `Many2one` | No |  |
+| `project_template_id` | `Many2one` | No | Plantilla del Proyecto |
 | `phase_id` | `Many2one` | **Sí** | Fase del Proyecto |
 | `author_id` | `Many2one` | No | Autor de la Carga |
 | `file_data` | `Binary` | **Sí** | Archivo Adjunto |
@@ -40,6 +40,7 @@ Entregable del Proyecto
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `_compute_project_template_id()` | `@api.depends` | `self` |
 | `_compute_filtered_values()` | `@api.depends` | `self` |
 | `_onchange_evaluation_fields()` | `@api.onchange` | `self` |
 | `write()` | N/A | `self`, `vals` |
