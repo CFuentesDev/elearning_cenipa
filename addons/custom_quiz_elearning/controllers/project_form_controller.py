@@ -343,20 +343,27 @@ class ProjectFormController(http.Controller):
         feedback = {}
         for val in existing_values:
             if val.field_id.field_type == 'char':
-                values[val.field_id.id] = val.value_char
+                values[val.field_id.id] = val.value_char or ''
             elif val.field_id.field_type == 'text':
-                values[val.field_id.id] = val.value_text
+                values[val.field_id.id] = val.value_text or ''
             elif val.field_id.field_type == 'integer':
-                values[val.field_id.id] = val.value_integer
+                values[val.field_id.id] = val.value_integer if val.value_integer is not False and val.value_integer is not None else 0
             elif val.field_id.field_type == 'float':
-                values[val.field_id.id] = val.value_float
+                values[val.field_id.id] = val.value_float if val.value_float is not False and val.value_float is not None else 0.0
             elif val.field_id.field_type == 'selection':
-                values[val.field_id.id] = val.value_selection_id.id
+                values[val.field_id.id] = val.value_selection_id.id if val.value_selection_id else ''
                 
             feedback[val.field_id.id] = {
                 'is_approved': val.is_approved,
                 'tutor_comment': val.tutor_comment or ''
             }
+
+        for f in fields:
+            if f.field_type != 'composite' and f.id not in values:
+                if f.field_type in ('integer', 'float'):
+                    values[f.id] = 0
+                else:
+                    values[f.id] = ''
 
         composite_rows = request.env['slide.project.form.composite.row'].sudo().search([
             ('project_id', '=', project.id),

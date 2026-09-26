@@ -1,6 +1,6 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781449
+    // CACHE_BUST_ID: 1781450
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -75,6 +75,19 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.schema = result.schema || [];
                     this.state.activeTab = (this.state.schema.length > 0) ? (this.state.schema[0].tab || 'General') : '';
                     this.state.values = result.values || {};
+                    if (this.state.schema) {
+                        this.state.schema.forEach(field => {
+                            if (field.type !== 'composite') {
+                                if (this.state.values[field.id] === undefined || this.state.values[field.id] === null || this.state.values[field.id] === false) {
+                                    if (field.type === 'integer' || field.type === 'float') {
+                                        this.state.values[field.id] = 0;
+                                    } else {
+                                        this.state.values[field.id] = '';
+                                    }
+                                }
+                            }
+                        });
+                    }
                     this.state.feedback = result.feedback || {};
                     this.state.compositeValues = result.composite_values || {};
                     this.state.compositeFeedback = result.composite_feedback || {};
@@ -143,6 +156,41 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
         }
 
+        onSimpleFieldChange(ev, fieldId) {
+            const val = ev.target.value;
+            this.state.values[fieldId] = val;
+            this.markDirty();
+        }
+
+        _preparePayloads() {
+            const dataPayload = JSON.parse(JSON.stringify(this.state.values));
+            if (this.state.schema) {
+                this.state.schema.filter(f => f.type === 'computed_sum_table').forEach(f => {
+                    dataPayload[f.id] = this.getTableVerticalSum(f);
+                });
+            }
+            const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
+            if (this.state.schema) {
+                this.state.schema.forEach(field => {
+                    if (field.type === 'composite' && field.columns && compositePayload[field.id]) {
+                        const compCols = field.columns.filter(c => c.type === 'computed_sum_horizontal' || c.type === 'computed_multiply');
+                        if (compCols.length > 0) {
+                            compositePayload[field.id].forEach(row => {
+                                compCols.forEach(col => {
+                                    if (col.type === 'computed_sum_horizontal') {
+                                        row.cells[col.id] = this.getHorizontalSum(row, field);
+                                    } else if (col.type === 'computed_multiply') {
+                                        row.cells[col.id] = this.getHorizontalMultiply(row, field);
+                                    }
+                                });
+                            });
+                        }
+                    }
+                });
+            }
+            return { dataPayload, compositePayload };
+        }
+
         async submitForm(ev) {
             if (ev) {
                 ev.preventDefault();
@@ -153,31 +201,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
             try {
                 console.log("Iniciando guardado de formulario...");
-                const dataPayload = JSON.parse(JSON.stringify(this.state.values));
-                if (this.state.schema) {
-                    this.state.schema.filter(f => f.type === 'computed_sum_table').forEach(f => {
-                        dataPayload[f.id] = this.getTableVerticalSum(f);
-                    });
-                }
-                const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
-                if (this.state.schema) {
-                    this.state.schema.forEach(field => {
-                        if (field.type === 'composite' && field.columns && compositePayload[field.id]) {
-                            const compCols = field.columns.filter(c => c.type === 'computed_sum_horizontal' || c.type === 'computed_multiply');
-                            if (compCols.length > 0) {
-                                compositePayload[field.id].forEach(row => {
-                                    compCols.forEach(col => {
-                                        if (col.type === 'computed_sum_horizontal') {
-                                            row.cells[col.id] = this.getHorizontalSum(row, field);
-                                        } else if (col.type === 'computed_multiply') {
-                                            row.cells[col.id] = this.getHorizontalMultiply(row, field);
-                                        }
-                                    });
-                                });
-                            }
-                        }
-                    });
-                }
+                const { dataPayload, compositePayload } = this._preparePayloads();
 
                 const result = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
@@ -397,8 +421,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
 
                 // First, save the form data
-                const dataPayload = JSON.parse(JSON.stringify(this.state.values));
-                const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
+                const { dataPayload, compositePayload } = this._preparePayloads();
                 const saveResult = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
                     data: dataPayload,
@@ -1071,7 +1094,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-id="'field_' + field.id"
                                        t-att-required="field.required ? 'required' : undefined"
                                        t-att-disabled="state.isReadonly"
-                                       t-model="state.values[field.id]" placeholder="Escribe aquí..." />
+                                       t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"
+                                       t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"
+                                       placeholder="Escribe aquí..." />
                             </t>
 
                             <!-- Text -->
@@ -1080,7 +1105,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                           t-att-id="'field_' + field.id"
                                           t-att-required="field.required ? 'required' : undefined"
                                           t-att-disabled="state.isReadonly"
-                                          t-model="state.values[field.id]" placeholder="Detalla aquí la información..."></textarea>
+                                          t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"
+                                          placeholder="Detalla aquí la información..."><t t-esc="state.values[field.id] !== undefined ? state.values[field.id] : ''"/></textarea>
                             </t>
 
                             <!-- Integer/Float -->
@@ -1090,7 +1116,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-id="'field_' + field.id"
                                        t-att-required="field.required ? 'required' : undefined"
                                        t-att-disabled="state.isReadonly"
-                                       t-model="state.values[field.id]" placeholder="0" />
+                                       t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"
+                                       t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"
+                                       placeholder="0" />
                             </t>
 
                             <!-- Computed Sum Table -->
@@ -1107,10 +1135,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                         t-att-id="'field_' + field.id"
                                         t-att-required="field.required ? 'required' : undefined"
                                         t-att-disabled="state.isReadonly"
-                                        t-model="state.values[field.id]">
+                                        t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"
+                                        t-on-change="(ev) => this.onSimpleFieldChange(ev, field.id)">
                                     <option value="">Seleccione una opción...</option>
                                     <t t-foreach="field.options" t-as="opt" t-key="opt.id">
-                                        <option t-att-value="opt.id"><t t-esc="opt.name"/></option>
+                                        <option t-att-value="opt.id" t-att-selected="state.values[field.id] == opt.id ? 'selected' : undefined">
+                                            <t t-esc="opt.name"/>
+                                        </option>
                                     </t>
                                 </select>
                             </t>
