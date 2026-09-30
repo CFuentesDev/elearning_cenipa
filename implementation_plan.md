@@ -83,3 +83,63 @@ odoo.exceptions.CacheMiss: 'slide.project.form.template(2,).phase_ids'
 - [ ] Modificar `addons/custom_quiz_elearning/views/website_slides_project.xml` y `reports/slide_project_report.xml`.
 - [ ] Validar sintaxis con `py_compile`.
 - [ ] Actualizar documentación y grafo Diátaxis con `generate_hierarchical_module_tree.py` y `append_log.py`.
+
+---
+
+## 5. Aislamiento y Reglas de Seguridad Multi-Estado para Tutores y Proyectos (`slide.project`)
+
+### A. Diagnóstico de la Problemática
+Actualmente, los tutores regionales (`custom_quiz_elearning.group_gestion_participantes_tutor`) y coordinadores regionales (`group_gestion_participantes_regional`) pueden acceder a la lista general de proyectos (`slide.project`) en el backend de Odoo. Sin embargo, no existen registros `ir.rule` configurados para `slide.project` ni para `slide.project.deliverable` en `security/security.xml`. Como resultado, los tutores de un estado específico (ej. Sucre o Falcón) visualizan los proyectos de todos los estados del país sin restricción territorial.
+
+### B. Especificación de Reglas de Seguridad (`ir.rule`)
+1. **Regla `rule_slide_project_tutor` (`slide.project`):**
+   - **Grupo:** `custom_quiz_elearning.group_gestion_participantes_tutor`
+   - **Permisos:** Read=1, Write=1, Create=1, Unlink=0
+   - **Dominio:**
+     ```python
+     ['|', '|',
+      ('state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids),
+      ('leader_state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids),
+      ('tutor_ids', 'in', [user.id])]
+     ```
+2. **Regla `rule_slide_project_regional` (`slide.project`):**
+   - **Grupo:** `custom_quiz_elearning.group_gestion_participantes_regional`
+   - **Permisos:** Read=1, Write=1, Create=1, Unlink=0
+   - **Dominio:**
+     ```python
+     ['|',
+      ('state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids),
+      ('leader_state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids)]
+     ```
+3. **Regla `rule_slide_project_admin` (`slide.project`):**
+   - **Grupo:** `custom_quiz_elearning.group_gestion_participantes_admin`
+   - **Permisos:** Read=1, Write=1, Create=1, Unlink=1
+   - **Dominio:** `[(1, '=', 1)]`
+
+4. **Reglas para Entregables (`slide.project.deliverable`):**
+   - **Tutor:**
+     ```python
+     ['|', '|',
+      ('project_id.state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids),
+      ('project_id.leader_state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids),
+      ('project_id.tutor_ids', 'in', [user.id])]
+     ```
+   - **Regional:**
+     ```python
+     ['|',
+      ('project_id.state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids),
+      ('project_id.leader_state_id', 'in', (user.custom_state_id | user.secondary_state_ids | user.tutor_state_ids).ids)]
+     ```
+   - **Admin:** `[(1, '=', 1)]`
+
+### C. Vista de Búsqueda y Filtros (`gestion_proyectos_views.xml`)
+- Incorporar `view_slide_project_search` en `gestion_proyectos_views.xml`:
+  - Búsqueda por Nombre, Líder, Estado y Curso.
+  - Filtros rápidos: "Mis Proyectos Asignados", "Con Entregables Pendientes".
+  - Agrupación por: Estado (`state_id`), Curso (`channel_id`), Fase (`phase_id`).
+
+### D. Escenarios de Aceptación (Given - When - Then)
+- **Given:** Un usuario con rol Tutor y estados asignados `[Sucre]`.
+- **When:** Ingresa a "Gestión de Participantes" > "Proyectos".
+- **Then:** Odoo únicamente lista proyectos cuyo `state_id` o `leader_state_id` pertenezca al estado Sucre (o donde esté explícitamente asignado en `tutor_ids`), bloqueando completamente la visibilidad de proyectos de otros estados (Zulia, Falcón, Miranda, etc.).
+

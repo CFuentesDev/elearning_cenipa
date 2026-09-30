@@ -566,3 +566,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-29] Blindaje Defensivo contra CacheMiss en slide.project.form.template(2,).phase_ids
 * Se eliminó el error odoo.exceptions.CacheMiss: 'slide.project.form.template(2,).phase_ids' causado por referencias huérfanas en form_template_id / project_template_id (plantilla 2 inexistente en BD). Se aplicó resolución defensiva con .exists() y auto-sanación de plantillas huérfanas en project_form_controller.py y slide_project.py. Se añadió ondelete='set null' en modelos ORM y se blindaron las vistas QWeb website_slides_project.xml y slide_project_report.xml para evitar iteraciones sobre recordsets inexistentes.
+
+## [2026-09-30] Aislamiento Territorial de Proyectos para Tutores y Regionales
+* Se definieron reglas de seguridad a nivel de registro (ir.rule) en security/security.xml para slide.project y slide.project.deliverable. Los tutores y coordinadores regionales quedan confinados exclusivamente a los proyectos de sus estados asignados (tutor_state_ids, custom_state_id, secondary_state_ids) o donde estén explícitamente designados como tutor_ids. Se añadió vista de búsqueda view_slide_project_search en gestion_proyectos_views.xml con filtros por estado, curso y proyectos asignados.
+
