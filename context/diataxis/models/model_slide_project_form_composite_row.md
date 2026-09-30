@@ -23,7 +23,7 @@ Fila de Tabla Compuesta
 | `cell_ids` | `One2many` | No | Celdas |
 | `is_approved` | `Boolean` | No | Aprobado |
 | `tutor_comment` | `Text` | No | Comentario |
-| `display_value` | `Char` | No | Resumen de Fila |
+| `display_value` | `Text` | No | Resumen de Fila |
 
 
 ---

@@ -585,3 +585,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-30] Aislamiento Territorial de Proyectos para Tutores y Regionales
 * Se definieron reglas de seguridad a nivel de registro (ir.rule) en security/security.xml para slide.project y slide.project.deliverable. Los tutores y coordinadores regionales quedan confinados exclusivamente a los proyectos de sus estados asignados (tutor_state_ids, custom_state_id, secondary_state_ids) o donde estén explícitamente designados como tutor_ids. Se añadió vista de búsqueda view_slide_project_search en gestion_proyectos_views.xml con filtros por estado, curso y proyectos asignados.
+
+
+## [2026-09-30] Mejora de Ergonomía y Protección en Revisión de Respuestas de Proyectos
+* 1. Modificación de display_value en SlideProjectFormValue y SlideProjectFormCompositeRow de fields.Char a fields.Text para habilitar lectura completa y fluida de respuestas extensas sin truncamiento con elipsis (...) ni tooltips emergentes. 2. Protección de campos Many2one field_id en la vista de revisión de entregables (gestion_proyectos_views.xml) con options no_open, no_create, no_create_edit para evitar apertura de modales de definición de plantilla por parte del tutor. 3. Eliminación de botón de adición de líneas con create=false, delete=false y options no_create en form_value_ids y composite_row_ids. 4. Estilos text-wrap text-break y widget text en columnas de respuesta.

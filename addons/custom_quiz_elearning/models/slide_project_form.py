@@ -119,7 +119,7 @@ class SlideProjectFormValue(models.Model):
     is_approved = fields.Boolean(string='Aprobado', default=False)
     tutor_comment = fields.Text(string='Comentario')
     
-    display_value = fields.Char(string='Respuesta', compute='_compute_display_value')
+    display_value = fields.Text(string='Respuesta', compute='_compute_display_value')
 
     @api.depends('field_id.field_type', 'value_char', 'value_text', 'value_integer', 'value_float', 'value_selection_id', 'value_date')
     def _compute_display_value(self):
@@ -160,7 +160,7 @@ class SlideProjectFormCompositeRow(models.Model):
     is_approved = fields.Boolean(string='Aprobado', default=False)
     tutor_comment = fields.Text(string='Comentario')
 
-    display_value = fields.Char(string='Resumen de Fila', compute='_compute_display_value')
+    display_value = fields.Text(string='Resumen de Fila', compute='_compute_display_value')
     
     @api.depends('cell_ids', 'cell_ids.value_char', 'cell_ids.value_integer', 'cell_ids.value_float', 'cell_ids.value_selection_id')
     def _compute_display_value(self):
