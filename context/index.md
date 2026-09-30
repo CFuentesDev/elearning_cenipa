@@ -1,3 +1,13 @@
+## 🧭 Mapas de Contenido Estratégicos (MOCs - Puertas de Entrada)
+Para facilitar la navegación semántica y optimizar el consumo de contexto, la base de conocimiento se estructura en 4 grandes pilares temáticos:
+* 🐟 [MOC 1: Investigación Pesquera, Biológica y Muestreo en Campo](mocs/moc_investigacion_pesquera.md) - Especies monitoreadas, biometría y matrices.
+* 📱 [MOC 2: Ecosistema Móvil app_cenipa y Arquitectura Offline-First](mocs/moc_mobile_offline.md) - Flutter, ObjectBox, ergonomía y sincronización.
+* 💼 [MOC 3: Gestión Pública ERP, Migración SIGESP y Nómina ONAPRE](mocs/moc_gestion_erp_sigesp.md) - Nómina, tabuladores, presupuesto y brechas.
+* 🛡️ [MOC 4: Operaciones, Soporte, Ciberseguridad e Infraestructura](mocs/moc_operaciones_infraestructura.md) - Helpdesk, chat en tiempo real, SUSCERTE y Kuma.
+
+---
+
+
 # CENIPA Knowledge Base & Context Wiki
 
 ## Visión General

@@ -48,6 +48,7 @@ class SlideChannel(models.Model):
     project_template_id = fields.Many2one(
         'slide.project.form.template',
         string='Plantilla de Formulario Dinámico',
+        ondelete='set null',
         help='Plantilla de campos dinámicos que se usará cuando los participantes creen un proyecto en este curso.'
     )
 

@@ -1,14 +1,14 @@
 ---
 title: "Modelo ORM: ResPartner"
 type: reference
-date: 2026-09-25
-tags: [reference, odoo, model, web_drivers]
+date: 2026-09-29
+tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
 
 # 🗄️ Modelo ORM: `ResPartner`
 
-> **Ubicación:** [← Volver al Módulo web_drivers](../modules/module_web_drivers.md) | **Clase Python:** `ResPartner`
+> **Ubicación:** [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md) | **Clase Python:** `ResPartner`
 
 ## 📌 Descripción
 Modelo ORM Odoo
@@ -18,20 +18,24 @@ Modelo ORM Odoo
 ## 📐 Tabla de Campos
 | Campo | Tipo | Requerido | Etiqueta |
 |---|---|---|---|
-| `user_id` | `Many2one` | No |  |
-| `user_country_id` | `Many2one` | No | País del Usuario |
-| `user_state_id` | `Many2one` | No | Estado del Usuario |
-| `user_municipality_id` | `Many2one` | No | Municipio del Usuario |
-| `user_parish_id` | `Many2one` | No | Parroquia del Usuario |
-| `user_ethnic_group_id` | `Many2one` | No | Grupo Étnico |
-| `user_sex` | `Selection` | No | Sexo |
-| `user_edu_sel` | `Selection` | No | Educación |
-| `user_edu_status_sel` | `Selection` | No | Estatus Educacional |
-| `user_work_state` | `Selection` | No | Estatus Laboral |
-| `user_ocupation_sel` | `Selection` | No | Ocupación |
-| `user_entity_sel` | `Selection` | No | Ente de Adscripción |
-| `user_dob` | `Date` | No | Fecha Nacimiento del Usuario |
-| `user_age` | `Integer` | No | Edad del Usuario |
+| `cenipa_first_name` | `Char` | No | Primer Nombre |
+| `cenipa_middle_name` | `Char` | No | Segundo Nombre |
+| `cenipa_last_name` | `Char` | No | Primer Apellido |
+| `cenipa_second_last_name` | `Char` | No | Segundo Apellido |
+| `emergency_contact_name` | `Char` | No | Nombre de Contacto de Emergencia |
+| `emergency_contact_phone` | `Char` | No | Teléfono de Emergencia |
+| `cenipa_id_card_prefix` | `Selection` | No | Tipo de Identificación |
+| `cenipa_id_card` | `Char` | No | Número de Cédula / Identificación |
+| `cenipa_birthdate` | `Date` | No | Fecha de Nacimiento |
+| `cenipa_gender` | `Selection` | No | Sexo |
+| `cenipa_profession` | `Char` | No | Profesión u Ocupación |
+| `cenipa_ente_adscripcion` | `Selection` | No | Ente de Adscripción |
+| `cenipa_institution` | `Char` | No | Institución / Organización / CONPPA |
+| `cenipa_academic_level` | `Selection` | No | Nivel de Instrucción |
+| `cenipa_student_document_ids` | `One2many` | No | Documentos y Recaudos Estudiantiles |
+| `cenipa_documents_approved_count` | `Integer` | No | Documentos Aprobados |
+| `cenipa_documents_pending_count` | `Integer` | No | Documentos Pendientes |
+| `cenipa_documents_rejected_count` | `Integer` | No | Documentos Rechazados |
 
 
 ---
@@ -39,13 +43,12 @@ Modelo ORM Odoo
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
-| `_compute_user_id()` | N/A | `self` |
-| `check_vat()` | `@api.constrains` | `self` |
+| `_compute_document_status()` | `@api.depends` | `self` |
 
 
 ---
 
 ## 🔗 Enlaces Cruzados Relacionados
-- [← Volver al Módulo web_drivers](../modules/module_web_drivers.md)
+- [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
 - [Gestión de Cuotas de Compromiso y Desembolso](../../sigecof_cuotas_compromiso_desembolso.md)
 - [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)

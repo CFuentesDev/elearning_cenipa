@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 import base64
+import logging
 from odoo import http, fields, _
 from odoo.http import request
 from odoo.addons.website_slides.controllers.main import WebsiteSlides
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
 
 class WebsiteSlidesCustom(WebsiteSlides):
     
@@ -253,7 +256,10 @@ class WebsiteSlidesCustom(WebsiteSlides):
                             write_uid = %s
                         WHERE id = %s
                     """, (float(time_watched), request.env.uid or 1, interaction.id))
-                    interaction.invalidate_recordset(['interaction_time', 'write_date'])
+                    if hasattr(interaction, 'invalidate_recordset'):
+                        interaction.invalidate_recordset(['interaction_time', 'write_date'])
+                    elif hasattr(interaction, 'invalidate_cache'):
+                        interaction.invalidate_cache(fnames=['interaction_time', 'write_date'], ids=interaction.ids)
                 else:
                     env_sudo['slide.video.interaction'].create({
                         'slide_id': slide_id_int,

@@ -24,7 +24,7 @@ class ProjectFormController(http.Controller):
         if not isinstance(data, dict) or not isinstance(composite_data, dict) or len(data) > 500 or len(composite_data) > 100:
             raise ValidationError('Formulario inválido o demasiado grande.')
         
-        valid_templates = (project.form_template_id | project.channel_id.project_template_id)
+        valid_templates = (project.form_template_id.exists() | project.channel_id.project_template_id.exists())
         if not valid_templates:
             fallback_tmpl = request.env['slide.project.form.template'].sudo().search([], limit=1)
             if fallback_tmpl:
@@ -177,16 +177,19 @@ class ProjectFormController(http.Controller):
         if not has_access:
             return {'error': err_msg}
 
-        template = project.form_template_id or project.channel_id.project_template_id
+        template = (
+            project.form_template_id.exists() or 
+            project.channel_id.project_template_id.exists() or 
+            request.env['slide.project.form.template'].sudo().search([], limit=1)
+        )
         if not template:
-            default_tmpl = request.env['slide.project.form.template'].sudo().search([], limit=1)
-            if default_tmpl:
-                template = default_tmpl
-                project.sudo().write({'form_template_id': template.id})
-                if not project.channel_id.project_template_id:
-                    project.channel_id.sudo().write({'project_template_id': template.id})
-            else:
-                return {'error': 'No hay plantilla configurada para este curso'}
+            return {'error': 'No hay plantilla configurada para este curso'}
+
+        # Auto-sanar referencias huérfanas en el proyecto o canal
+        if project.form_template_id != template:
+            project.sudo().write({'form_template_id': template.id})
+        if project.channel_id and project.channel_id.project_template_id != template:
+            project.channel_id.sudo().write({'project_template_id': template.id})
 
         if phase_id:
             phase = request.env['slide.project.phase'].sudo().browse(int(phase_id))
@@ -531,7 +534,7 @@ class ProjectFormController(http.Controller):
 
         # Garantizar que todos los campos no compuestas de la fase activa tengan un registro en slide.project.form.value
         target_phase = phase or project.phase_id
-        target_template = project.form_template_id or project.channel_id.project_template_id
+        target_template = project.form_template_id.exists() or project.channel_id.project_template_id.exists()
         if target_phase and target_template:
             all_phase_fields = request.env['slide.project.form.field'].sudo().search([
                 ('template_id', '=', target_template.id),
@@ -673,7 +676,7 @@ class ProjectFormController(http.Controller):
             return {'success': False, 'error': 'Esta fase ya fue enviada a revisión'}
 
         # Validar campos obligatorios de la fase activa
-        target_template = project.form_template_id or project.channel_id.project_template_id
+        target_template = project.form_template_id.exists() or project.channel_id.project_template_id.exists()
         required_fields = request.env['slide.project.form.field'].sudo().search([
             ('template_id', '=', target_template.id if target_template else False),
             ('phase_id', '=', phase.id),
@@ -777,7 +780,7 @@ class ProjectFormController(http.Controller):
         # En modo continuo, avanzar el puntero del proyecto a la siguiente fase si la fase entregada era la actual
         next_phase_id = False
         if project.channel_id.continuous_delivery_mode:
-            template = project.form_template_id or project.channel_id.project_template_id
+            template = project.form_template_id.exists() or project.channel_id.project_template_id.exists()
             if template:
                 phases = template.phase_ids.sorted(key=lambda p: p.sequence)
                 for i, ph in enumerate(phases):

@@ -85,7 +85,7 @@ class SlideProject(models.Model):
 
     # --- Motor de Formularios (Form Builder) ---
     phase_id = fields.Many2one('slide.project.phase', string='Fase Actual')
-    form_template_id = fields.Many2one('slide.project.form.template', string='Plantilla de Proyecto')
+    form_template_id = fields.Many2one('slide.project.form.template', string='Plantilla de Proyecto', ondelete='set null')
     
     form_value_ids = fields.One2many('slide.project.form.value', 'project_id', string='Respuestas del Formulario')
     composite_row_ids = fields.One2many('slide.project.form.composite.row', 'project_id', string='Filas de Tablas Compuestas')
@@ -130,7 +130,7 @@ class SlideProject(models.Model):
     def create(self, vals):
         if 'channel_id' in vals:
             channel = self.env['slide.channel'].browse(vals['channel_id'])
-            template = channel.project_template_id or self.env['slide.project.form.template'].search([], limit=1)
+            template = channel.project_template_id.exists() or self.env['slide.project.form.template'].search([], limit=1)
             if template:
                 if 'form_template_id' not in vals:
                     vals['form_template_id'] = template.id
@@ -195,8 +195,8 @@ class SlideProjectDeliverable(models.Model):
     def _compute_project_template_id(self):
         for rec in self:
             rec.project_template_id = (
-                rec.project_id.form_template_id or 
-                (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id)
+                rec.project_id.form_template_id.exists() or 
+                (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id.exists())
             )
 
     phase_id = fields.Many2one(
@@ -248,7 +248,7 @@ class SlideProjectDeliverable(models.Model):
     def _compute_filtered_values(self):
         for rec in self:
             if rec.project_id and rec.phase_id:
-                template = rec.project_id.form_template_id or (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id)
+                template = rec.project_id.form_template_id.exists() or (rec.project_id.channel_id and rec.project_id.channel_id.project_template_id.exists())
                 if template:
                     phase_fields = self.env['slide.project.form.field'].sudo().search([
                         ('template_id', '=', template.id),
@@ -339,7 +339,7 @@ class SlideProjectDeliverable(models.Model):
         if 'state' in vals and vals['state'] == 'approved':
             for record in self:
                 project_sudo = record.project_id.sudo()
-                template = project_sudo.form_template_id or (project_sudo.channel_id and project_sudo.channel_id.project_template_id)
+                template = project_sudo.form_template_id.exists() or (project_sudo.channel_id and project_sudo.channel_id.project_template_id.exists())
                 if project_sudo and record.phase_id and template:
                     phases = template.phase_ids.sorted(key=lambda p: p.sequence)
                     for i, phase in enumerate(phases):

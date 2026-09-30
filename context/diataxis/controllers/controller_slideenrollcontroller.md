@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: SlideEnrollController"
 type: reference
-date: 2026-09-25
+date: 2026-09-29
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---

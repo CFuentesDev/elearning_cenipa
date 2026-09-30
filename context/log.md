@@ -551,3 +551,18 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-25] Corrección de Enlace Reactivo y Persistencia de Inputs y Seleccionables en Formulario Dinámico
 * Se implementó el método onSimpleFieldChange y _preparePayloads en DynamicProjectForm (dynamic_project_form.js) con t-att-value, t-on-input y t-on-change explícitos para campos char, text, integer, float y selection, sustituyendo la directiva t-model que no actualizaba reactivamente propiedades indexadas dinámicamente en bucles t-foreach de OWL 2. Además, se normalizó la sanitización e inicialización de valores en get_form_schema dentro de project_form_controller.py evitando nulos y asegurando la persistencia y despliegue íntegro en slide.project.deliverable.
+
+
+## [2026-09-26] Documentación y Cierre de Issue #38 (Motor de Formularios Dinámicos de Proyectos)
+* Se redactó exhaustivamente la especificación del motor dinámico de formularios y tablas compuestas para Proyectos en Elearning en el Issue #38 de GitHub, marcando todas las tareas como completadas y cerrándolo como Done.
+
+## [2026-09-29] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-09-29] Corrección de Incompatibilidad ORM Odoo 15 y Logger en track_video_time
+* Se corrigió AttributeError: 'slide.video.interaction' object has no attribute 'invalidate_recordset' en track_video_time implementando invalidación polimórfica (hasattr 'invalidate_recordset' para Odoo 16+ y 'invalidate_cache' para Odoo 15). Se importó 'logging' y se inicializó '_logger = logging.getLogger(__name__)' en addons/custom_quiz_elearning/controllers/main.py, eliminando la excepción secundaria NameError: name '_logger' is not defined.
+
+
+## [2026-09-29] Blindaje Defensivo contra CacheMiss en slide.project.form.template(2,).phase_ids
+* Se eliminó el error odoo.exceptions.CacheMiss: 'slide.project.form.template(2,).phase_ids' causado por referencias huérfanas en form_template_id / project_template_id (plantilla 2 inexistente en BD). Se aplicó resolución defensiva con .exists() y auto-sanación de plantillas huérfanas en project_form_controller.py y slide_project.py. Se añadió ondelete='set null' en modelos ORM y se blindaron las vistas QWeb website_slides_project.xml y slide_project_report.xml para evitar iteraciones sobre recordsets inexistentes.

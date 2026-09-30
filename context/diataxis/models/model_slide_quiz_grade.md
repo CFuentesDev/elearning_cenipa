@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.quiz.grade"
 type: reference
-date: 2026-09-25
+date: 2026-09-29
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---

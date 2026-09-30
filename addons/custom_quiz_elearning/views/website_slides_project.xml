@@ -174,8 +174,8 @@
                         <t t-set="project" t-value="my_partner.project_id"/>
                         <h4 class="mb-3 mt-2 text-secondary border-bottom pb-2">Historial de Fases y Revisiones</h4>
 
-                        <t t-set="tmpl" t-value="project.form_template_id or channel.sudo().project_template_id"/>
-                        <t t-foreach="tmpl.phase_ids" t-as="phase">
+                        <t t-set="tmpl" t-value="project.form_template_id.exists() or channel.sudo().project_template_id.exists() or request.env['slide.project.form.template'].sudo().search([], limit=1)"/>
+                        <t t-foreach="tmpl.phase_ids.sorted(key=lambda p: p.sequence) if (tmpl and tmpl.exists() and tmpl.phase_ids) else []" t-as="phase">
                             
                             <t t-set="deliverables" t-value="project.sudo().deliverable_ids.filtered(lambda d: d.phase_id.id == phase.id).sorted(key=lambda r: r.id, reverse=True)"/>
                             <t t-set="d_record" t-value="deliverables[0] if deliverables else False"/>
@@ -245,7 +245,8 @@
                                     </div>
                                 </t>
 
-                                <t t-set="phase_has_form" t-value="request.env['slide.project.form.field'].sudo().search_count([('template_id', '=', (project.form_template_id.id or project.channel_id.project_template_id.id)), ('phase_id', '=', phase.id)]) > 0"/>
+                                <t t-set="tmpl_id" t-value="project.form_template_id.exists().id or project.channel_id.project_template_id.exists().id or (tmpl.id if tmpl else False)"/>
+                                <t t-set="phase_has_form" t-value="request.env['slide.project.form.field'].sudo().search_count([('template_id', '=', tmpl_id), ('phase_id', '=', phase.id)]) &gt; 0 if tmpl_id else False"/>
                                 
                                 <t t-if="d_record and d_record.state in ['delivered', 'approved', 'rejected'] and phase_has_form">
                                     <button type="button" class="btn btn-sm btn-outline-info font-weight-bold mt-3" data-toggle="modal" t-attf-data-target="#modal_phase_#{phase.id}">

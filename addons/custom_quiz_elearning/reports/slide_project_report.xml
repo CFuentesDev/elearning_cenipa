@@ -218,8 +218,8 @@
                         <div style="page-break-before: always;"/>
 
                         <!-- Fases -->
-                        <t t-set="tmpl" t-value="doc.form_template_id or doc.channel_id.project_template_id"/>
-                        <t t-if="tmpl">
+                        <t t-set="tmpl" t-value="doc.form_template_id.exists() or doc.channel_id.project_template_id.exists() or request.env['slide.project.form.template'].sudo().search([], limit=1)"/>
+                        <t t-if="tmpl and tmpl.exists() and tmpl.phase_ids">
                             <t t-foreach="tmpl.phase_ids.sorted(key=lambda p: p.sequence)" t-as="phase">
                                 <h3 class="phase-title">
                                     <t t-esc="phase.name"/>

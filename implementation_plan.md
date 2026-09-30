@@ -1,80 +1,85 @@
-# Plan de Implementación (SDD) - Captura y Persistencia de Inputs y Seleccionables en Formulario Dinámico
+# Plan de Implementación (SDD) - Resolución de CacheMiss en `slide.project.form.template.phase_ids`
 
-## 1. Problema Identificado
-Al completar el formulario de un proyecto (Fase I: Datos Generales) y pulsar "Guardar Datos" o "Enviar a Revisión":
-- Los datos de las tablas dinámicas (ej: *Objetivos Específicos del Proyecto*) se guardan y envían correctamente.
-- Sin embargo, los inputs simples (`char`, `text`, `integer`, `float`) y seleccionables (`selection` como *Sector* y *Sub-sector*) no se persisten en el servidor, apareciendo como `(Sin Respuesta)` o `0` tanto en el formulario como en el panel de evaluación del tutor (`slide.project.deliverable`).
+## 1. Problema Identificado y Causa Raíz
+
+Al renderizar la vista web del proyecto o acceder a sus fases y esquemas, Odoo arroja la siguiente excepción:
+```text
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/odoo/api.py", line 899, in get
+    return field_cache[record._ids[0]]
+KeyError: 2
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/odoo/fields.py", line 1083, in __get__
+    value = env.cache.get(record, self)
+  File "/usr/lib/python3/dist-packages/odoo/api.py", line 902, in get
+    raise CacheMiss(record, field)
+odoo.exceptions.CacheMiss: 'slide.project.form.template(2,).phase_ids'
+```
 
 ### Causa Raíz
-1. **Falta de enlace de eventos en la plantilla OWL (`DynamicProjectForm.template`):**
-   - Los campos simples (`char`, `text`, `integer`, `float`, `selection`) dependían de `t-model="state.values[field.id]"`.
-   - En OWL 2 dentro de bucles `t-foreach`, `t-model` con expresiones indexadas dinámicas (`[field.id]`) no actualiza reactivamente el objeto `state.values`, dejando las claves con valor `undefined` o vacías.
-   - Anteriormente se intentó usar `onSimpleSelectionChange`, pero los métodos fueron añadidos erróneamente en la clase `NativeProjectData` en lugar de `DynamicProjectForm`, lo que produjo un `TypeError` y derivó en su reversión.
-2. **Ausencia de inicialización de claves en `state.values`:**
-   - Si un campo no tenía registro previo en `slide.project.form.value`, `result.values` no incluía la clave `field.id`.
-   - El payload `JSON.parse(JSON.stringify(this.state.values))` se enviaba sin dichas claves al backend.
-3. **Discrepancia entre `submitForm` y `submitDeliverable`:**
-   - `submitDeliverable` no ejecutaba el cálculo de columnas computadas (`computed_sum_table`, sumas horizontales) que sí realizaba `submitForm`.
+1. **Referencia Huérfana (Ghost Record):**
+   - Un registro en `slide.channel` o en `slide.project` almacena `project_template_id = 2` o `form_template_id = 2`.
+   - Sin embargo, la plantilla con ID `2` fue eliminada de la tabla `slide_project_form_template` (por ejemplo, durante la regeneración de plantillas o ejecuciones de pruebas donde se ejecutó `unlink()`).
+2. **Evaluación de Veracidad Booleana en Recordsets de Odoo:**
+   - En Python, expresiones como `template = project.form_template_id or channel.project_template_id` evalúan `bool(recordset)` basándose únicamente en `len(recordset) > 0`.
+   - Aunque el registro físico ya no exista en la base de datos PostgreSQL, `project.form_template_id` contiene el ID `2` en memoria, por lo que Python lo considera `True`.
+3. **Disparo de `CacheMiss`:**
+   - Al intentar acceder a campos relacionales como `template.phase_ids` (en QWeb o en el controlador backend), el ORM busca la clave `2` en caché, falla (`KeyError: 2`), intenta consultar PostgreSQL (`_fetch_field`), no obtiene ninguna fila, y al no poder poblar la caché para el ID `2`, dispara fatalmente `CacheMiss(record, field)`.
 
 ---
 
 ## 2. Especificación Técnica de Solución
 
-### A. Componente OWL Frontend (`addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js`)
+### A. Validación Defensiva con `.exists()` en Python y Controladores
+- Reemplazar todas las asignaciones directas de plantilla por evaluaciones seguras utilizando `.exists()`:
+  ```python
+  template = (
+      project.form_template_id.exists() or 
+      project.channel_id.project_template_id.exists() or 
+      request.env['slide.project.form.template'].sudo().search([], limit=1)
+  )
+  ```
+- Si `project.form_template_id` o `project.channel_id.project_template_id` apuntaban a un ID huérfano, auto-reparar el registro asignándole la plantilla activa válida.
 
-1. **Método `onSimpleFieldChange(ev, fieldId)` en `DynamicProjectForm`:**
-   ```javascript
-   onSimpleFieldChange(ev, fieldId) {
-       const val = ev.target.value;
-       this.state.values[fieldId] = val;
-       this.markDirty();
-   }
-   ```
-2. **Centralización de Preparación de Payloads (`_preparePayloads`):**
-   - Unificar en un único método `_preparePayloads()` la serialización de `dataPayload` y `compositePayload`, calculando:
-     - `computed_sum_table` verticales.
-     - `computed_sum_horizontal` y `computed_multiply` en filas de tablas compuestas.
-   - Utilizar `this._preparePayloads()` tanto en `submitForm` como en `submitDeliverable`.
-3. **Inicialización Reactiva en `loadSchema`:**
-   - Garantizar que todo campo no compuesto de `state.schema` tenga su clave definida en `state.values`:
-     - `0` para enteros y flotantes.
-     - `''` para `char`, `text` y `selection`.
-   - Normalizar valores booleanos `false` devueltos por el backend para que sean cadenas vacías `''`.
-4. **Vinculación Explícita en `DynamicProjectForm.template`:**
-   - **Char:** `t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"`, `t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"`.
-   - **Text:** `t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"`, `t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"`, `<t t-esc="state.values[field.id] !== undefined ? state.values[field.id] : ''"/>`.
-   - **Integer/Float:** `t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"`, `t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"`.
-   - **Selection:** `t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"`, `t-on-change="(ev) => this.onSimpleFieldChange(ev, field.id)"`, y en `<option>`: `t-att-selected="state.values[field.id] == opt.id ? 'selected' : undefined"`.
-5. **Incremento de `CACHE_BUST_ID`:**
-   - Actualizar el identificador de versión en cabecera del script para invalidar la memoria caché del navegador.
+### B. Blindaje en Vistas QWeb y Reportes
+- En `views/website_slides_project.xml`:
+  - Evaluar `project.form_template_id.exists() or channel.sudo().project_template_id.exists() or env['slide.project.form.template'].sudo().search([], limit=1)`.
+  - Asegurar que `t-foreach="tmpl.phase_ids"` solo se ejecute si `tmpl` existe.
+- En `reports/slide_project_report.xml`:
+  - Aplicar `doc.form_template_id.exists() or doc.channel_id.project_template_id.exists()`.
 
-### B. Controlador Backend (`addons/custom_quiz_elearning/controllers/project_form_controller.py`)
+### C. Integridad Referencial ORM (`ondelete='set null'`)
+- En `models/slide_project.py` y `models/slide_slide.py`:
+  - Declarar explícitamente `ondelete='set null'` en `form_template_id` y `project_template_id` para evitar IDs huérfanos a nivel de base de datos.
 
-1. **Sanitización de Valores en `get_form_schema`:**
-   - Evitar que `values` contenga `False` o `None`:
-     - `char`: `val.value_char or ''`
-     - `text`: `val.value_text or ''`
-     - `integer`: `val.value_integer if val.value_integer is not False else 0`
-     - `float`: `val.value_float if val.value_float is not False else 0.0`
-     - `selection`: `val.value_selection_id.id if val.value_selection_id else ''`
-   - Pre-poblar en `values` todas las preguntas no compuestas de la fase que aún no tengan registro en BD, garantizando respuesta uniforme.
+### D. Consulta de Saneamiento SQL en PostgreSQL
+- Proveer los scripts de actualización para limpiar inmediatamente las claves foráneas huérfanas en la base de datos viva.
 
 ---
 
 ## 3. Escenarios de Aceptación (BDD Given-When-Then)
 
-### Escenario 1: Captura reactiva de textos y selecciones
-- **Given** un usuario visualizando el formulario de la Fase I del proyecto.
-- **When** escribe en "Objetivo General del Proyecto" y selecciona una opción en "Sector".
-- **Then** el objeto `state.values` se actualiza inmediatamente con los valores ingresados y el estado del formulario se marca como modificado (`isDirty = true`).
+### Escenario 1: Navegación en Proyecto con Plantilla Eliminada
+- **Given** un proyecto o curso cuyo `form_template_id` o `project_template_id` apunta a un ID inexistente (`2`).
+- **When** el estudiante o tutor accede a la pestaña de fases del proyecto en la web o consulta `/project/form/schema`.
+- **Then** el sistema detecta que el registro no existe mediante `.exists()`.
+- **And** recurre de forma transparente a la plantilla oficial activa sin lanzar `CacheMiss`.
+- **And** auto-sana el campo en la base de datos asignando el ID de la plantilla válida.
 
-### Escenario 2: Persistencia completa al hacer clic en "Guardar Datos"
-- **Given** un formulario con campos simples y filas en tablas compuestas modificadas.
-- **When** el usuario pulsa el botón "Guardar Datos".
-- **Then** el controlador `/project/form/submit` recibe tanto `data` con todos los IDs de campos simples como `composite_data` con las filas de tablas.
-- **And** se actualizan o crean los registros correspondientes en `slide.project.form.value` sin sobrescribir valores válidos con vacíos.
+### Escenario 2: Renderizado QWeb Seguro
+- **Given** una plantilla eliminada o no asignada.
+- **When** se evalúa la plantilla QWeb `course_project_phases`.
+- **Then** `tmpl` se resuelve de manera segura y no se itera sobre un recordset huérfano.
 
-### Escenario 3: Envío a revisión y visualización en modal de entregables
-- **Given** un formulario con información cargada en campos simples y tablas.
-- **When** el usuario pulsa "Enviar a Revisión".
-- **Then** se guardan los datos, se genera el entregable y al abrir el modal "Abrir: Entregables" en el backend de Odoo, cada pregunta muestra su respuesta exacta en lugar de `(Sin Respuesta)` o `0`.
+---
+
+## 4. Tareas de Ejecución Directa
+- [ ] Modificar `addons/custom_quiz_elearning/controllers/project_form_controller.py` con resolución `.exists()` y fallback auto-sanador.
+- [ ] Modificar `addons/custom_quiz_elearning/models/slide_project.py` con `.exists()` y `ondelete='set null'`.
+- [ ] Modificar `addons/custom_quiz_elearning/models/slide_slide.py` con `ondelete='set null'`.
+- [ ] Modificar `addons/custom_quiz_elearning/views/website_slides_project.xml` y `reports/slide_project_report.xml`.
+- [ ] Validar sintaxis con `py_compile`.
+- [ ] Actualizar documentación y grafo Diátaxis con `generate_hierarchical_module_tree.py` y `append_log.py`.
