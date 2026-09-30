@@ -581,3 +581,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-29] Visualización Dinámica de Campos Faltantes en Ficha del Estudiante
 * Se implementó el método get_missing_student_profile_fields en res.partner para auditar en tiempo real los 11 campos obligatorios del perfil de estudiante. Se conectó con _compute_is_student_profile_completed garantizando paridad exacta (Zero Drift). Se integró en CenipaStudentPortal pasando missing_profile_fields al contexto QWeb. Se diseñó el contenedor visual en portal_student_templates.xml y website_slides_templates.xml con pill badges e iconos informativos debajo de la notificación de ficha requerida.
+
+
+## [2026-09-30] Aislamiento Territorial de Proyectos para Tutores y Regionales
+* Se definieron reglas de seguridad a nivel de registro (ir.rule) en security/security.xml para slide.project y slide.project.deliverable. Los tutores y coordinadores regionales quedan confinados exclusivamente a los proyectos de sus estados asignados (tutor_state_ids, custom_state_id, secondary_state_ids) o donde estén explícitamente designados como tutor_ids. Se añadió vista de búsqueda view_slide_project_search en gestion_proyectos_views.xml con filtros por estado, curso y proyectos asignados.

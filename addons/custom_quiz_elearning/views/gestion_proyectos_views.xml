@@ -8,7 +8,10 @@
                 <field name="name"/>
                 <field name="channel_id"/>
                 <field name="leader_id"/>
-                <field name="leader_state_id"/>
+                <field name="state_id" string="Estado del Proyecto"/>
+                <field name="leader_state_id" string="Estado del Líder" optional="hide"/>
+                <field name="phase_id" widget="badge"/>
+                <field name="tutor_ids" widget="many2many_tags" optional="show"/>
             </tree>
         </field>
     </record>
@@ -147,10 +150,36 @@
         </field>
     </record>
 
+    <record id="view_slide_project_search" model="ir.ui.view">
+        <field name="name">slide.project.search</field>
+        <field name="model">slide.project</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Proyectos">
+                <field name="name" string="Proyecto" filter_domain="['|', ('name', 'ilike', self), ('description', 'ilike', self)]"/>
+                <field name="channel_id" string="Curso"/>
+                <field name="leader_id" string="Líder"/>
+                <field name="state_id" string="Estado Geográfico"/>
+                <field name="leader_state_id" string="Estado del Líder"/>
+                <field name="tutor_ids" string="Tutor Asignado"/>
+                <separator/>
+                <filter name="filter_my_tutor_projects" string="Mis Proyectos Asignados" domain="[('tutor_ids', 'in', [uid])]"/>
+                <filter name="filter_current_year" string="Año Actual" domain="[('start_date', '&gt;=', context_today().strftime('%Y-01-01'))]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_by_state" string="Estado Geográfico" domain="[]" context="{'group_by': 'state_id'}"/>
+                    <filter name="group_by_channel" string="Curso" domain="[]" context="{'group_by': 'channel_id'}"/>
+                    <filter name="group_by_phase" string="Fase Actual" domain="[]" context="{'group_by': 'phase_id'}"/>
+                    <filter name="group_by_funding" string="Fuente de Financiamiento" domain="[]" context="{'group_by': 'funding_source'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_slide_project" model="ir.actions.act_window">
         <field name="name">Proyectos</field>
         <field name="res_model">slide.project</field>
         <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_slide_project_search"/>
+        <field name="context">{'search_default_group_by_state': 1}</field>
     </record>
 
     <menuitem id="menu_slide_project" 
