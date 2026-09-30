@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: res.country.parish"
 type: reference
-date: 2026-09-25
+date: 2026-09-29
 tags: [reference, odoo, model, web_drivers]
 status: active
 ---

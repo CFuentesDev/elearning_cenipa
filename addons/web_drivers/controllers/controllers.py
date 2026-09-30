@@ -71,34 +71,34 @@ class AuthSignupHomeVat(AuthSignupHome):
     def _prepare_signup_values(self, qcontext):
         values = super(AuthSignupHomeVat, self)._prepare_signup_values(qcontext)
 
-        if "doc_type" in qcontext:
+        if qcontext.get("doc_type"):
             values["doc_type"] = qcontext.get("doc_type")
-        if "vat" in qcontext:
-            values["vat"] = re.sub(r'[\s\.]', '', qcontext.get("vat"))
-        if "phone" in qcontext:
-            values["phone"] = re.sub(r'[\s\.]', '', qcontext.get("phone"))
+        if qcontext.get("vat"):
+            values["vat"] = re.sub(r'[\s\.]', '', str(qcontext.get("vat")))
+        if qcontext.get("phone"):
+            values["phone"] = re.sub(r'[\s\.]', '', str(qcontext.get("phone")))
 
-        if "custom_sex" in qcontext:
+        if qcontext.get("custom_sex"):
             values["custom_sex"] = qcontext.get("custom_sex")
-        if "custom_dob" in qcontext:
+        if qcontext.get("custom_dob"):
             values["custom_dob"] = qcontext.get("custom_dob")
-        if "custom_country_id" in qcontext:
+        if qcontext.get("custom_country_id"):
             values["custom_country_id"] = qcontext.get("custom_country_id")
-        if "custom_state_id" in qcontext:
+        if qcontext.get("custom_state_id"):
             values["custom_state_id"] = qcontext.get("custom_state_id")
-        if "custom_municipality_id" in qcontext:
+        if qcontext.get("custom_municipality_id"):
             values["custom_municipality_id"] = qcontext.get("custom_municipality_id")
-        if "custom_parish_id" in qcontext:
+        if qcontext.get("custom_parish_id"):
             values["custom_parish_id"] = qcontext.get("custom_parish_id")
-        if "edu_sel" in qcontext:
+        if qcontext.get("edu_sel"):
             values["edu_sel"] = qcontext.get("edu_sel")
-        if "work_state" in qcontext:
+        if qcontext.get("work_state"):
             values["work_state"] = qcontext.get("work_state")
-        if "ocupation_sel" in qcontext:
+        if qcontext.get("ocupation_sel"):
             values["ocupation_sel"] = qcontext.get("ocupation_sel")
-        if "entity_sel" in qcontext:
+        if qcontext.get("entity_sel"):
             values["entity_sel"] = qcontext.get("entity_sel")
-        if "referal_sel" in qcontext:
+        if qcontext.get("referal_sel"):
             values["referal_sel"] = qcontext.get("referal_sel")
         return values
 

@@ -518,8 +518,24 @@
                                 </div>
                             </div>
 
+                            <t t-if="is_gate or not partner.is_student_profile_completed">
+                                <div class="alert alert-warning cenipa-gate-alert d-flex align-items-center mb-4 p-3 shadow-sm rounded border-0" style="background-color: #fffbeb; border-left: 6px solid #f59e0b !important; border-radius: 12px;">
+                                    <div class="rounded-circle bg-warning bg-opacity-25 p-2 me-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; min-width: 46px;">
+                                        <i class="fa fa-exclamation-triangle" style="font-size: 1.4rem; color: #d97706;"/>
+                                    </div>
+                                    <div>
+                                        <h5 class="alert-heading mb-1" style="color: #92400e; font-weight: 800; font-size: 1.05rem;">Ficha del Estudiante Requerida</h5>
+                                        <p class="mb-0 text-muted" style="font-size: 0.88rem; line-height: 1.4;">
+                                            Para desbloquear el acceso a las lecciones, reproducir videos, presentar evaluaciones y certificar tus estudios en la plataforma educativa, por favor completa los campos marcados con (*) a continuación.
+                                        </p>
+                                    </div>
+                                </div>
+                            </t>
+
                             <form action="/my/student/update_profile" method="post">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="redirect" t-att-value="redirect_url"/>
+                                <input type="hidden" name="is_gate" t-att-value="'1' if is_gate else ''"/>
                                 
                                 <!-- 1. DATOS DE IDENTIFICACIÓN -->
                                 <div class="cenipa-form-section">
@@ -552,7 +568,7 @@
                                         </div>
 
                                         <div class="col-md-3 col-6">
-                                            <label class="cenipa-form-label">Nacionalidad / Tipo</label>
+                                            <label class="cenipa-form-label">Nacionalidad / Tipo *</label>
                                             <select name="cenipa_id_card_prefix" class="form-select cenipa-form-control">
                                                 <option value="V" t-att-selected="partner.cenipa_id_card_prefix == 'V'">V- Venezolano</option>
                                                 <option value="E" t-att-selected="partner.cenipa_id_card_prefix == 'E'">E- Extranjero</option>
@@ -561,17 +577,17 @@
                                             </select>
                                         </div>
                                         <div class="col-md-3 col-6">
-                                            <label class="cenipa-form-label">Número de Cédula</label>
-                                            <input type="text" name="cenipa_id_card" class="form-control cenipa-form-control" t-att-value="partner.cenipa_id_card" placeholder="Ej. 12345678"/>
+                                            <label class="cenipa-form-label">Número de Cédula *</label>
+                                            <input type="text" name="cenipa_id_card" class="form-control cenipa-form-control" t-att-value="partner.cenipa_id_card or partner.vat" placeholder="Ej. 12345678" required="required"/>
                                         </div>
 
                                         <div class="col-md-6 col-6">
-                                            <label class="cenipa-form-label">Fecha de Nacimiento</label>
-                                            <input type="date" name="cenipa_birthdate" class="form-control cenipa-form-control" t-att-value="partner.cenipa_birthdate"/>
+                                            <label class="cenipa-form-label">Fecha de Nacimiento *</label>
+                                            <input type="date" name="cenipa_birthdate" class="form-control cenipa-form-control" t-att-value="partner.cenipa_birthdate" required="required"/>
                                         </div>
                                         <div class="col-md-6 col-6">
-                                            <label class="cenipa-form-label">Sexo</label>
-                                            <select name="cenipa_gender" class="form-select cenipa-form-control">
+                                            <label class="cenipa-form-label">Sexo *</label>
+                                            <select name="cenipa_gender" class="form-select cenipa-form-control" required="required">
                                                 <option value="">Seleccionar...</option>
                                                 <option value="male" t-att-selected="partner.cenipa_gender == 'male'">Masculino</option>
                                                 <option value="female" t-att-selected="partner.cenipa_gender == 'female'">Femenino</option>
@@ -588,8 +604,8 @@
                                     </div>
                                     <div class="row g-3">
                                         <div class="col-md-6 col-12">
-                                            <label class="cenipa-form-label">Teléfono Principal</label>
-                                            <input type="text" name="phone" class="form-control cenipa-form-control" t-att-value="partner.phone" placeholder="Ej. 0212 1234567"/>
+                                            <label class="cenipa-form-label">Teléfono Principal *</label>
+                                            <input type="text" name="phone" class="form-control cenipa-form-control" t-att-value="partner.phone" placeholder="Ej. 0212 1234567" required="required"/>
                                         </div>
                                         <div class="col-md-6 col-12">
                                             <label class="cenipa-form-label">Teléfono Móvil / WhatsApp</label>
@@ -598,8 +614,8 @@
 
                                         <!-- ESTADO / MUNICIPIO / PARROQUIA -->
                                         <div class="col-md-4 col-12">
-                                            <label class="cenipa-form-label">Estado / Región</label>
-                                            <select name="state_id" id="cenipa_state_select" class="form-select cenipa-form-control">
+                                            <label class="cenipa-form-label">Estado / Región *</label>
+                                            <select name="state_id" id="cenipa_state_select" class="form-select cenipa-form-control" required="required">
                                                 <option value="">Seleccione Estado...</option>
                                                 <t t-foreach="states" t-as="st">
                                                     <option t-att-value="st.id" t-att-selected="partner.state_id and partner.state_id.id == st.id">
@@ -609,14 +625,14 @@
                                             </select>
                                         </div>
                                         <div class="col-md-4 col-12">
-                                            <label class="cenipa-form-label">Municipio</label>
-                                            <select name="municipality_id" id="cenipa_muni_select" class="form-select cenipa-form-control">
+                                            <label class="cenipa-form-label">Municipio *</label>
+                                            <select name="municipality_id" id="cenipa_muni_select" class="form-select cenipa-form-control" required="required">
                                                 <option value="">Seleccione Municipio...</option>
                                             </select>
                                         </div>
                                         <div class="col-md-4 col-12">
-                                            <label class="cenipa-form-label">Parroquia</label>
-                                            <select name="parish_id" id="cenipa_parish_select" class="form-select cenipa-form-control">
+                                            <label class="cenipa-form-label">Parroquia *</label>
+                                            <select name="parish_id" id="cenipa_parish_select" class="form-select cenipa-form-control" required="required">
                                                 <option value="">Seleccione Parroquia...</option>
                                             </select>
                                         </div>
@@ -637,7 +653,7 @@
                                         <!-- ENTE DE ADSCRIPCIÓN (DINÁMICO DE WEB_DRIVERS) -->
                                         <div class="col-md-6 col-12">
                                             <label class="cenipa-form-label">Ente de Adscripción *</label>
-                                            <select name="cenipa_ente_adscripcion" class="form-select cenipa-form-control">
+                                            <select name="cenipa_ente_adscripcion" class="form-select cenipa-form-control" required="required">
                                                 <option value="">Seleccione Ente de Adscripción...</option>
                                                 <t t-foreach="entity_options" t-as="ent">
                                                     <option t-att-value="ent[0]" t-att-selected="current_entity_val == ent[0]">
@@ -653,8 +669,8 @@
                                         </div>
 
                                         <div class="col-md-6 col-12">
-                                            <label class="cenipa-form-label">Nivel de Instrucción</label>
-                                            <select name="cenipa_academic_level" class="form-select cenipa-form-control">
+                                            <label class="cenipa-form-label">Nivel de Instrucción *</label>
+                                            <select name="cenipa_academic_level" class="form-select cenipa-form-control" required="required">
                                                 <option value="">Seleccionar...</option>
                                                 <option value="bachiller" t-att-selected="partner.cenipa_academic_level == 'bachiller'">Bachiller</option>
                                                 <option value="tecnico_medio" t-att-selected="partner.cenipa_academic_level == 'tecnico_medio'">Técnico Medio</option>
@@ -681,15 +697,16 @@
                                     </div>
                                     <div class="row g-3">
                                         <div class="col-md-6 col-12">
-                                            <label class="cenipa-form-label">Nombre del Contacto</label>
-                                            <input type="text" name="emergency_contact_name" class="form-control cenipa-form-control" t-att-value="partner.emergency_contact_name" placeholder="Nombre y Apellido"/>
+                                            <label class="cenipa-form-label">Nombre del Contacto *</label>
+                                            <input type="text" name="emergency_contact_name" class="form-control cenipa-form-control" t-att-value="partner.emergency_contact_name" placeholder="Nombre y Apellido" required="required"/>
                                         </div>
                                         <div class="col-md-6 col-12">
-                                            <label class="cenipa-form-label">Teléfono de Emergencia</label>
-                                            <input type="text" name="emergency_contact_phone" class="form-control cenipa-form-control" t-att-value="partner.emergency_contact_phone" placeholder="Ej. 0412 1234567"/>
+                                            <label class="cenipa-form-label">Teléfono de Emergencia *</label>
+                                            <input type="text" name="emergency_contact_phone" class="form-control cenipa-form-control" t-att-value="partner.emergency_contact_phone" placeholder="Ej. 0412 1234567" required="required"/>
                                         </div>
                                     </div>
                                 </div>
+
 
                                 <div class="mt-4 pt-2 text-end">
                                     <button type="submit" class="btn btn-cenipa-primary">

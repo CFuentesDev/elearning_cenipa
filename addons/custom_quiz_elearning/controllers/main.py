@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import logging
+import werkzeug.urls
 from odoo import http, fields, _
 from odoo.http import request
 from odoo.addons.website_slides.controllers.main import WebsiteSlides
@@ -12,7 +13,13 @@ class WebsiteSlidesCustom(WebsiteSlides):
     
     @http.route(['/slides/slide/quiz/submit'], type='json', auth="public", website=True)
     def slide_quiz_submit(self, slide_id, answer_ids):
-        
+        # 0. GATEKEEPER DE FICHA DEL ESTUDIANTE
+        user = request.env.user
+        if user and not user._is_public() and not user.has_group('base.group_user'):
+            partner = user.partner_id
+            if hasattr(partner, 'is_student_profile_completed') and not partner.is_student_profile_completed:
+                raise UserError(_("Debes completar tu Ficha de Estudiante antes de presentar evaluaciones."))
+
         # Usamos el entorno de Superusuario para evitar CUALQUIER error de acceso de Odoo
         env_sudo = request.env(su=True)
         user_partner_id = request.env.user.partner_id.id
@@ -107,6 +114,15 @@ class WebsiteSlidesCustom(WebsiteSlides):
     ], type='http', auth="public", website=True, sitemap=True)
     def slide_view(self, slide, **kwargs):
         
+        # 0. GATEKEEPER DE FICHA DEL ESTUDIANTE:
+        # Los estudiantes no pueden comenzar ninguna lección sin haber completado su Ficha de Estudiante.
+        user = request.env.user
+        if user and not user._is_public() and not user.has_group('base.group_user'):
+            partner = user.partner_id
+            if hasattr(partner, 'is_student_profile_completed') and not partner.is_student_profile_completed:
+                current_path = request.httprequest.full_path
+                return request.redirect('/my/student/profile?gate=1&redirect=' + werkzeug.urls.url_quote(current_path))
+
         # 1. SEGURIDAD: Lógica de secuencia
         if slide.is_locked_by_sequence:
             return request.redirect('/slides/%s' % (slide.channel_id.id))
@@ -225,6 +241,11 @@ class WebsiteSlidesCustom(WebsiteSlides):
     # =================================================================
     @http.route('/cenipa/track_video_time', type='json', auth='user', website=True)
     def track_video_time(self, slide_id, time_watched, **kwargs):
+        user = request.env.user
+        if user and not user._is_public() and not user.has_group('base.group_user'):
+            if hasattr(user.partner_id, 'is_student_profile_completed') and not user.partner_id.is_student_profile_completed:
+                return {'error': 'student_profile_incomplete'}
+
         if not slide_id or time_watched is None:
             return {'error': 'Datos insuficientes'}
 
