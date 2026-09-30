@@ -84,14 +84,31 @@ Inspirado en el patrón de onboarding modular de **REDINPESCA**:
     - Botón de acción: *"Completar Ficha de Estudiante"* apuntando a `/my/student/profile?gate=1&redirect=/slides/#{channel.id}`.
 
 ### E. Ficha del Estudiante (`custom_quiz_elearning/controllers/portal_student.py` y `portal_student_templates.xml`)
+- En `models/res_partner.py`:
+  - Implementar el método helper `get_missing_student_profile_fields(self)`:
+    - Retorna una lista ordenada con las etiquetas amigables de los campos que faltan por completar:
+      1. Nombres y Apellidos
+      2. Cédula de Identidad
+      3. Fecha de Nacimiento
+      4. Sexo
+      5. Teléfono Principal
+      6. Estado / Región
+      7. Municipio
+      8. Parroquia
+      9. Ente de Adscripción
+      10. Nivel de Instrucción
+      11. Contacto de Emergencia
+    - Garantizar paridad exacta 1:1 con la lógica de `_compute_is_student_profile_completed`.
 - En `portal_my_student_profile`:
   - Recibir parámetros `gate` y `redirect`.
-  - Pasar `is_gate=bool(kw.get('gate'))` y `redirect_url=kw.get('redirect')` al contexto QWeb.
+  - Pasar `is_gate=bool(kw.get('gate'))`, `redirect_url=kw.get('redirect')` y `missing_profile_fields=partner.get_missing_student_profile_fields()` al contexto QWeb.
 - En `portal_student_templates.xml`:
-  - Si `is_gate` es True:
-    - Renderizar un banner destacado (`alert alert-warning`) con icono `fa-exclamation-circle`:
-      *"Ficha de Estudiante Requerida: Para desbloquear las lecciones de tus cursos, evaluaciones y certificados oficiales, completa los campos requeridos a continuación."*
+  - Si `is_gate` o `not partner.is_student_profile_completed`:
+    - Renderizar el banner destacado (`alert alert-warning`) de advertencia.
+    - **Debajo del texto de la notificación**, mostrar un bloque distintivo con la lista de campos faltantes representados mediante badges / pills interactivos con iconos (`fa-clock-o` / `fa-exclamation-circle`), indicando exactamente qué datos debe completar el usuario.
     - Agregar campo `<input type="hidden" name="redirect" t-att-value="redirect_url"/>` dentro del formulario `form action="/my/student/update_profile"`.
+- En `website_slides_templates.xml`:
+  - En el sidebar del curso, mostrar de forma compacta los campos pendientes en el aviso de "Ficha de Estudiante pendiente".
 - En `portal_update_student_profile`:
   - Procesar y guardar todos los datos recibidos.
   - Verificar si existe `post.get('redirect')` y si `partner.is_student_profile_completed`:
@@ -110,27 +127,25 @@ Inspirado en el patrón de onboarding modular de **REDINPESCA**:
 ### Escenario 2: Inscripción Libre en Curso
 - **Given:** Un usuario recién registrado con Ficha de Estudiante incompleta.
 - **When:** Navega a un curso `/slides/curso-ejemplo` y presiona "Unirse al Curso".
-- **Then:** El sistema procesa la inscripción, muestra el badge "Estás inscrito" y un aviso de "Ficha de Estudiante pendiente".
+- **Then:** El sistema procesa la inscripción, muestra el badge "Estás inscrito" y un aviso de "Ficha de Estudiante pendiente" con la lista de campos faltantes.
 
-### Escenario 3: Bloqueo de Acceso a Lección (Gatekeeper)
+### Escenario 3: Bloqueo de Acceso a Lección (Gatekeeper) y Visualización de Campos Faltantes
 - **Given:** Un usuario inscrito en un curso cuya ficha está incompleta.
-- **When:** Intenta entrar a una lección `/slides/slide/leccion-1`.
-- **Then:** El sistema intercepta el acceso y lo redirige a `/my/student/profile?gate=1&redirect=/slides/slide/leccion-1` con el banner de advertencia explicativo.
+- **When:** Intenta entrar a una lección `/slides/slide/leccion-1` o ingresa a `/my/student/profile`.
+- **Then:** El sistema muestra la notificación "Ficha del Estudiante Requerida" e inmediatamente debajo renderiza las etiquetas de los campos pendientes específicos (ej. Fecha de Nacimiento, Sexo, Estado, Municipio, Parroquia, Ente, Contacto de Emergencia).
 
 ### Escenario 4: Completación de Ficha y Retorno Fluido
 - **Given:** El usuario en `/my/student/profile?gate=1&redirect=/slides/slide/leccion-1`.
-- **When:** Llena su fecha de nacimiento, sexo, ubicación, ente y contacto de emergencia, y hace clic en "Guardar Información Personal".
-- **Then:** El sistema guarda los datos, `is_student_profile_completed` se convierte en `True`, y el usuario es redirigido automáticamente a `/slides/slide/leccion-1` con la lección desbloqueada.
+- **When:** Llena los campos faltantes señalados en la notificación y hace clic en "Guardar Información Personal".
+- **Then:** El sistema guarda los datos, `is_student_profile_completed` se convierte en `True`, desaparece el aviso de campos pendientes, y el usuario es redirigido automáticamente a `/slides/slide/leccion-1` con la lección desbloqueada.
 
 ---
 
 ## 5. Plan de Ejecución Paso a Paso
-1. **Paso 3.1:** Actualizar `addons/custom_quiz_elearning/models/res_partner.py` con el campo y cómputo `is_student_profile_completed`.
-2. **Paso 3.2:** Actualizar `addons/web_drivers/models/models.py` para sincronizar `vat` y `name` en el partner al registrarse.
-3. **Paso 3.3:** Modificar `addons/web_drivers/views/views_extensions.xml` simplificando `auth_signup_fields_override` a los 4 campos esenciales.
-4. **Paso 3.4:** Modificar `addons/web_drivers/controllers/controllers.py` ajustando validación en `AuthSignupHomeVat`.
-5. **Paso 3.5:** Modificar `addons/custom_quiz_elearning/controllers/main.py` implementando el Gatekeeper en `slide_view`, `slide_quiz_submit` y `track_video_time`.
-6. **Paso 3.6:** Modificar `addons/custom_quiz_elearning/controllers/portal_student.py` y `portal_student_templates.xml` con soporte de `gate`, `redirect` y banner visual.
-7. **Paso 3.7:** Modificar `addons/custom_quiz_elearning/views/website_slides_templates.xml` para mostrar el aviso de ficha pendiente en el sidebar del curso.
-8. **Paso 3.8:** Verificar sintaxis de Python con `py_compile`.
-9. **Paso 4:** Actualizar documentación en Wiki `/context` y registrar log atómico con `append_log.py`.
+1. **Paso 3.1:** Actualizar `addons/custom_quiz_elearning/models/res_partner.py` con el método `get_missing_student_profile_fields(self)` y sincronizar con `_compute_is_student_profile_completed`.
+2. **Paso 3.2:** Actualizar `addons/custom_quiz_elearning/controllers/portal_student.py` para inyectar `missing_profile_fields` al contexto del portal.
+3. **Paso 3.3:** Actualizar `addons/custom_quiz_elearning/views/portal_student_templates.xml` para renderizar los campos faltantes debajo de la notificación "Ficha del Estudiante Requerida".
+4. **Paso 3.4:** Actualizar `addons/custom_quiz_elearning/views/website_slides_templates.xml` para incluir los campos faltantes en el sidebar del curso.
+5. **Paso 3.5:** Validar compilación Python con `py_compile` y sintaxis XML.
+6. **Paso 4:** Actualizar documentación en Wiki `/context` y registrar log atómico con `append_log.py`.
+

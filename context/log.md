@@ -577,3 +577,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-29] Onboarding Rápido y Gatekeeper de Ficha del Estudiante en eLearning CENIPA
 * Implementación de registro simplificado en web_drivers (/web/signup) con solo 4 campos esenciales (Nombre, Cédula de Identidad, Correo Electrónico y Contraseña) para eliminar la fricción de entrada. Habilitación de navegación e inscripción libre en cursos (slide.channel). Implementación del Gatekeeper en custom_quiz_elearning (slide_view, slide_quiz_submit, track_video_time) y sidebar del curso, bloqueando el inicio de lecciones y evaluaciones si el estudiante no ha completado su Ficha del Estudiante (res.partner.is_student_profile_completed). Incorporación de flujo de redirección fluida con gate=1 y return URL tras completar la ficha en /my/student/profile.
+
+
+## [2026-09-29] Visualización Dinámica de Campos Faltantes en Ficha del Estudiante
+* Se implementó el método get_missing_student_profile_fields en res.partner para auditar en tiempo real los 11 campos obligatorios del perfil de estudiante. Se conectó con _compute_is_student_profile_completed garantizando paridad exacta (Zero Drift). Se integró en CenipaStudentPortal pasando missing_profile_fields al contexto QWeb. Se diseñó el contenedor visual en portal_student_templates.xml y website_slides_templates.xml con pill badges e iconos informativos debajo de la notificación de ficha requerida.

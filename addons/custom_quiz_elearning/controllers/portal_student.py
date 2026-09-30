@@ -206,6 +206,7 @@ class CenipaStudentPortal(CustomerPortal):
             'error_msg': kw.get('error_msg', False),
             'is_gate': bool(kw.get('gate')),
             'redirect_url': kw.get('redirect', ''),
+            'missing_profile_fields': partner.get_missing_student_profile_fields() if hasattr(partner, 'get_missing_student_profile_fields') else [],
         }
         return request.render('custom_quiz_elearning.portal_my_student_profile', values)
 

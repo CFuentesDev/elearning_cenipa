@@ -93,6 +93,75 @@ class ResPartner(models.Model):
             rec.cenipa_documents_pending_count = len(docs.filtered(lambda d: d.state == 'pending'))
             rec.cenipa_documents_rejected_count = len(docs.filtered(lambda d: d.state == 'rejected'))
 
+    def get_missing_student_profile_fields(self):
+        """Retorna una lista con las etiquetas amigables de los campos obligatorios pendientes por completar."""
+        self.ensure_one()
+        user = self.user_ids[0] if self.user_ids else (self.user_id if hasattr(self, 'user_id') else False)
+        missing = []
+
+        # 1. Nombres y Apellidos
+        if not ((self.cenipa_first_name and self.cenipa_last_name) or self.name):
+            missing.append('Nombres y Apellidos')
+
+        # 2. Cédula
+        if not (self.cenipa_id_card or self.vat):
+            missing.append('Cédula de Identidad')
+
+        # 3. Fecha de Nacimiento
+        if not (self.cenipa_birthdate or (user and user.custom_dob)):
+            missing.append('Fecha de Nacimiento')
+
+        # 4. Sexo
+        if not (self.cenipa_gender or (user and user.custom_sex)):
+            missing.append('Sexo')
+
+        # 5. Teléfono
+        if not (self.phone or self.mobile):
+            missing.append('Teléfono Principal')
+
+        # 6. Estado
+        if not (self.state_id or (user and user.custom_state_id)):
+            missing.append('Estado / Región')
+
+        # 7. Municipio
+        has_muni = bool(
+            (hasattr(self, 'user_municipality_id') and self.user_municipality_id) or
+            (user and hasattr(user, 'custom_municipality_id') and user.custom_municipality_id)
+        )
+        if not has_muni:
+            missing.append('Municipio')
+
+        # 8. Parroquia
+        has_parish = bool(
+            (hasattr(self, 'user_parish_id') and self.user_parish_id) or
+            (user and hasattr(user, 'custom_parish_id') and user.custom_parish_id)
+        )
+        if not has_parish:
+            missing.append('Parroquia')
+
+        # 9. Ente de Adscripción
+        has_entity = bool(
+            self.cenipa_ente_adscripcion or
+            (hasattr(self, 'user_entity_sel') and self.user_entity_sel) or
+            (user and hasattr(user, 'entity_sel') and user.entity_sel)
+        )
+        if not has_entity:
+            missing.append('Ente de Adscripción')
+
+        # 10. Nivel de Instrucción
+        has_academic = bool(
+            self.cenipa_academic_level or
+            (user and hasattr(user, 'edu_sel') and user.edu_sel)
+        )
+        if not has_academic:
+            missing.append('Nivel de Instrucción')
+
+        # 11. Contacto de Emergencia
+        if not (self.emergency_contact_name and self.emergency_contact_phone):
+            missing.append('Contacto de Emergencia')
+
+        return missing
+
     @api.depends(
         'name', 'cenipa_first_name', 'cenipa_last_name',
         'vat', 'cenipa_id_card',
@@ -106,35 +175,5 @@ class ResPartner(models.Model):
     )
     def _compute_is_student_profile_completed(self):
         for rec in self:
-            user = rec.user_ids[0] if rec.user_ids else (rec.user_id if hasattr(rec, 'user_id') else False)
+            rec.is_student_profile_completed = len(rec.get_missing_student_profile_fields()) == 0
 
-            has_name = bool((rec.cenipa_first_name and rec.cenipa_last_name) or rec.name)
-            has_vat = bool(rec.cenipa_id_card or rec.vat)
-            has_dob = bool(rec.cenipa_birthdate or (user and user.custom_dob))
-            has_gender = bool(rec.cenipa_gender or (user and user.custom_sex))
-            has_phone = bool(rec.phone or rec.mobile)
-            has_state = bool(rec.state_id or (user and user.custom_state_id))
-            has_municipality = bool(
-                (hasattr(rec, 'user_municipality_id') and rec.user_municipality_id) or
-                (user and hasattr(user, 'custom_municipality_id') and user.custom_municipality_id)
-            )
-            has_parish = bool(
-                (hasattr(rec, 'user_parish_id') and rec.user_parish_id) or
-                (user and hasattr(user, 'custom_parish_id') and user.custom_parish_id)
-            )
-            has_entity = bool(
-                rec.cenipa_ente_adscripcion or
-                (hasattr(rec, 'user_entity_sel') and rec.user_entity_sel) or
-                (user and hasattr(user, 'entity_sel') and user.entity_sel)
-            )
-            has_academic = bool(
-                rec.cenipa_academic_level or
-                (user and hasattr(user, 'edu_sel') and user.edu_sel)
-            )
-            has_emergency = bool(rec.emergency_contact_name and rec.emergency_contact_phone)
-
-            rec.is_student_profile_completed = bool(
-                has_name and has_vat and has_dob and has_gender and has_phone and
-                has_state and has_municipality and has_parish and
-                has_entity and has_academic and has_emergency
-            )
