@@ -143,3 +143,34 @@ Actualmente, los tutores regionales (`custom_quiz_elearning.group_gestion_partic
 - **When:** Ingresa a "Gestión de Participantes" > "Proyectos".
 - **Then:** Odoo únicamente lista proyectos cuyo `state_id` o `leader_state_id` pertenezca al estado Sucre (o donde esté explícitamente asignado en `tutor_ids`), bloqueando completamente la visibilidad de proyectos de otros estados (Zulia, Falcón, Miranda, etc.).
 
+---
+
+## 6. Ergonomía de Revisión de Fases y Entregables del Tutor (`slide.project.deliverable`)
+
+### A. Diagnóstico de la Problemática
+1. **Acceso indebido a definiciones de campos:** En la pestaña "Revisión Campo por Campo" y "Tablas Dinámicas", la columna "Pregunta" / "Tabla" (`field_id`) es un `Many2one` que por defecto genera un enlace hipertexto interactivo, permitiendo al evaluador hacer clic y abrir/modificar la configuración estructural de la plantilla del proyecto (`slide.project.form.field`).
+2. **Truncamiento de respuestas extensas:** El campo computado `display_value` fue definido originalmente como `fields.Char`, lo que fuerza al cliente web de Odoo (OWL) a truncar el contenido en una sola línea con puntos suspensivos (`...`), obligando al tutor a pasar el cursor por encima para ver un tooltip emergente incómodo.
+3. **Botón 'Agregar línea' innecesario:** En relaciones `Many2many`, Odoo despliega el botón de creación/vinculación de líneas si no se restringe mediante `create="false"` y `options="{'no_create': True}"`.
+
+### B. Especificación de Cambios Técnicos
+1. **Modelos (`slide_project_form.py`):**
+   - En `SlideProjectFormValue`:
+     - Modificar `display_value = fields.Text(string='Respuesta', compute='_compute_display_value')`
+   - En `SlideProjectFormCompositeRow`:
+     - Modificar `display_value = fields.Text(string='Resumen de Fila', compute='_compute_display_value')`
+2. **Vistas (`gestion_proyectos_views.xml`):**
+   - En `<field name="field_id">`:
+     - Agregar `options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"` para que se renderice como texto estático sin enlace ni apertura de formulario.
+   - En `<field name="display_value">`:
+     - Agregar `widget="text"`, `class="text-wrap text-break"` y estilos de envoltura de texto para que las respuestas de múltiples párrafos se lean de forma completa y fluida.
+   - En `<tree>` de `form_value_ids` y `composite_row_ids`:
+     - Configurar `create="false" delete="false"` y añadir en el campo contenedor `options="{'no_create': True, 'no_open': True}"` para eliminar por completo el botón "Agregar línea".
+
+### C. Escenarios de Aceptación (Given - When - Then)
+- **Given:** Un tutor revisando un entregable de proyecto con respuestas de texto de más de 200 caracteres.
+- **When:** Visualiza la pestaña "Revisión Campo por Campo".
+- **Then:**
+  1. El campo "Pregunta" es texto plano de sólo lectura y no permite hacer clic ni abrir la configuración del campo.
+  2. La respuesta del estudiante se despliega en su totalidad con salto de línea natural y legible sin truncamiento con puntos suspensivos.
+  3. No aparece la opción "Agregar línea" al final de la tabla.
+

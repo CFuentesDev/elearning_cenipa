@@ -30,7 +30,7 @@ Respuesta del Formulario
 | `value_reference` | `Reference` | No | Referencia Many2one |
 | `is_approved` | `Boolean` | No | Aprobado |
 | `tutor_comment` | `Text` | No | Comentario |
-| `display_value` | `Char` | No | Respuesta |
+| `display_value` | `Text` | No | Respuesta |
 
 
 ---

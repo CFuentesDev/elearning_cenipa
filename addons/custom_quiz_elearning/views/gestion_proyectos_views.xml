@@ -121,19 +121,19 @@
                                         
                                         <notebook attrs="{'invisible': [('form_value_ids', '=', []), ('composite_row_ids', '=', [])]}">
                                             <page string="Revisión Campo por Campo" name="field_review">
-                                                <field name="form_value_ids" domain="[('field_id.phase_id', '=', phase_id)]">
-                                                    <tree editable="bottom" create="0" delete="0" decoration-success="is_approved" decoration-danger="not is_approved">
-                                                        <field name="field_id" readonly="1" string="Pregunta"/>
-                                                        <field name="display_value" readonly="1"/>
+                                                <field name="form_value_ids" domain="[('field_id.phase_id', '=', phase_id)]" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}">
+                                                    <tree editable="bottom" create="false" delete="false" decoration-success="is_approved" decoration-danger="not is_approved">
+                                                        <field name="field_id" readonly="1" string="Pregunta" options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                                        <field name="display_value" readonly="1" widget="text" class="text-wrap text-break" style="white-space: pre-wrap !important; word-break: break-word; min-width: 250px;"/>
                                                         <field name="is_approved" widget="boolean_toggle"/>
                                                         <field name="tutor_comment" placeholder="Comentario opcional..."/>
                                                     </tree>
                                                 </field>
                                                 <separator string="Tablas Dinámicas" attrs="{'invisible': [('composite_row_ids', '=', [])]}"/>
-                                                <field name="composite_row_ids" domain="[('field_id.phase_id', '=', phase_id)]">
-                                                    <tree editable="bottom" create="0" delete="0" decoration-success="is_approved" decoration-danger="not is_approved">
-                                                        <field name="field_id" readonly="1" string="Tabla"/>
-                                                        <field name="display_value" readonly="1"/>
+                                                <field name="composite_row_ids" domain="[('field_id.phase_id', '=', phase_id)]" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}">
+                                                    <tree editable="bottom" create="false" delete="false" decoration-success="is_approved" decoration-danger="not is_approved">
+                                                        <field name="field_id" readonly="1" string="Tabla" options="{'no_open': True, 'no_create': True, 'no_create_edit': True}"/>
+                                                        <field name="display_value" readonly="1" widget="text" class="text-wrap text-break" style="white-space: pre-wrap !important; word-break: break-word; min-width: 250px;"/>
                                                         <field name="is_approved" widget="boolean_toggle"/>
                                                         <field name="tutor_comment" placeholder="Comentario opcional..."/>
                                                     </tree>
