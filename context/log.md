@@ -589,3 +589,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-09-30] Mejora de Ergonomía y Protección en Revisión de Respuestas de Proyectos
 * 1. Modificación de display_value en SlideProjectFormValue y SlideProjectFormCompositeRow de fields.Char a fields.Text para habilitar lectura completa y fluida de respuestas extensas sin truncamiento con elipsis (...) ni tooltips emergentes. 2. Protección de campos Many2one field_id en la vista de revisión de entregables (gestion_proyectos_views.xml) con options no_open, no_create, no_create_edit para evitar apertura de modales de definición de plantilla por parte del tutor. 3. Eliminación de botón de adición de líneas con create=false, delete=false y options no_create en form_value_ids y composite_row_ids. 4. Estilos text-wrap text-break y widget text en columnas de respuesta.
+
+
+## [2026-10-09] Ampliación de rate limit y desbloqueo de usuarios en Nginx
+* Calibración de la zona de autenticación en config/nginx/nginx.conf elevando la tasa sostenida de 20r/m a 300r/m (5 req/s) y la ráfaga de 10 a 100 nodelay en /web/(login|signup|reset_password) y /web/session/authenticate. Se ajusta tests/test_security_http.py a 115 peticiones POST y se actualiza documentación técnica en README.md y context/troubleshooting_nginx_solicitud_no_disponible.md para prevenir bloqueos de usuarios compartiendo redes NAT/institucionales.

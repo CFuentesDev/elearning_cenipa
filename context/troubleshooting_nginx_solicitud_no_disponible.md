@@ -51,19 +51,24 @@ Cualquier excepción HTTP generada por Nginx o reenviada por Odoo despliega esta
 ### Causa 2: Límite de Tasa de Intentos Superado (HTTP 429 Too Many Requests)
 - **Mecanismo:** En `config/nginx/nginx.conf`:
   ```nginx
-  limit_req_zone $login_limit_key zone=authentication:10m rate=5r/m;
+  limit_req_zone $login_limit_key zone=authentication:10m rate=300r/m;
   limit_req_status 429;
   
   location ~* ^/web/(login|signup|reset_password)/?$ {
-      limit_req zone=authentication burst=5 nodelay;
+      limit_req zone=authentication burst=100 nodelay;
+      proxy_pass http://odoo;
+  }
+  location ~* ^/web/session/authenticate/?$ {
+      limit_req zone=authentication burst=100 nodelay;
       proxy_pass http://odoo;
   }
   ```
 - **Escenario común:** 
-  - Un usuario intenta iniciar sesión, registrarse o recuperar contraseña más de 5 veces consecutivas en un minuto.
-  - El proxy frontal no está reenviando la IP real o falta agregar el proxy a `config/nginx/trusted-proxies.conf`, provocando que todas las peticiones compartan la misma IP.
+  - Anteriormente, una tasa restrictiva (20r/m y burst 10) causaba que múltiples usuarios en la misma red NAT (instituciones, universidades, aulas de clases de diplomados) fueran bloqueados inmediatamente al registrarse o iniciar sesión simultáneamente.
+  - Con la calibración a `300r/m` (5 peticiones/segundo sostenidas) y `burst=100 nodelay`, aulas enteras de 50 a 80 personas pueden registrarse e interactuar concurrentemente sin bloqueos, reteniendo la protección contra scripts y ataques volumétricos masivos de fuerza bruta.
+  - Si el proxy frontal no está reenviando la IP real o falta agregar el proxy a `config/nginx/trusted-proxies.conf`, verificar que se incluya la subred en dicho archivo para que Nginx extraiga la IP real del cliente vía `X-Forwarded-For`.
 - **Solución:** 
-  - Esperar entre 5 y 10 minutos a que expire el límite temporal.
+  - La ráfaga ampliada a 100 y tasa a 300r/m previene bloqueos en uso legítimo masivo.
   - Verificar que el proxy externo reenvíe correctamente `X-Forwarded-For`.
 
 ---
