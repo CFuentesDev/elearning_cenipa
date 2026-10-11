@@ -219,6 +219,8 @@ class ProjectFormController(http.Controller):
                 'name': field.name,
                 'type': field.field_type,
                 'required': field.required,
+                'is_computed': getattr(field, 'is_computed', False),
+                'compute_logic': getattr(field, 'compute_logic', False),
                 'sequence': field.sequence,
                 'tab': field.tab_name or 'General',
                 'single_row': field.single_row,
@@ -355,6 +357,8 @@ class ProjectFormController(http.Controller):
                 values[val.field_id.id] = val.value_float if val.value_float is not False and val.value_float is not None else 0.0
             elif val.field_id.field_type == 'selection':
                 values[val.field_id.id] = val.value_selection_id.id if val.value_selection_id else ''
+            elif val.field_id.field_type == 'date':
+                values[val.field_id.id] = str(val.value_date) if val.value_date else ''
                 
             feedback[val.field_id.id] = {
                 'is_approved': val.is_approved,
@@ -362,11 +366,22 @@ class ProjectFormController(http.Controller):
             }
 
         for f in fields:
-            if f.field_type != 'composite' and f.id not in values:
-                if f.field_type in ('integer', 'float'):
-                    values[f.id] = 0
-                else:
-                    values[f.id] = ''
+            if f.field_type != 'composite':
+                if f.id not in values or not values[f.id]:
+                    if getattr(f, 'is_computed', False):
+                        val_record = existing_values.filtered(lambda v: v.field_id.id == f.id)
+                        if not val_record:
+                            val_record = request.env['slide.project.form.value'].sudo().create({
+                                'project_id': project.id,
+                                'field_id': f.id
+                            })
+                        if f.field_type == 'date':
+                            values[f.id] = str(val_record[:1].value_date) if val_record[:1].value_date else ''
+                    elif f.id not in values:
+                        if f.field_type in ('integer', 'float'):
+                            values[f.id] = 0
+                        else:
+                            values[f.id] = ''
 
         composite_rows = request.env['slide.project.form.composite.row'].sudo().search([
             ('project_id', '=', project.id),
@@ -497,6 +512,16 @@ class ProjectFormController(http.Controller):
                 ('field_id', '=', field.id)
             ], limit=1)
 
+            if getattr(field, 'is_computed', False):
+                if not existing:
+                    request.env['slide.project.form.value'].sudo().create({
+                        'project_id': project.id,
+                        'field_id': field.id
+                    })
+                elif hasattr(existing, '_compute_value_date') and field.field_type == 'date':
+                    existing._compute_value_date()
+                continue
+
             val_dict = {
                 'project_id': project.id,
                 'field_id': field.id,
@@ -523,6 +548,8 @@ class ProjectFormController(http.Controller):
                     val_dict['value_selection_id'] = int(val) if val else False
                 except (ValueError, TypeError):
                     val_dict['value_selection_id'] = False
+            elif field.field_type == 'date':
+                val_dict['value_date'] = val if val else False
 
             if existing:
                 existing.write(val_dict)
@@ -724,6 +751,8 @@ class ProjectFormController(http.Controller):
                 elif field.field_type == 'text' and (not val.value_text or not val.value_text.strip()):
                     is_empty = True
                 elif field.field_type == 'selection' and not val.value_selection_id:
+                    is_empty = True
+                elif field.field_type == 'date' and not val.value_date:
                     is_empty = True
                 if is_empty:
                     missing_fields.append(f'"{field.name}"')

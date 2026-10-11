@@ -1,6 +1,6 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781450
+    // CACHE_BUST_ID: 1781460
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -1097,6 +1097,25 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                        t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"
                                        t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)"
                                        placeholder="Escribe aquí..." />
+                            </t>
+
+                            <!-- Date -->
+                            <t t-if="field.type === 'date'">
+                                <div t-attf-class="{{ field.is_computed ? 'input-group' : '' }}">
+                                    <input type="date" class="form-control custom-input"
+                                           t-att-id="'field_' + field.id"
+                                           t-att-required="field.required ? 'required' : undefined"
+                                           t-att-disabled="state.isReadonly or field.is_computed"
+                                           t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"
+                                           t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)" />
+                                    <t t-if="field.is_computed">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text bg-light text-primary font-weight-bold small" title="Calculado automáticamente desde el último Muestreo Biológico (CENIPA)">
+                                                <i class="fa fa-calculator mr-1"></i> Auto (Muestreo Biológico)
+                                            </span>
+                                        </div>
+                                    </t>
+                                </div>
                             </t>
 
                             <!-- Text -->

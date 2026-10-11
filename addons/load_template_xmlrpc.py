@@ -95,7 +95,7 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
         return phase_id
 
     # Helper para Campos
-    def create_field(phase_id, name, field_type='char', seq=10, required=False, target_model_id=None, single_row=False, target_column_id=None):
+    def create_field(phase_id, name, field_type='char', seq=10, required=False, target_model_id=None, single_row=False, target_column_id=None, is_computed=False, compute_logic=False):
         data = {
             'template_id': template_id,
             'phase_id': phase_id,
@@ -103,8 +103,11 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
             'field_type': field_type,
             'sequence': seq,
             'required': required,
-            'single_row': single_row
+            'single_row': single_row,
+            'is_computed': is_computed
         }
+        if compute_logic:
+            data['compute_logic'] = compute_logic
         if target_model_id:
             data['target_model_id'] = target_model_id
         if target_column_id:
@@ -196,7 +199,7 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
     f_indicadores = create_field(phase2_id, 'Indicadores', 'composite', 40)
     create_column(f_indicadores, 'Descripción del Indicador', 'char', 10)
 
-    create_field(phase2_id, 'Fecha de la Última Data', 'date', 50)
+    create_field(phase2_id, 'Fecha de la Última Data', 'date', 50, is_computed=True, compute_logic='last_biometric_sample')
     f_tiempo = create_field(phase2_id, 'Tiempo de Impacto', 'selection', 60)
     add_options(f_tiempo, ['Corto Plazo', 'Mediano Plazo', 'Largo Plazo'])
 

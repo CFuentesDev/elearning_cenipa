@@ -130,65 +130,8 @@ class AuthSignupHomeVat(AuthSignupHome):
             res = super(AuthSignupHomeVat, self).web_auth_signup()
         else:
             res = request.render("auth_signup.signup", qcontext)
-
-        # 3. Cargar opciones de los selects SIEMPRE que se muestre el formulario (en GET o en error de POST)
-        if hasattr(res, "qcontext"):
-            res.qcontext.update({
-                "custom_country_id": [(c.id, c.name) for c in request.env["res.country"].sudo().search([])],
-                "custom_state_id": [(s.id, s.name, s.country_id.id) for s in request.env["res.country.state"].sudo().search([])],
-                "custom_municipality_id": [(m.id, m.name, m.state_id.id) for m in request.env["res.country.municipality"].sudo().search([])],
-                "custom_parish_id": [(p.id, p.name, p.municipality_id.id) for p in request.env["res.country.parish"].sudo().search([])],
-                "custom_ethnic_group_id": [(e.id, e.name) for e in request.env["res.ethnic.group"].sudo().search([('active', '=', True)])],
-                "edu_sel": [
-                    ("no_education", "Sin escolaridad"), 
-                    ("pre_school", "Educación Pre Escolar"), 
-                    ("primary_education", "Educación Básica (Primaria)"), 
-                    ("general_secondary", "Educación Media General (1ero a 3er año de Bachillerato)"), 
-                    ("diversified_secondary", "Educación Diversificada (4to a 6to año)"), 
-                    ("undergraduate", "Educación Universitaria Pregrado (TSU, Licenciado o Ingeniero)"), 
-                    ("postgraduate", "Educación Universitaria Postgrado (Especialización Técnica, Especialización, Maestría o Doctorado)")
-                ],
-                "work_state": [
-                    ("public_employee", "Empleado Institución Pública"), 
-                    ("private_employee", "Empleado Institución Privada"), 
-                    ("self_employed", "Trabajo Independiente"), 
-                    ("unemployed", "Desempleado")
-                ],
-                "ocupation_sel": [
-                    ("student", "Estudiante"), 
-                    ("teacher", "Docente"), 
-                    ("scientific_researcher", "Investigador Científico"), 
-                    ("fisherman", "Pescador"), 
-                    ("aquaculturist", "Acuicultor"), 
-                    ("public_servant", "Servidor Público"), 
-                    ("freelance_professional", "Profesional Libre Ejercicio"), 
-                    ("other", "Otro")
-                ],
-                "entity_sel": [
-                    ("mpppa", "MPPPA"), 
-                    ("insopesca", "INSOPESCA"), 
-                    ("corpesca", "CORPESCA"), 
-                    ("fonpesca", "FONPESCA"), 
-                    ("cenipa", "CENIPA"), 
-                    ("pescalba", "PESCALBA"), 
-                    ("juventud_pesquera", "Juventud Pesquera"), 
-                    ("conppa", "CONPPA"), 
-                    ("cooperativa", "Cooperativa"), 
-                    ("movimiento_estudiantil", "Movimiento Estudiantil"), 
-                    ("consejo_comunal", "Consejo Comunal")
-                ],
-                "referal_sel": [
-                    ("social_network", "Redes Sociales del MPPPA y entes adscritos"), 
-                    ("telecom", "Medios de comunicación (radio, prensa, web)"), 
-                    ("chat_apps", "Canales informativos de Whatsapp, Telegram, otros")
-                ],
-                "custom_sex": [
-                    ("male", "Masculino"), 
-                    ("female", "Femenino")
-                ],
-            })
-            
         return res
+
 
 
 class CustomMyAccount(CustomerPortal):

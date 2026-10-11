@@ -205,7 +205,7 @@ class CenipaStudentPortal(CustomerPortal):
             'success_msg': kw.get('success_msg', False),
             'error_msg': kw.get('error_msg', False),
             'is_gate': bool(kw.get('gate')),
-            'redirect_url': kw.get('redirect', ''),
+            'redirect_url': kw.get('redirect', '') if (kw.get('redirect') and kw.get('redirect').startswith('/') and not kw.get('redirect').startswith('//')) else '',
             'missing_profile_fields': partner.get_missing_student_profile_fields() if hasattr(partner, 'get_missing_student_profile_fields') else [],
         }
         return request.render('custom_quiz_elearning.portal_my_student_profile', values)
@@ -296,15 +296,18 @@ class CenipaStudentPortal(CustomerPortal):
                 partner.sudo().write(write_vals)
 
                 # Si venía de una lección o curso bloqueado y ya completó la ficha, retornarlo fluidamente
-                redirect_url = post.get('redirect')
+                raw_redirect = post.get('redirect')
+                redirect_url = raw_redirect if (raw_redirect and raw_redirect.startswith('/') and not raw_redirect.startswith('//')) else None
                 if redirect_url and partner.is_student_profile_completed:
                     return request.redirect(redirect_url)
 
                 return request.redirect('/my/student/profile?tab=personal&success_msg=1')
         except Exception:
             _logger.exception('Student profile update failed')
-            redirect_param = ('&redirect=' + werkzeug.urls.url_quote(post.get('redirect'))) if post.get('redirect') else ''
-            gate_param = '&gate=1' if post.get('redirect') else ''
+            raw_redirect = post.get('redirect')
+            safe_redirect = raw_redirect if (raw_redirect and raw_redirect.startswith('/') and not raw_redirect.startswith('//')) else None
+            redirect_param = ('&redirect=' + werkzeug.urls.url_quote(safe_redirect)) if safe_redirect else ''
+            gate_param = '&gate=1' if safe_redirect else ''
             return request.redirect('/my/student/profile?tab=personal&error_msg=Revise+los+datos+introducidos.' + gate_param + redirect_param)
 
     @http.route(['/my/student/upload_document'], type='http', auth='user', methods=['POST'], website=True, csrf=True)

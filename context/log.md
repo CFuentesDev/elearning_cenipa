@@ -2,7 +2,15 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-11] Optimización de Registro Rápido y Blindaje de Redirecciones
+* Eliminada la carga masiva y redundante de datos geográficos (países, estados, municipios, parroquias) en `web_auth_signup` (`web_drivers`), reduciendo sustancialmente el tiempo de carga del formulario de registro rápido (Quick Signup).
+* Sanitizado el parámetro `redirect` en el controlador de perfil del estudiante (`portal_student.py`) para prevenir redirecciones abiertas (Open Redirect), asegurando que solo admita rutas relativas internas (`/`).
 
+## [2026-10-11] Soporte de Cómputo Automático para Campo 'Fecha de la Última Data' (Muestreo Biológico)
+* Se integró soporte para campos calculados (is_computed, compute_logic) en el motor de formularios dinámicos de custom_quiz_elearning.
+* El campo 'Fecha de la Última Data' en Fase II ahora calcula automáticamente value_date en slide.project.form.value mediante @api.depends vinculándolo al registro más reciente de hydro.biometric.sample asociado a la comunidad, parroquia o estado del proyecto.
+* Se incorporó renderizado de tipo fecha en dynamic_project_form.js y dynamic_project_form_templates.xml, bloqueando la edición manual cuando es computado y visualizando el distintivo 'Auto (Muestreo Biológico)'.
+* Se actualizaron los controladores /project/form/schema, /project/form/submit y /project/form/deliver, así como las plantillas en load_template_xmlrpc.py y seed_project_structure.py.
 
 ## [2026-08-11] Diagnóstico y Corrección de Quizzes en Lecciones de Video
 * Documentada consulta ORM y SQL para identificar participantes con video completado y quiz pendiente por asignación posterior.
