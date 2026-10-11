@@ -28,7 +28,7 @@ class InputValidationTest(unittest.TestCase):
                 validation.validate_values({'phone': value})
 
     def test_limits_and_control_characters(self):
-        for value in ('x' * 256, 'name\x00suffix', 'name\r\nsuffix'):
+        for value in ('x' * 256, 'name\x00suffix', 'name\x1fsuffix'):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 validation.validate_values({'name': value})
 
