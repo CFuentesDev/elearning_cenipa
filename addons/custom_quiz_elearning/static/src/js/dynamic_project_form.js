@@ -1110,8 +1110,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                            t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)" />
                                     <t t-if="field.is_computed">
                                         <div class="input-group-append">
-                                            <span class="input-group-text bg-light text-primary font-weight-bold small" title="Calculado automáticamente desde el último Muestreo Biológico (CENIPA)">
-                                                <i class="fa fa-calculator mr-1"></i> Auto (Muestreo Biológico)
+                                            <span class="input-group-text bg-light text-primary font-weight-bold small" title="Calculado automáticamente con la fecha de la última carga/actualización de información">
+                                                <i class="fa fa-calendar-check-o mr-1"></i> Auto (Última Carga)
                                             </span>
                                         </div>
                                     </t>

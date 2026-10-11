@@ -199,7 +199,7 @@ def run_xmlrpc_load(url='http://localhost:9069', db='main', user='main', passwor
     f_indicadores = create_field(phase2_id, 'Indicadores', 'composite', 40)
     create_column(f_indicadores, 'Descripción del Indicador', 'char', 10)
 
-    create_field(phase2_id, 'Fecha de la Última Data', 'date', 50, is_computed=True, compute_logic='last_biometric_sample')
+    create_field(phase2_id, 'Fecha de la Última Data', 'date', 50, is_computed=True, compute_logic='last_project_update')
     f_tiempo = create_field(phase2_id, 'Tiempo de Impacto', 'selection', 60)
     add_options(f_tiempo, ['Corto Plazo', 'Mediano Plazo', 'Largo Plazo'])
 

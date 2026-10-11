@@ -42,7 +42,8 @@ class SlideProjectFormField(models.Model):
     single_row = fields.Boolean(string='Fila Única (Tablas)', help='Solo permite una fila en la tabla.', default=False)
     is_computed = fields.Boolean(string='Calculado Automáticamente', default=False)
     compute_logic = fields.Selection([
-        ('last_biometric_sample', 'Último Muestreo Biológico (hydro.biometric.sample)')
+        ('last_project_update', 'Última Carga/Actualización de Datos del Proyecto'),
+        ('last_biometric_sample', 'Muestreo Biológico (Legado)')
     ], string='Lógica de Cómputo')
     
     # Configuraciones dependientes del tipo
@@ -125,29 +126,54 @@ class SlideProjectFormValue(models.Model):
     
     display_value = fields.Text(string='Respuesta', compute='_compute_display_value')
 
-    @api.depends('field_id.is_computed', 'field_id.compute_logic', 'project_id.commune_code', 'project_id.parish_id', 'project_id.state_id')
+    @api.depends(
+        'field_id.is_computed',
+        'field_id.compute_logic',
+        'project_id.write_date',
+        'project_id.create_date',
+        'project_id.form_value_ids.write_date',
+        'project_id.composite_row_ids.write_date',
+        'project_id.deliverable_ids.write_date'
+    )
     def _compute_value_date(self):
         for rec in self:
-            if rec.field_id.field_type == 'date' and rec.field_id.is_computed and rec.field_id.compute_logic == 'last_biometric_sample':
-                date_val = False
-                if 'hydro.biometric.sample' in self.env:
-                    domain = []
-                    sample_model = self.env['hydro.biometric.sample']
-                    fields_dict = sample_model._fields
-                    if rec.project_id.commune_code and 'commune_code' in fields_dict:
-                        domain = [('commune_code', '=', rec.project_id.commune_code)]
-                    elif rec.project_id.parish_id and 'parish_id' in fields_dict:
-                        domain = [('parish_id', '=', rec.project_id.parish_id.id)]
-                    elif rec.project_id.state_id and 'state_id' in fields_dict:
-                        domain = [('state_id', '=', rec.project_id.state_id.id)]
-                    
-                    order_col = 'sample_date' if 'sample_date' in fields_dict else ('date' if 'date' in fields_dict else 'id')
-                    samples = sample_model.sudo().search(domain, order=f"{order_col} desc", limit=1)
-                    if not samples and domain:
-                        samples = sample_model.sudo().search([], order=f"{order_col} desc", limit=1)
-                    if samples:
-                        date_val = getattr(samples[0], order_col, False)
-                rec.value_date = date_val
+            if rec.field_id.field_type == 'date' and rec.field_id.is_computed and rec.field_id.compute_logic in ('last_project_update', 'last_biometric_sample'):
+                latest_dt = False
+                if rec.project_id:
+                    dates = []
+                    if rec.project_id.write_date:
+                        dates.append(rec.project_id.write_date)
+                    elif rec.project_id.create_date:
+                        dates.append(rec.project_id.create_date)
+
+                    other_vals = rec.project_id.form_value_ids.filtered(
+                        lambda v: v.id != rec.id and not (v.field_id.is_computed and v.field_id.field_type == 'date')
+                    )
+                    for val in other_vals:
+                        if val.write_date:
+                            dates.append(val.write_date)
+                        elif val.create_date:
+                            dates.append(val.create_date)
+
+                    for row in rec.project_id.composite_row_ids:
+                        if row.write_date:
+                            dates.append(row.write_date)
+                        elif row.create_date:
+                            dates.append(row.create_date)
+
+                    for deliv in rec.project_id.deliverable_ids:
+                        if deliv.write_date:
+                            dates.append(deliv.write_date)
+                        elif deliv.create_date:
+                            dates.append(deliv.create_date)
+
+                    if dates:
+                        latest_dt = max(dates)
+
+                if latest_dt:
+                    rec.value_date = fields.Date.to_date(latest_dt)
+                else:
+                    rec.value_date = fields.Date.context_today(rec)
             elif not rec.value_date:
                 rec.value_date = False
 

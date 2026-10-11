@@ -674,6 +674,14 @@ class ProjectFormController(http.Controller):
                     deliverable.write({'state': 'delivered'})
                 deliverable._compute_filtered_values()
 
+        computed_date_vals = request.env['slide.project.form.value'].sudo().search([
+            ('project_id', '=', project.id),
+            ('field_id.is_computed', '=', True),
+            ('field_id.field_type', '=', 'date')
+        ])
+        for cval in computed_date_vals:
+            cval._compute_value_date()
+
         return {'success': True}
 
     @http.route('/project/form/deliver', type='json', auth='user', website=True)

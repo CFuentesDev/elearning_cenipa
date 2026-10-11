@@ -2,6 +2,12 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-11] Corrección de Regla de Negocio: 'Fecha de la Última Data' Vinculada a Carga de Información
+* Corregida la especificación de `compute_logic` en `slide_project_form.py`: se desacopló de `hydro.biometric.sample` y se implementó `last_project_update`.
+* El campo ahora calcula automáticamente la fecha (`value_date`) a partir del `write_date`/`create_date` más reciente entre el proyecto, sus respuestas (`form_value_ids`), tablas compuestas (`composite_row_ids`) y entregables (`deliverable_ids`).
+* Se actualizó `dynamic_project_form.js` sustituyendo el distintivo visual por "Auto (Última Carga)".
+* Se fuerza el recálculo inmediato en el controlador tras la invocación de `/project/form/submit`.
+
 ## [2026-10-11] Deploy a producción: Merge develop a main y sincronización
 * Sincronización exitosa entre `develop` y `main` con despliegue de las últimas características y correcciones:
   - Soporte de campos calculados y cómputo automático de la 'Fecha de la Última Data' a partir del Muestreo Biológico de Especies (`hydro.biometric.sample`).
