@@ -2,6 +2,17 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-11] Deploy a producción: Merge develop a main y sincronización
+* Sincronización exitosa entre `develop` y `main` con despliegue de las últimas características y correcciones:
+  - Soporte de campos calculados y cómputo automático de la 'Fecha de la Última Data' a partir del Muestreo Biológico de Especies (`hydro.biometric.sample`).
+  - Onboarding rápido en `/web/signup` con 4 campos esenciales y Gatekeeper de Ficha del Estudiante (`res.partner.is_student_profile_completed`).
+  - Despliegue visual dinámico de campos faltantes del perfil estudiantil en el portal y sidebar.
+  - Aislamiento territorial de proyectos y entregables para tutores y coordinadores regionales (`security/security.xml`).
+  - Optimización ergonómica en revisión de respuestas de proyectos (sin truncamiento de texto y protección de accesos Many2one).
+  - Calibración de rate limit en Nginx (300 req/min, ráfaga 100).
+  - Corrección de aserción en pruebas unitarias de validación de caracteres de control.
+* Se ejecutó el push a `origin/develop` y `origin/main` en GitHub.
+
 ## [2026-10-11] Optimización de Registro Rápido y Blindaje de Redirecciones
 * Eliminada la carga masiva y redundante de datos geográficos (países, estados, municipios, parroquias) en `web_auth_signup` (`web_drivers`), reduciendo sustancialmente el tiempo de carga del formulario de registro rápido (Quick Signup).
 * Sanitizado el parámetro `redirect` en el controlador de perfil del estudiante (`portal_student.py`) para prevenir redirecciones abiertas (Open Redirect), asegurando que solo admita rutas relativas internas (`/`).
