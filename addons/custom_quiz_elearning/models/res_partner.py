@@ -77,6 +77,14 @@ class ResPartner(models.Model):
         compute='_compute_document_status'
     )
 
+    is_student_profile_completed = fields.Boolean(
+        string='Ficha de Estudiante Completada',
+        compute='_compute_is_student_profile_completed',
+        store=True,
+        index=True,
+        help='Indica si el estudiante ha completado todos los campos obligatorios requeridos para cursar y certificarse.'
+    )
+
     @api.depends('cenipa_student_document_ids.state')
     def _compute_document_status(self):
         for rec in self:
@@ -84,3 +92,88 @@ class ResPartner(models.Model):
             rec.cenipa_documents_approved_count = len(docs.filtered(lambda d: d.state == 'approved'))
             rec.cenipa_documents_pending_count = len(docs.filtered(lambda d: d.state == 'pending'))
             rec.cenipa_documents_rejected_count = len(docs.filtered(lambda d: d.state == 'rejected'))
+
+    def get_missing_student_profile_fields(self):
+        """Retorna una lista con las etiquetas amigables de los campos obligatorios pendientes por completar."""
+        self.ensure_one()
+        user = self.user_ids[0] if self.user_ids else (self.user_id if hasattr(self, 'user_id') else False)
+        missing = []
+
+        # 1. Nombres y Apellidos
+        if not ((self.cenipa_first_name and self.cenipa_last_name) or self.name):
+            missing.append('Nombres y Apellidos')
+
+        # 2. Cédula
+        if not (self.cenipa_id_card or self.vat):
+            missing.append('Cédula de Identidad')
+
+        # 3. Fecha de Nacimiento
+        if not (self.cenipa_birthdate or (user and user.custom_dob)):
+            missing.append('Fecha de Nacimiento')
+
+        # 4. Sexo
+        if not (self.cenipa_gender or (user and user.custom_sex)):
+            missing.append('Sexo')
+
+        # 5. Teléfono
+        if not (self.phone or self.mobile):
+            missing.append('Teléfono Principal')
+
+        # 6. Estado
+        if not (self.state_id or (user and user.custom_state_id)):
+            missing.append('Estado / Región')
+
+        # 7. Municipio
+        has_muni = bool(
+            (hasattr(self, 'user_municipality_id') and self.user_municipality_id) or
+            (user and hasattr(user, 'custom_municipality_id') and user.custom_municipality_id)
+        )
+        if not has_muni:
+            missing.append('Municipio')
+
+        # 8. Parroquia
+        has_parish = bool(
+            (hasattr(self, 'user_parish_id') and self.user_parish_id) or
+            (user and hasattr(user, 'custom_parish_id') and user.custom_parish_id)
+        )
+        if not has_parish:
+            missing.append('Parroquia')
+
+        # 9. Ente de Adscripción
+        has_entity = bool(
+            self.cenipa_ente_adscripcion or
+            (hasattr(self, 'user_entity_sel') and self.user_entity_sel) or
+            (user and hasattr(user, 'entity_sel') and user.entity_sel)
+        )
+        if not has_entity:
+            missing.append('Ente de Adscripción')
+
+        # 10. Nivel de Instrucción
+        has_academic = bool(
+            self.cenipa_academic_level or
+            (user and hasattr(user, 'edu_sel') and user.edu_sel)
+        )
+        if not has_academic:
+            missing.append('Nivel de Instrucción')
+
+        # 11. Contacto de Emergencia
+        if not (self.emergency_contact_name and self.emergency_contact_phone):
+            missing.append('Contacto de Emergencia')
+
+        return missing
+
+    @api.depends(
+        'name', 'cenipa_first_name', 'cenipa_last_name',
+        'vat', 'cenipa_id_card',
+        'cenipa_birthdate', 'cenipa_gender',
+        'phone', 'mobile',
+        'state_id', 'emergency_contact_name', 'emergency_contact_phone',
+        'cenipa_ente_adscripcion', 'cenipa_academic_level',
+        'user_ids.custom_dob', 'user_ids.custom_sex',
+        'user_ids.custom_state_id', 'user_ids.custom_municipality_id',
+        'user_ids.custom_parish_id', 'user_ids.entity_sel', 'user_ids.edu_sel'
+    )
+    def _compute_is_student_profile_completed(self):
+        for rec in self:
+            rec.is_student_profile_completed = len(rec.get_missing_student_profile_fields()) == 0
+

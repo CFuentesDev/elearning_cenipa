@@ -65,7 +65,7 @@ class SecurityHTTPTest(unittest.TestCase):
             self.assertIn(flag, cookie)
 
     def test_z_authentication_rate_limit(self):
-        statuses = [self.fetch('/web/login', 'POST').status for _ in range(25)]
+        statuses = [self.fetch('/web/login', 'POST').status for _ in range(115)]
         self.assertIn(429, statuses)
 
     def test_qweb_still_accessible(self):

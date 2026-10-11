@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: CustomMyAccount"
 type: reference
-date: 2026-09-25
+date: 2026-09-29
 tags: [reference, odoo, controller, web_drivers]
 status: active
 ---

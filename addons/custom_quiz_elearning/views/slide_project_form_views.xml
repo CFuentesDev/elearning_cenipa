@@ -68,6 +68,8 @@
                                         <group>
                                             <field name="target_model_id" attrs="{'invisible': [('field_type', '!=', 'many2one')], 'required': [('field_type', '=', 'many2one')]}"/>
                                             <field name="domain" attrs="{'invisible': [('field_type', '!=', 'many2one')]}"/>
+                                            <field name="is_computed"/>
+                                            <field name="compute_logic" attrs="{'invisible': [('is_computed', '=', False)], 'required': [('is_computed', '=', True)]}"/>
                                         </group>
                                     </group>
                                     <notebook>

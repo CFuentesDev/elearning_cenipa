@@ -216,7 +216,7 @@
                 <!-- Cedula -->
                 <t t-if="not only_passwords">
                     <div class="form-group field-vat">
-                        <label for="vat">Cédula</label>
+                        <label for="vat">Cédula de Identidad</label>
                         <div class="input-group">
                             <select name="doc_type" id="doc_type" class="form-control form-control-sm" style="max-width: 80px;" required="required">
                                 <option value="V">V</option>
@@ -227,6 +227,7 @@
                             <input type="text" name="vat" id="vat" class="form-control form-control-sm"
                                 t-att-value="vat or (partner.vat if partner else '')" 
                                 required="required" maxlength="8" pattern="\d{1,8}" 
+                                placeholder="Ej. 12345678"
                                 title="Solo números, máximo 8 caracteres."/>
                         </div>
                     </div>
@@ -252,302 +253,13 @@
                             class="form-control form-control-sm"
                             required="required" />
                 </div>
-                <t t-if="not only_passwords">
-                    <div class="form-group field-edu_sel">
-                        <label for="edu_sel">Nivel Educativo</label>
-                    <select
-                            name="edu_sel"
-                            id="edu_sel"
-                            class="form-control form-control-sm"
-                            required="required">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="edu_sel or []"
-                                t-as="opt">
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (edu_sel_value or (partner.edu_sel if partner else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <div class="form-group field-edu_status_sel" style="display:none;">
-                    <label for="edu_status_sel">Estatus Educacional</label>
-                    <select
-                            name="edu_status_sel"
-                            id="edu_status_sel"
-                            class="form-control form-control-sm">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="edu_status_sel or []"
-                                t-as="opt">
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (edu_status_sel_value or (partner.edu_status_sel if partner else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <div class="form-group field-custom_country_id">
-                    <label for="custom_country_id">País</label>
-                    <select
-                            name="custom_country_id"
-                            id="custom_country_id"
-                            class="form-control form-control-sm"
-                            required="required">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="custom_country_id or []"
-                                t-as="opt">
-                            <t
-                                    t-set="default_country_id"
-                                    t-value="238" />
-
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (custom_country_id_value or (partner.custom_country_id if partner and partner.custom_country_id else default_country_id))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <div class="form-group field-custom_state_id">
-                    <label for="custom_state_id">Estado</label>
-                    <select name="custom_state_id" id="custom_state_id" class="form-control form-control-sm" required="required">
-                        <option value="">Seleccione...</option>
-                        <t t-foreach="custom_state_id or []" t-as="opt">
-                            <option t-att-value="opt[0]" t-att-data-country="opt[2]"
-                                    t-att-selected="opt[0] == (custom_state_id_value or (partner.custom_state_id.id if partner and partner.custom_state_id else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <div class="form-group field-custom_municipality_id">
-                    <label for="custom_municipality_id">Municipio</label>
-                    <select name="custom_municipality_id" id="custom_municipality_id" class="form-control form-control-sm" required="required">
-                        <option value="">Seleccione...</option>
-                        <t t-foreach="custom_municipality_id or []" t-as="opt">
-                            <option t-att-value="opt[0]" t-att-data-state="opt[2]"
-                                    t-att-selected="opt[0] == (custom_municipality_id_value or (partner.custom_municipality_id.id if partner and partner.custom_municipality_id else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <div class="form-group field-custom_parish_id">
-                    <label for="custom_parish_id">Parroquia</label>
-                    <select name="custom_parish_id" id="custom_parish_id" class="form-control form-control-sm" required="required">
-                        <option value="">Seleccione...</option>
-                        <t t-foreach="custom_parish_id or []" t-as="opt">
-                            <option t-att-value="opt[0]" t-att-data-municipality="opt[2]"
-                                    t-att-selected="opt[0] == (custom_parish_id_value or (partner.custom_parish_id.id if partner and partner.custom_parish_id else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <div class="form-group field-custom_ethnic_group_id">
-                    <label for="custom_ethnic_group_id">¿Pertenece a alguno de estos grupos étnicos?</label>
-                    <select name="custom_ethnic_group_id" id="custom_ethnic_group_id" class="form-control form-control-sm">
-                        <option value="">No / Ninguno</option>
-                        <t t-foreach="custom_ethnic_group_id or []" t-as="opt">
-                            <option t-att-value="opt[0]" 
-                                    t-att-selected="opt[0] == (custom_ethnic_group_id_value or (partner.custom_ethnic_group_id.id if partner and partner.custom_ethnic_group_id else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <!-- Fecha de nacimiento -->
-                <div class="form-group field-custom_dob">
-                    <label for="custom_dob">Fecha de nacimiento</label>
-                    <input
-                            type="date"
-                            name="custom_dob"
-                            id="custom_dob"
-                            class="form-control form-control-sm"
-                            required="required"
-                            t-att-value="custom_dob or (partner.custom_dob if partner else '')" />
-                </div>
-
-                <!-- Sexo -->
-                <div class="form-group field-custom_sex">
-                    <label for="custom_sex">Sexo</label>
-                    <select
-                            name="custom_sex"
-                            id="custom_sex"
-                            required="required"
-                            class="form-control form-control-sm">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="custom_sex or []"
-                                t-as="opt">
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (custom_sex_value or (partner.custom_sex if partner else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <!-- Teléfono -->
-                <div class="form-group field-phone">
-                    <label for="phone">Teléfono</label>
-                    <input type="tel" name="phone" id="phone" class="form-control form-control-sm"
-                        t-att-value="phone or (partner.phone if partner else '')" 
-                        required="required" />
-                </div>
-
-                <!-- Estatus laboral -->
-                <div class="form-group field-work_state">
-                    <label for="work_state">Estatus laboral</label>
-                    <select
-                            name="work_state"
-                            id="work_state"
-                            required="required"
-                            class="form-control form-control-sm">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="work_state or []"
-                                t-as="opt">
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (work_state_value or (partner.work_state if partner else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <!-- Ocupación -->
-                <div class="form-group field-ocupation_sel">
-                    <label for="ocupation_sel">Ocupación</label>
-                    <select
-                            name="ocupation_sel"
-                            id="ocupation_sel"
-                            required="required"
-                            class="form-control form-control-sm">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="ocupation_sel or []"
-                                t-as="opt">
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (ocupation_sel_value or (partner.ocupation_sel if partner else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-
-                <!-- ¿Pertenece a alguna organización? -->
-                <div class="form-group field-entity_sel">
-                    <label for="entity_sel">¿Pertenece a alguna organización?</label>
-                    <select
-                            name="entity_sel"
-                            id="entity_sel"
-                            required="required"
-                            class="form-control form-control-sm">
-                        <option value="">Seleccione...</option>
-                        <t
-                                t-foreach="entity_sel or []"
-                                t-as="opt">
-                            <option
-                                    t-att-value="opt[0]"
-                                    t-att-selected="opt[0] == (entity_sel_value or (partner.entity_sel if partner else ''))">
-                                <t t-esc="opt[1]" />
-                            </option>
-                        </t>
-                    </select>
-                </div>
-                </t>
 
                 <script type="text/javascript">
                     document.addEventListener('DOMContentLoaded', function() {
-                        // 1. Filtrado de Estados basado en País
-                        var countrySelect = document.getElementById('custom_country_id');
-                        var stateSelect = document.getElementById('custom_state_id');
-                        var munSelect = document.getElementById('custom_municipality_id');
-                        var parSelect = document.getElementById('custom_parish_id');
-                        
-                        // 1. CASCADA: País - Estado
-                        if(countrySelect &amp;&amp; stateSelect) {
-                            var allStates = Array.from(stateSelect.options).slice(1); 
-                            countrySelect.addEventListener('change', function() {
-                                var selectedCountry = this.value;
-                                var currentState = stateSelect.value;
-                                stateSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;'; 
-                                allStates.forEach(function(opt) {
-                                    if (opt.getAttribute('data-country') === selectedCountry) {
-                                        stateSelect.appendChild(opt);
-                                    }
-                                });
-                                if (currentState) stateSelect.value = currentState;
-                                // Disparar cambio en estado para que actualice municipios
-                                stateSelect.dispatchEvent(new Event('change'));
-                            });
-                            countrySelect.dispatchEvent(new Event('change'));
-                        }
-
-                        // 2. CASCADA: Estado - Municipio
-                        if(stateSelect &amp;&amp; munSelect) {
-                            var allMuns = Array.from(munSelect.options).slice(1);
-                            stateSelect.addEventListener('change', function() {
-                                var selectedState = this.value;
-                                var currentMun = munSelect.value;
-                                munSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;';
-                                allMuns.forEach(function(opt) {
-                                    if (opt.getAttribute('data-state') === selectedState) {
-                                        munSelect.appendChild(opt);
-                                    }
-                                });
-                                if (currentMun) munSelect.value = currentMun;
-                                // Disparar cambio en municipio para que actualice parroquias
-                                munSelect.dispatchEvent(new Event('change'));
-                            });
-                            // No disparamos al inicio aquí, lo hace el evento de País
-                        }
-
-                        // 3. CASCADA: Municipio - Parroquia
-                        if(munSelect &amp;&amp; parSelect) {
-                            var allPars = Array.from(parSelect.options).slice(1);
-                            munSelect.addEventListener('change', function() {
-                                var selectedMun = this.value;
-                                var currentPar = parSelect.value;
-                                parSelect.innerHTML = '&lt;option value=""&gt;Seleccione...&lt;/option&gt;';
-                                allPars.forEach(function(opt) {
-                                    if (opt.getAttribute('data-municipality') === selectedMun) {
-                                        parSelect.appendChild(opt);
-                                    }
-                                });
-                                if (currentPar) parSelect.value = currentPar;
-                            });
-                        }
-
-                        // 4. Formateo de Cédula (solo números, sin puntos ni espacios)
                         var vatInput = document.getElementById('vat');
-                        if(vatInput) {
+                        if (vatInput) {
                             vatInput.addEventListener('input', function() {
                                 this.value = this.value.replace(/\D/g, '').substring(0, 8);
-                            });
-                        }
-
-                        // 5. Formateo de Teléfono (solo números, sin puntos ni espacios)
-                        var phoneInput = document.getElementById('phone');
-                        if(phoneInput) {
-                            phoneInput.addEventListener('input', function() {
-                                this.value = this.value.replace(/\D/g, '');
                             });
                         }
                     });
@@ -555,6 +267,7 @@
             </t>
         </xpath>
     </template>
+
 
     <!-- Remplazo a la vista portal_my_details-->
     <!-- <record

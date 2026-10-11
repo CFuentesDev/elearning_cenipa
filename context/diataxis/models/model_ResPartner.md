@@ -36,6 +36,7 @@ Modelo ORM Odoo
 | `cenipa_documents_approved_count` | `Integer` | No | Documentos Aprobados |
 | `cenipa_documents_pending_count` | `Integer` | No | Documentos Pendientes |
 | `cenipa_documents_rejected_count` | `Integer` | No | Documentos Rechazados |
+| `is_student_profile_completed` | `Boolean` | No | Ficha de Estudiante Completada |
 
 
 ---
@@ -44,6 +45,8 @@ Modelo ORM Odoo
 | Método | Decoradores | Argumentos |
 |---|---|---|
 | `_compute_document_status()` | `@api.depends` | `self` |
+| `get_missing_student_profile_fields()` | N/A | `self` |
+| `_compute_is_student_profile_completed()` | `@api.depends` | `self` |
 
 
 ---

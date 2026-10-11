@@ -227,7 +227,37 @@ class ResUsers(models.Model):
             })
         except ValueError as error:
             raise ValidationError(str(error)) from None
-        return super(ResUsers, self)._signup_create_user(values)
+        user = super(ResUsers, self)._signup_create_user(values)
+        if user and user.partner_id:
+            partner_vals = {}
+            if values.get('vat'):
+                partner_vals['vat'] = values['vat']
+                if hasattr(user.partner_id, 'cenipa_id_card'):
+                    partner_vals['cenipa_id_card'] = values['vat']
+            if values.get('doc_type') and hasattr(user.partner_id, 'cenipa_id_card_prefix'):
+                partner_vals['cenipa_id_card_prefix'] = values['doc_type']
+
+            full_name = (values.get('name') or user.name or '').strip()
+            if full_name and hasattr(user.partner_id, 'cenipa_first_name') and not user.partner_id.cenipa_first_name:
+                parts = full_name.split()
+                if len(parts) == 1:
+                    partner_vals['cenipa_first_name'] = parts[0]
+                elif len(parts) == 2:
+                    partner_vals['cenipa_first_name'] = parts[0]
+                    partner_vals['cenipa_last_name'] = parts[1]
+                elif len(parts) == 3:
+                    partner_vals['cenipa_first_name'] = parts[0]
+                    partner_vals['cenipa_last_name'] = parts[1]
+                    partner_vals['cenipa_second_last_name'] = parts[2]
+                elif len(parts) >= 4:
+                    partner_vals['cenipa_first_name'] = parts[0]
+                    partner_vals['cenipa_middle_name'] = parts[1]
+                    partner_vals['cenipa_last_name'] = parts[2]
+                    partner_vals['cenipa_second_last_name'] = " ".join(parts[3:])
+
+            if partner_vals:
+                user.partner_id.sudo().write(partner_vals)
+        return user
 
 
 class ResPartner(models.Model):

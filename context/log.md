@@ -2,7 +2,15 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-11] Optimización de Registro Rápido y Blindaje de Redirecciones
+* Eliminada la carga masiva y redundante de datos geográficos (países, estados, municipios, parroquias) en `web_auth_signup` (`web_drivers`), reduciendo sustancialmente el tiempo de carga del formulario de registro rápido (Quick Signup).
+* Sanitizado el parámetro `redirect` en el controlador de perfil del estudiante (`portal_student.py`) para prevenir redirecciones abiertas (Open Redirect), asegurando que solo admita rutas relativas internas (`/`).
 
+## [2026-10-11] Soporte de Cómputo Automático para Campo 'Fecha de la Última Data' (Muestreo Biológico)
+* Se integró soporte para campos calculados (is_computed, compute_logic) en el motor de formularios dinámicos de custom_quiz_elearning.
+* El campo 'Fecha de la Última Data' en Fase II ahora calcula automáticamente value_date en slide.project.form.value mediante @api.depends vinculándolo al registro más reciente de hydro.biometric.sample asociado a la comunidad, parroquia o estado del proyecto.
+* Se incorporó renderizado de tipo fecha en dynamic_project_form.js y dynamic_project_form_templates.xml, bloqueando la edición manual cuando es computado y visualizando el distintivo 'Auto (Muestreo Biológico)'.
+* Se actualizaron los controladores /project/form/schema, /project/form/submit y /project/form/deliver, así como las plantillas en load_template_xmlrpc.py y seed_project_structure.py.
 
 ## [2026-08-11] Diagnóstico y Corrección de Quizzes en Lecciones de Video
 * Documentada consulta ORM y SQL para identificar participantes con video completado y quiz pendiente por asignación posterior.
@@ -567,9 +575,29 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 ## [2026-09-29] Blindaje Defensivo contra CacheMiss en slide.project.form.template(2,).phase_ids
 * Se eliminó el error odoo.exceptions.CacheMiss: 'slide.project.form.template(2,).phase_ids' causado por referencias huérfanas en form_template_id / project_template_id (plantilla 2 inexistente en BD). Se aplicó resolución defensiva con .exists() y auto-sanación de plantillas huérfanas en project_form_controller.py y slide_project.py. Se añadió ondelete='set null' en modelos ORM y se blindaron las vistas QWeb website_slides_project.xml y slide_project_report.xml para evitar iteraciones sobre recordsets inexistentes.
 
+
+## [2026-09-29] Análisis Técnico y Arquitectónico del Ecosistema REDINPESCA
+* Se analizó integralmente el módulo 'cenipa_redinpesca' y sus módulos satélites ('cenipa_actividades_redinpesca' y 'cenipa_redinpesca_sirena'). Se documentaron en context/analisis_modulo_redinpesca.md los esquemas ORM de res.partner y curriculum_models, el motor dinámico EAV de caracterización productiva, el subsistema de verificación documental, los flujos web de registro y portal, la capa geoespacial (Leaflet, ArcGIS, GeoJSON) y las políticas de seguridad (Record Rules de portal e inmutabilidad SIRENA).
+
+## [2026-09-29] Árbol Jerárquico | Módulo web_drivers
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `web_drivers`.
+
+
+## [2026-09-29] Onboarding Rápido y Gatekeeper de Ficha del Estudiante en eLearning CENIPA
+* Implementación de registro simplificado en web_drivers (/web/signup) con solo 4 campos esenciales (Nombre, Cédula de Identidad, Correo Electrónico y Contraseña) para eliminar la fricción de entrada. Habilitación de navegación e inscripción libre en cursos (slide.channel). Implementación del Gatekeeper en custom_quiz_elearning (slide_view, slide_quiz_submit, track_video_time) y sidebar del curso, bloqueando el inicio de lecciones y evaluaciones si el estudiante no ha completado su Ficha del Estudiante (res.partner.is_student_profile_completed). Incorporación de flujo de redirección fluida con gate=1 y return URL tras completar la ficha en /my/student/profile.
+
+
+## [2026-09-29] Visualización Dinámica de Campos Faltantes en Ficha del Estudiante
+* Se implementó el método get_missing_student_profile_fields en res.partner para auditar en tiempo real los 11 campos obligatorios del perfil de estudiante. Se conectó con _compute_is_student_profile_completed garantizando paridad exacta (Zero Drift). Se integró en CenipaStudentPortal pasando missing_profile_fields al contexto QWeb. Se diseñó el contenedor visual en portal_student_templates.xml y website_slides_templates.xml con pill badges e iconos informativos debajo de la notificación de ficha requerida.
+
+
 ## [2026-09-30] Aislamiento Territorial de Proyectos para Tutores y Regionales
 * Se definieron reglas de seguridad a nivel de registro (ir.rule) en security/security.xml para slide.project y slide.project.deliverable. Los tutores y coordinadores regionales quedan confinados exclusivamente a los proyectos de sus estados asignados (tutor_state_ids, custom_state_id, secondary_state_ids) o donde estén explícitamente designados como tutor_ids. Se añadió vista de búsqueda view_slide_project_search en gestion_proyectos_views.xml con filtros por estado, curso y proyectos asignados.
+
 
 ## [2026-09-30] Mejora de Ergonomía y Protección en Revisión de Respuestas de Proyectos
 * 1. Modificación de display_value en SlideProjectFormValue y SlideProjectFormCompositeRow de fields.Char a fields.Text para habilitar lectura completa y fluida de respuestas extensas sin truncamiento con elipsis (...) ni tooltips emergentes. 2. Protección de campos Many2one field_id en la vista de revisión de entregables (gestion_proyectos_views.xml) con options no_open, no_create, no_create_edit para evitar apertura de modales de definición de plantilla por parte del tutor. 3. Eliminación de botón de adición de líneas con create=false, delete=false y options no_create en form_value_ids y composite_row_ids. 4. Estilos text-wrap text-break y widget text en columnas de respuesta.
 
+
+## [2026-10-09] Ampliación de rate limit y desbloqueo de usuarios en Nginx
+* Calibración de la zona de autenticación en config/nginx/nginx.conf elevando la tasa sostenida de 20r/m a 300r/m (5 req/s) y la ráfaga de 10 a 100 nodelay en /web/(login|signup|reset_password) y /web/session/authenticate. Se ajusta tests/test_security_http.py a 115 peticiones POST y se actualiza documentación técnica en README.md y context/troubleshooting_nginx_solicitud_no_disponible.md para prevenir bloqueos de usuarios compartiendo redes NAT/institucionales.

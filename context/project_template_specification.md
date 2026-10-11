@@ -100,7 +100,7 @@ graph TD
 | **Causas complementarias** | `text` | Texto multilínea |
 | **Justificación del proyecto** | `text` | Texto multilínea |
 | **Indicadores** | `composite` (Tabla) | • **Descripción del Indicador** (`char`) |
-| **Fecha de la Última Data** | `date` | Selector de Fecha |
+| **Fecha de la Última Data** | `date` (Computado) | Fecha calculada automáticamente (`is_computed=True`, `compute_logic='last_biometric_sample'`). Extrae la fecha del muestreo biológico más reciente (`hydro.biometric.sample`) vinculado al proyecto o su localización. |
 | **Tiempo de Impacto** | `selection` | `['Corto Plazo', 'Mediano Plazo', 'Largo Plazo']` |
 | **Descripción del Bien o Servicio (resultados)** | `text` | Texto multilínea |
 | **Meta del Proyecto** | `char` | Texto descriptivo de la meta física |

@@ -39,8 +39,8 @@ def run(env):
         })
 
     # Helper para Campos
-    def create_field(phase, name, type='char', seq=10, required=False, target_model=None, single_row=False, target_column=None):
-        return env['slide.project.form.field'].create({
+    def create_field(phase, name, type='char', seq=10, required=False, target_model=None, single_row=False, target_column=None, is_computed=False, compute_logic=False):
+        data = {
             'template_id': template.id,
             'phase_id': phase.id,
             'name': name,
@@ -49,8 +49,12 @@ def run(env):
             'required': required,
             'target_model_id': target_model.id if target_model else False,
             'single_row': single_row,
-            'target_column_id': target_column.id if target_column else False
-        })
+            'target_column_id': target_column.id if target_column else False,
+            'is_computed': is_computed
+        }
+        if compute_logic:
+            data['compute_logic'] = compute_logic
+        return env['slide.project.form.field'].create(data)
         
     def add_options(field, options):
         for idx, opt in enumerate(options):
@@ -135,7 +139,7 @@ def run(env):
     f_indicadores = create_field(phase2, 'Indicadores', 'composite', 40)
     create_column(f_indicadores, 'Descripción del Indicador', 'char', 10)
     
-    create_field(phase2, 'Fecha de la Última Data', 'date', 50)
+    create_field(phase2, 'Fecha de la Última Data', 'date', 50, is_computed=True, compute_logic='last_biometric_sample')
     f_tiempo = create_field(phase2, 'Tiempo de Impacto', 'selection', 60)
     add_options(f_tiempo, ['Corto Plazo', 'Mediano Plazo', 'Largo Plazo'])
     

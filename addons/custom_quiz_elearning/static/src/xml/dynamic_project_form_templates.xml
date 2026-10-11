@@ -33,6 +33,15 @@
                                    t-model="state.values[field.id]" />
                         </t>
 
+                        <!-- Date -->
+                        <t t-if="field.type === 'date'">
+                            <input type="date" class="form-control" 
+                                   t-att-id="'field_' + field.id"
+                                   t-att-required="field.required ? 'required' : undefined"
+                                   t-att-disabled="field.is_computed ? 'disabled' : undefined"
+                                   t-model="state.values[field.id]" />
+                        </t>
+
                         <!-- Text -->
                         <t t-if="field.type === 'text'">
                             <textarea class="form-control" rows="3"

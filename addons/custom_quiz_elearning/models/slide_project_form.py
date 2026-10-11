@@ -40,6 +40,10 @@ class SlideProjectFormField(models.Model):
     
     required = fields.Boolean(string='Obligatorio', default=False)
     single_row = fields.Boolean(string='Fila Única (Tablas)', help='Solo permite una fila en la tabla.', default=False)
+    is_computed = fields.Boolean(string='Calculado Automáticamente', default=False)
+    compute_logic = fields.Selection([
+        ('last_biometric_sample', 'Último Muestreo Biológico (hydro.biometric.sample)')
+    ], string='Lógica de Cómputo')
     
     # Configuraciones dependientes del tipo
     target_model_id = fields.Many2one('ir.model', string='Modelo Relacional', help="Modelo de Odoo para el tipo Many2one")
@@ -110,7 +114,7 @@ class SlideProjectFormValue(models.Model):
     value_text = fields.Text(string='Texto Largo')
     value_integer = fields.Integer(string='Entero')
     value_float = fields.Float(string='Decimal')
-    value_date = fields.Date(string='Fecha')
+    value_date = fields.Date(string='Fecha', compute='_compute_value_date', store=True, readonly=False, inverse='_inverse_value_date')
     value_boolean = fields.Boolean(string='Booleano')
     value_selection_id = fields.Many2one('slide.project.form.field.option', string='Selección')
     value_reference = fields.Reference(selection='_get_models', string='Referencia Many2one')
@@ -120,6 +124,36 @@ class SlideProjectFormValue(models.Model):
     tutor_comment = fields.Text(string='Comentario')
     
     display_value = fields.Text(string='Respuesta', compute='_compute_display_value')
+
+    @api.depends('field_id.is_computed', 'field_id.compute_logic', 'project_id.commune_code', 'project_id.parish_id', 'project_id.state_id')
+    def _compute_value_date(self):
+        for rec in self:
+            if rec.field_id.field_type == 'date' and rec.field_id.is_computed and rec.field_id.compute_logic == 'last_biometric_sample':
+                date_val = False
+                if 'hydro.biometric.sample' in self.env:
+                    domain = []
+                    sample_model = self.env['hydro.biometric.sample']
+                    fields_dict = sample_model._fields
+                    if rec.project_id.commune_code and 'commune_code' in fields_dict:
+                        domain = [('commune_code', '=', rec.project_id.commune_code)]
+                    elif rec.project_id.parish_id and 'parish_id' in fields_dict:
+                        domain = [('parish_id', '=', rec.project_id.parish_id.id)]
+                    elif rec.project_id.state_id and 'state_id' in fields_dict:
+                        domain = [('state_id', '=', rec.project_id.state_id.id)]
+                    
+                    order_col = 'sample_date' if 'sample_date' in fields_dict else ('date' if 'date' in fields_dict else 'id')
+                    samples = sample_model.sudo().search(domain, order=f"{order_col} desc", limit=1)
+                    if not samples and domain:
+                        samples = sample_model.sudo().search([], order=f"{order_col} desc", limit=1)
+                    if samples:
+                        date_val = getattr(samples[0], order_col, False)
+                rec.value_date = date_val
+            elif not rec.value_date:
+                rec.value_date = False
+
+    def _inverse_value_date(self):
+        # Permite la persistencia manual en campos tipo fecha no computados
+        pass
 
     @api.depends('field_id.field_type', 'value_char', 'value_text', 'value_integer', 'value_float', 'value_selection_id', 'value_date')
     def _compute_display_value(self):
