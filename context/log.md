@@ -630,3 +630,11 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-10-09] Ampliación de rate limit y desbloqueo de usuarios en Nginx
 * Calibración de la zona de autenticación en config/nginx/nginx.conf elevando la tasa sostenida de 20r/m a 300r/m (5 req/s) y la ráfaga de 10 a 100 nodelay en /web/(login|signup|reset_password) y /web/session/authenticate. Se ajusta tests/test_security_http.py a 115 peticiones POST y se actualiza documentación técnica en README.md y context/troubleshooting_nginx_solicitud_no_disponible.md para prevenir bloqueos de usuarios compartiendo redes NAT/institucionales.
+
+## [2026-10-12] Estandarización de Presupuestos en USD ($) y Cómputo de Tasa Oficial BCV
+* **Modelo de Tasas (`cenipa.exchange.rate`):** Se creó un modelo desacoplado y ligero para almacenar el histórico de tasas oficiales de cambio (Bs. / USD) con campos `date`, `rate`, `source` y `active`, indexado por fecha con método helper `get_rate_for_date()`. Se habilitó interfaz administrativa en `custom_quiz_elearning/views/cenipa_exchange_rate_views.xml` con menú dedicado en Gestión de Participantes.
+* **Modelo de Proyectos (`slide.project`):** Se fijó la moneda base por defecto en USD (`base.USD`). Se agregaron campos `exchange_rate` (tasa aplicada), `ves_currency_id` (moneda Bs. `base.VES`) y `total_amount_ves` (monto total computado automáticamente en Bolívares).
+* **Controlador (`ProjectFormController`):** Se integró `exchange_rate` en `NATIVE_FIELDS`, exponiendo en `get_form_schema` y `get_native_data` la tasa vigente (`current_bcv_rate`), la tasa aplicada y el contravalor en Bolívares.
+* **Componentes Web OWL (`dynamic_project_form.js`):** Se adaptó la captura de presupuesto básico (`NativeProjectData`) para ingresar montos explícitamente en USD con cálculo en vivo del contravalor en Bolívares. En la Fase V (`DynamicProjectForm`), el campo de total vertical (`computed_sum_table`) presenta prefijo `$` y tarjeta de contravalor en Bolívares según la tasa vigente.
+* **Reporte PDF (`slide_project_report.xml`):** Se actualizó la ficha de impresión para desglosar el presupuesto en Dólares ($ USD), la Tasa BCV aplicada y el Total en Bolívares (Bs.).
+* **Pruebas Automatizadas:** Se crearon pruebas unitarias en `tests/test_project_economic.py` verificando la resolución de tasas y el cómputo de contravalor monetario.

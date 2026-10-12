@@ -11,7 +11,7 @@ from odoo.addons.web_drivers.validation import validate_model_values, validate_v
 _logger = logging.getLogger(__name__)
 
 NATIVE_FIELDS = {
-    'start_date', 'funding_source', 'currency_id', 'total_amount_current_year',
+    'start_date', 'funding_source', 'currency_id', 'total_amount_current_year', 'exchange_rate',
     'transformation_id', 'historic_alignment_axis_id', 'strategic_impulse_line_id',
     'action_focus_id', 'state_id', 'municipality_id', 'parish_id',
     'commune_code', 'commune_name', 'commune_location',
@@ -25,10 +25,6 @@ class ProjectFormController(http.Controller):
             raise ValidationError('Formulario inválido o demasiado grande.')
         
         valid_templates = (project.form_template_id.exists() | project.channel_id.project_template_id.exists())
-        if not valid_templates:
-            fallback_tmpl = request.env['slide.project.form.template'].sudo().search([], limit=1)
-            if fallback_tmpl:
-                valid_templates = fallback_tmpl
 
         def check_value(definition, kind, value):
             if value in (None, False, '') or str(value).strip().lower() in ('false', 'null', 'undefined', 'none'):
@@ -91,6 +87,12 @@ class ProjectFormController(http.Controller):
                     native_data['total_amount_current_year'] = float(clean_amount) if clean_amount else 0.0
                 except (ValueError, TypeError):
                     native_data['total_amount_current_year'] = 0.0
+            if 'exchange_rate' in native_data and native_data['exchange_rate'] not in (None, False, ''):
+                clean_rate = str(native_data['exchange_rate']).replace(',', '.').strip()
+                try:
+                    native_data['exchange_rate'] = float(clean_rate) if clean_rate else 1.0
+                except (ValueError, TypeError):
+                    native_data['exchange_rate'] = 1.0
             if 'funding_source' in native_data and native_data['funding_source']:
                 val_fs = str(native_data['funding_source']).lower().strip()
                 valid_sources = {'publico', 'privado', 'comunal', 'mixto'}
@@ -109,7 +111,7 @@ class ProjectFormController(http.Controller):
                 except (ValueError, TypeError):
                     continue
                 field = request.env['slide.project.form.field'].sudo().browse(field_id).exists()
-                if not field or (valid_templates and field.template_id not in valid_templates):
+                if not field or not valid_templates or field.template_id not in valid_templates:
                     raise ValueError(f"Campo no válido o no correspondiente a la plantilla: {key}")
                 check_value(field, field.field_type, value)
 
@@ -119,7 +121,7 @@ class ProjectFormController(http.Controller):
                 except (ValueError, TypeError):
                     continue
                 field = request.env['slide.project.form.field'].sudo().browse(field_id).exists()
-                if not field or (valid_templates and field.template_id not in valid_templates) or field.field_type != 'composite' or not isinstance(rows, list) or len(rows) > 500:
+                if not field or not valid_templates or field.template_id not in valid_templates or field.field_type != 'composite' or not isinstance(rows, list) or len(rows) > 500:
                     raise ValueError(f"Tabla no válida o excede el límite permitido: {key}")
                 for row in rows:
                     if not isinstance(row, dict) or not isinstance(row.get('cells', {}), dict):
@@ -340,11 +342,15 @@ class ProjectFormController(http.Controller):
             ('field_id', 'in', fetch_field_ids)
         ])
         
+        current_bcv_rate = request.env['cenipa.exchange.rate'].sudo().get_rate_for_date(project.start_date or fields.Date.context_today(project))
+        usd = request.env.ref('base.USD', raise_if_not_found=False)
         values = {
             'start_date': str(project.start_date) if project.start_date else '',
             'funding_source': project.funding_source or '',
-            'currency_id': project.currency_id.id if project.currency_id else '',
+            'currency_id': project.currency_id.id if project.currency_id else (usd.id if usd else ''),
             'total_amount_current_year': project.total_amount_current_year or 0.0,
+            'exchange_rate': project.exchange_rate or current_bcv_rate,
+            'total_amount_ves': project.total_amount_ves or 0.0,
             'transformation_id': project.transformation_id.id if project.transformation_id else '',
             'historic_alignment_axis_id': project.historic_alignment_axis_id.id if project.historic_alignment_axis_id else '',
             'strategic_impulse_line_id': project.strategic_impulse_line_id.id if project.strategic_impulse_line_id else '',
@@ -472,7 +478,8 @@ class ProjectFormController(http.Controller):
             'phase_id': phase.id,
             'deliverable_state': deliverable_state,
             'continuous_mode': continuous_mode,
-            'phases_status': phases_status
+            'phases_status': phases_status,
+            'current_bcv_rate': current_bcv_rate
         }
 
     @http.route('/project/form/submit', type='json', auth='user', website=True)
@@ -898,6 +905,8 @@ class ProjectFormController(http.Controller):
                 'is_leader': False
             })
 
+        current_bcv_rate = request.env['cenipa.exchange.rate'].sudo().get_rate_for_date(project.start_date or fields.Date.context_today(project))
+        usd = request.env.ref('base.USD', raise_if_not_found=False)
         return {
             'transformation_id': project.transformation_id.id or '',
             'historic_alignment_axis_id': project.historic_alignment_axis_id.id or '',
@@ -911,8 +920,11 @@ class ProjectFormController(http.Controller):
             'commune_location': project.commune_location or '',
             'start_date': str(project.start_date) if project.start_date else '',
             'funding_source': project.funding_source or '',
-            'currency_id': project.currency_id.id or '',
+            'currency_id': project.currency_id.id or (usd.id if usd else ''),
             'total_amount_current_year': project.total_amount_current_year or 0.0,
+            'exchange_rate': project.exchange_rate or current_bcv_rate,
+            'total_amount_ves': project.total_amount_ves or 0.0,
+            'current_bcv_rate': current_bcv_rate,
             'participants': participants
         }
 
@@ -928,6 +940,16 @@ class ProjectFormController(http.Controller):
         if not isinstance(data, dict) or set(data) - NATIVE_FIELDS - {'participants', 'leader_name'}:
             raise ValidationError('El formulario contiene campos no permitidos.')
         clean_data = {k: v for k, v in data.items() if k in NATIVE_FIELDS}
+        if 'total_amount_current_year' in clean_data and clean_data['total_amount_current_year'] not in (None, False, ''):
+            try:
+                clean_data['total_amount_current_year'] = float(str(clean_data['total_amount_current_year']).replace(',', '.').strip())
+            except (ValueError, TypeError):
+                clean_data['total_amount_current_year'] = 0.0
+        if 'exchange_rate' in clean_data and clean_data['exchange_rate'] not in (None, False, ''):
+            try:
+                clean_data['exchange_rate'] = float(str(clean_data['exchange_rate']).replace(',', '.').strip())
+            except (ValueError, TypeError):
+                clean_data['exchange_rate'] = 1.0
         try:
             validate_model_values(request.env, 'slide.project', clean_data)
         except ValueError as error:

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="cenipa_exchange_rate_initial" model="cenipa.exchange.rate">
+            <field name="name">Tasa Inicial Oficial BCV</field>
+            <field name="date" eval="time.strftime('%Y-%m-%d')"/>
+            <field name="rate">50.0000</field>
+            <field name="source">manual</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

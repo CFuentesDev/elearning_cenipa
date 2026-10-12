@@ -194,8 +194,9 @@
                                     <div class="info-item"><span class="info-label">Teléfono Coordinador:</span> <span class="info-value" t-field="doc.coordinator_phone"/></div>
                                 </div>
                                 <div class="col-6">
-                                    <div class="info-item"><span class="info-label">Fuente de Financiamiento:</span> <span class="info-value" t-field="doc.funding_source"/></div>
-                                    <div class="info-item"><span class="info-label">Monto (Bs):</span> <span class="info-value" t-field="doc.total_amount_current_year"/></div>
+                                    <div class="info-item"><span class="info-label">Monto ($ USD):</span> <span class="info-value" t-field="doc.total_amount_current_year"/></div>
+                                    <div class="info-item"><span class="info-label">Tasa BCV:</span> <span class="info-value" t-esc="'%.2f Bs/$' % (doc.exchange_rate or 1.0)"/></div>
+                                    <div class="info-item"><span class="info-label">Total en Bolívares:</span> <span class="info-value" t-field="doc.total_amount_ves"/></div>
                                     
                                     <div class="info-item"><span class="info-label">Transformación (7T):</span> <span class="info-value" t-field="doc.transformation_id.name"/></div>
                                     <div class="info-item"><span class="info-label">Eje Histórico:</span> <span class="info-value" t-field="doc.historic_alignment_axis_id.name"/></div>

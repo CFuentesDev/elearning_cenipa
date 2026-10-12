@@ -50,7 +50,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 quickCreateModal: false,
                 quickCreateData: { name: '', uom_category_id: '', list_price: '' },
                 quickCreateTarget: { col: null, row: null, fieldId: null },
-                uomCategoryOptions: []
+                uomCategoryOptions: [],
+                currentRate: 1.0
             });
 
             onWillStart(async () => {
@@ -73,6 +74,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.error = result.error;
                 } else {
                     this.state.schema = result.schema || [];
+                    this.state.currentRate = parseFloat(result.current_bcv_rate || (result.values && result.values.exchange_rate)) || 1.0;
                     this.state.activeTab = (this.state.schema.length > 0) ? (this.state.schema[0].tab || 'General') : '';
                     this.state.values = result.values || {};
                     if (this.state.schema) {
@@ -575,8 +577,10 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     state_id: '', municipality_id: '', parish_id: '',
                     commune_code: '', commune_name: '', commune_location: '',
                     start_date: '', funding_source: '', currency_id: '', total_amount_current_year: '',
+                    exchange_rate: '', total_amount_ves: '',
                     participants: []
                 },
+                current_bcv_rate: 1.0,
                 options: {
                     transformations: [], axes: [], lines: [], focuses: [],
                     states: [], municipalities: [], parishes: [], currencies: []
@@ -594,6 +598,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             try {
                 const data = await ajax.rpc('/project/native/data', { project_id: this.props.projectId });
                 Object.assign(this.state.values, data);
+                if (data.current_bcv_rate) {
+                    this.state.current_bcv_rate = data.current_bcv_rate;
+                }
                 
                 // Load root options
                 this.state.options.transformations = await ajax.rpc('/project/native/options', { model: 'cenipa.plan.transformation' });
@@ -711,6 +718,12 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             return found ? found.name : '';
         }
 
+        formatVesAmount(amount) {
+            const num = parseFloat(amount) || 0;
+            const rate = parseFloat(this.state.values.exchange_rate || this.state.current_bcv_rate) || 1.0;
+            return (num * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         async submitNativeData() {
             this.state.saving = true;
             this.state.successMessage = null;
@@ -773,7 +786,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                         </select>
                     </div>
                     <div class="col-md-6 form-group mb-3">
-                        <label class="font-weight-bold small text-muted">Moneda</label>
+                        <label class="font-weight-bold small text-muted">Moneda de Presupuesto</label>
                         <select class="form-control custom-select-input" t-att-value="state.values.currency_id" t-on-change="(ev) => this.onChangeField(ev, 'currency_id')">
                             <option value="">Seleccione...</option>
                             <t t-foreach="state.options.currencies" t-as="opt" t-key="opt.id">
@@ -782,8 +795,23 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                         </select>
                     </div>
                     <div class="col-md-6 form-group mb-3">
-                        <label class="font-weight-bold small text-muted">Monto total para el año en curso</label>
-                        <input type="number" step="0.01" class="form-control custom-input" t-model="state.values.total_amount_current_year" placeholder="0.00" />
+                        <label class="font-weight-bold small text-muted">Monto total ($ USD)</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold text-success">$</span>
+                            </div>
+                            <input type="number" step="0.01" class="form-control custom-input" t-model="state.values.total_amount_current_year" placeholder="0.00" />
+                        </div>
+                        <div t-if="state.values.total_amount_current_year and parseFloat(state.values.total_amount_current_year) &gt; 0" class="mt-2 p-2 bg-light rounded border text-muted small">
+                            <i class="fa fa-calculator text-primary mr-1"></i>
+                            <strong>Contravalor estimado: </strong>
+                            <span class="text-success font-weight-bold ml-1">
+                                Bs. <t t-esc="formatVesAmount(state.values.total_amount_current_year)"/>
+                            </span>
+                            <span class="text-muted ml-1" style="font-size: 0.85em;">
+                                (Tasa BCV: <t t-esc="parseFloat(state.values.exchange_rate || state.current_bcv_rate || 1).toFixed(2)"/> Bs/$)
+                            </span>
+                        </div>
                     </div>
                 </div>
 
@@ -1142,10 +1170,25 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
                             <!-- Computed Sum Table -->
                             <t t-if="field.type === 'computed_sum_table'">
-                                <input type="text" class="form-control custom-input font-weight-bold text-success"
-                                       t-att-id="'field_' + field.id"
-                                       disabled="1"
-                                       t-att-value="getTableVerticalSum(field)" />
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold text-success">$</span>
+                                    </div>
+                                    <input type="text" class="form-control custom-input font-weight-bold text-success"
+                                           t-att-id="'field_' + field.id"
+                                           disabled="1"
+                                           t-att-value="getTableVerticalSum(field)" />
+                                </div>
+                                <div t-if="state.currentRate &gt; 0 and parseNumber(getTableVerticalSum(field)) &gt; 0" class="mt-2 p-2 bg-light rounded border small">
+                                    <i class="fa fa-calculator text-primary mr-1"></i>
+                                    <strong>Contravalor estimado: </strong>
+                                    <span class="text-success font-weight-bold ml-1">
+                                        Bs. <t t-esc="(parseNumber(getTableVerticalSum(field)) * state.currentRate).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})"/>
+                                    </span>
+                                    <span class="text-muted ml-1" style="font-size: 0.85em;">
+                                        (Tasa BCV: <t t-esc="state.currentRate.toFixed(2)"/> Bs/$)
+                                    </span>
+                                </div>
                             </t>
 
                             <!-- Selection -->

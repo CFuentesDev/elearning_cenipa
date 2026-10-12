@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Árbol / Lista -->
+    <record id="view_cenipa_exchange_rate_tree" model="ir.ui.view">
+        <field name="name">cenipa.exchange.rate.tree</field>
+        <field name="model">cenipa.exchange.rate</field>
+        <field name="arch" type="xml">
+            <tree string="Tasas de Cambio Oficiales" decoration-muted="not active">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="rate" widget="float" digits="[12, 4]"/>
+                <field name="source"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="view_cenipa_exchange_rate_form" model="ir.ui.view">
+        <field name="name">cenipa.exchange.rate.form</field>
+        <field name="model">cenipa.exchange.rate</field>
+        <field name="arch" type="xml">
+            <form string="Tasa de Cambio Oficial (BCV)">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Ej. Tasa BCV 12/10/2026"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="rate" widget="float" digits="[12, 4]"/>
+                        </group>
+                        <group>
+                            <field name="source"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Búsqueda -->
+    <record id="view_cenipa_exchange_rate_search" model="ir.ui.view">
+        <field name="name">cenipa.exchange.rate.search</field>
+        <field name="model">cenipa.exchange.rate</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Tasas">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="source"/>
+                <filter string="Archivados" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Fecha" name="group_by_date" domain="[]" context="{'group_by': 'date'}"/>
+                    <filter string="Origen" name="group_by_source" domain="[]" context="{'group_by': 'source'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción de Ventana -->
+    <record id="action_cenipa_exchange_rate" model="ir.actions.act_window">
+        <field name="name">Tasas de Cambio (BCV)</field>
+        <field name="res_model">cenipa.exchange.rate</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_cenipa_exchange_rate_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registre la tasa oficial de cambio del día (Bs. / USD).
+            </p>
+            <p>
+                Los proyectos calcularán automáticamente el costo en Bolívares (VES) utilizando la tasa correspondiente a su fecha.
+            </p>
+        </field>
+    </record>
+
+    <!-- Elemento de Menú -->
+    <menuitem id="menu_cenipa_exchange_rate"
+              name="Tasas de Cambio (BCV)"
+              parent="menu_gestion_participantes_root"
+              action="action_cenipa_exchange_rate"
+              sequence="40"
+              groups="custom_quiz_elearning.group_gestion_participantes_admin,website_slides.group_website_slides_manager"/>
+</odoo>

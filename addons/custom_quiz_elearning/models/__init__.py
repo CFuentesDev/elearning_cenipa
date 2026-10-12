@@ -10,3 +10,4 @@ from . import res_partner
 from . import slide_project_catalogs
 from . import slide_project_form
 from . import student_document
+from . import cenipa_exchange_rate

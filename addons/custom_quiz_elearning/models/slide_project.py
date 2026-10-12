@@ -50,8 +50,31 @@ class SlideProject(models.Model):
         ('comunal', 'Comunal'),
         ('mixto', 'Mixto')
     ], string='Fuentes de Financiamiento')
-    currency_id = fields.Many2one('res.currency', string='Moneda', default=lambda self: self.env.company.currency_id)
-    total_amount_current_year = fields.Monetary(string='Monto total', currency_field='currency_id')
+    currency_id = fields.Many2one(
+        'res.currency', 
+        string='Moneda', 
+        default=lambda self: self.env.ref('base.USD', raise_if_not_found=False) or self.env.company.currency_id
+    )
+    total_amount_current_year = fields.Monetary(string='Monto total ($ USD)', currency_field='currency_id')
+    exchange_rate = fields.Float(
+        string='Tasa de Cambio (Bs/USD)', 
+        digits=(12, 4), 
+        compute='_compute_exchange_rate', 
+        store=True, 
+        readonly=False,
+        help="Tasa oficial aplicada para convertir el costo a Bolívares (VES)."
+    )
+    ves_currency_id = fields.Many2one(
+        'res.currency', 
+        string='Moneda Bs.', 
+        compute='_compute_ves_currency'
+    )
+    total_amount_ves = fields.Monetary(
+        string='Monto total en Bolívares (Bs.)', 
+        currency_field='ves_currency_id', 
+        compute='_compute_total_amount_ves', 
+        store=True
+    )
     
     coordinator_id = fields.Many2one('res.partner', string='Responsable Tutor')
     coordinator_vat = fields.Char(related='coordinator_id.vat', string='Cédula', readonly=True)
@@ -117,6 +140,37 @@ class SlideProject(models.Model):
         'project_id', 
         string='Entregables'
     )
+
+    def _compute_ves_currency(self):
+        ves = self.env.ref('base.VES', raise_if_not_found=False)
+        if not ves:
+            ves = self.env['res.currency'].search([('name', '=', 'VES')], limit=1)
+        for rec in self:
+            rec.ves_currency_id = ves or self.env.company.currency_id
+
+    @api.depends('start_date')
+    def _compute_exchange_rate(self):
+        for rec in self:
+            if not rec.exchange_rate or rec.exchange_rate <= 0:
+                target_date = rec.start_date or fields.Date.context_today(rec)
+                rec.exchange_rate = self.env['cenipa.exchange.rate'].get_rate_for_date(target_date)
+
+    @api.depends('total_amount_current_year', 'exchange_rate')
+    def _compute_total_amount_ves(self):
+        for rec in self:
+            rate = rec.exchange_rate or 1.0
+            rec.total_amount_ves = (rec.total_amount_current_year or 0.0) * rate
+
+    def _auto_init(self):
+        res = super()._auto_init()
+        try:
+            self._cr.execute("UPDATE res_currency SET active = true WHERE name IN ('USD', 'VES');")
+            usd = self.env.ref('base.USD', raise_if_not_found=False)
+            if usd:
+                self._cr.execute("UPDATE slide_project SET currency_id = %s WHERE currency_id IS NULL;", (usd.id,))
+        except Exception:
+            pass
+        return res
 
     @api.constrains('participant_ids')
     def _check_participants_unique_project(self):

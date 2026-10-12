@@ -11,6 +11,10 @@
                 <field name="state_id" string="Estado del Proyecto"/>
                 <field name="leader_state_id" string="Estado del Líder" optional="hide"/>
                 <field name="phase_id" widget="badge"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="total_amount_current_year" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show" string="Monto ($ USD)"/>
+                <field name="ves_currency_id" invisible="1"/>
+                <field name="total_amount_ves" widget="monetary" options="{'currency_field': 'ves_currency_id'}" optional="show" string="Total (Bs.)"/>
                 <field name="tutor_ids" widget="many2many_tags" optional="show"/>
             </tree>
         </field>
@@ -51,8 +55,11 @@
                     <group>
                         <group string="Presupuesto">
                             <field name="funding_source"/>
-                            <field name="currency_id" invisible="1"/>
+                            <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="total_amount_current_year" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="exchange_rate" widget="float" digits="[12, 4]"/>
+                            <field name="ves_currency_id" invisible="1"/>
+                            <field name="total_amount_ves" widget="monetary" options="{'currency_field': 'ves_currency_id'}" readonly="1"/>
                         </group>
                         <group string="Plan de la Patria (7T)">
                             <field name="transformation_id"/>
