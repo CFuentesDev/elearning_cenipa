@@ -2,6 +2,11 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-11] Auto-Detección y Cómputo Obligatorio para 'Fecha de la Última Data'
+* Implementado `_auto_init` en `slide.project.form.field` para forzar `is_computed = True` y `compute_logic = 'last_project_update'` en todas las definiciones de campo existentes en PostgreSQL asociadas a "Fecha de la Última Data".
+* En `project_form_controller.py` (`get_form_schema`), se detecta automáticamente por nombre el campo y se persiste como computado en BD para que el frontend OWL lo bloquee (`disabled`) e inyecte el distintivo "Auto (Última Carga)".
+* En `_compute_value_date` se agregó fallback por coincidencia de nombre para garantizar que siempre calcule la fecha más reciente de carga de información del proyecto sin depender del estado previo de la BD.
+
 ## [2026-10-11] Corrección de Error 500 en Vistas QWeb (Remover hasattr en safe_eval)
 * Solucionado el fallo HTTP 500 interceptado por Nginx (`No se pudo completar la solicitud`) al acceder a cursos o al perfil de estudiante.
 * Causa raíz: En el entorno de evaluación segura de QWeb de Odoo 15 (`safe_eval`), la función built-in `hasattr()` no está disponible en `_BUILTINS` y resuelve como `None`, provocando `TypeError: 'NoneType' object is not callable`.

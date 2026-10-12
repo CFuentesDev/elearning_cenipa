@@ -1105,7 +1105,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                     <input type="date" class="form-control custom-input"
                                            t-att-id="'field_' + field.id"
                                            t-att-required="field.required ? 'required' : undefined"
-                                           t-att-disabled="state.isReadonly or field.is_computed"
+                                           t-att-disabled="state.isReadonly || field.is_computed"
                                            t-att-value="state.values[field.id] !== undefined ? state.values[field.id] : ''"
                                            t-on-input="(ev) => this.onSimpleFieldChange(ev, field.id)" />
                                     <t t-if="field.is_computed">

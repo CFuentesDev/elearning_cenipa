@@ -54,6 +54,17 @@ class SlideProjectFormField(models.Model):
     option_ids = fields.One2many('slide.project.form.field.option', 'field_id', string='Opciones (Lista)')
     column_ids = fields.One2many('slide.project.form.composite.column', 'field_id', string='Columnas (Tabla Compuesta)')
 
+    @api.model
+    def _auto_init(self):
+        res = super()._auto_init()
+        self.env.cr.execute("""
+            UPDATE slide_project_form_field 
+            SET is_computed = TRUE, compute_logic = 'last_project_update' 
+            WHERE (name ILIKE '%Fecha de la %ltima Data%' OR name ILIKE '%Fecha de la %ltima%')
+              AND (is_computed IS NOT TRUE OR compute_logic IS NULL OR compute_logic != 'last_project_update');
+        """)
+        return res
+
 class SlideProjectFormFieldOption(models.Model):
     _name = 'slide.project.form.field.option'
     _description = 'Opción de Campo Desplegable'
@@ -137,7 +148,13 @@ class SlideProjectFormValue(models.Model):
     )
     def _compute_value_date(self):
         for rec in self:
-            if rec.field_id.field_type == 'date' and rec.field_id.is_computed and rec.field_id.compute_logic in ('last_project_update', 'last_biometric_sample'):
+            is_auto_field = (
+                rec.field_id.field_type == 'date' and (
+                    (rec.field_id.is_computed and rec.field_id.compute_logic in ('last_project_update', 'last_biometric_sample')) or
+                    ('última data' in (rec.field_id.name or '').lower() or 'ultima data' in (rec.field_id.name or '').lower())
+                )
+            )
+            if is_auto_field:
                 latest_dt = False
                 if rec.project_id:
                     dates = []

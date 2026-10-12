@@ -214,13 +214,24 @@ class ProjectFormController(http.Controller):
         # Track which fields to fetch values for (current phase + correlative sources)
         fetch_field_ids = list(fields.ids)
         for field in fields:
+            is_comp = bool(getattr(field, 'is_computed', False))
+            comp_log = getattr(field, 'compute_logic', False)
+            if 'última data' in (field.name or '').lower() or 'ultima data' in (field.name or '').lower():
+                is_comp = True
+                comp_log = 'last_project_update'
+                if not field.is_computed or field.compute_logic != 'last_project_update':
+                    try:
+                        field.sudo().write({'is_computed': True, 'compute_logic': 'last_project_update'})
+                    except Exception:
+                        pass
+
             field_data = {
                 'id': field.id,
                 'name': field.name,
                 'type': field.field_type,
                 'required': field.required,
-                'is_computed': getattr(field, 'is_computed', False),
-                'compute_logic': getattr(field, 'compute_logic', False),
+                'is_computed': is_comp,
+                'compute_logic': comp_log,
                 'sequence': field.sequence,
                 'tab': field.tab_name or 'General',
                 'single_row': field.single_row,
@@ -367,16 +378,24 @@ class ProjectFormController(http.Controller):
 
         for f in fields:
             if f.field_type != 'composite':
-                if f.id not in values or not values[f.id]:
-                    if getattr(f, 'is_computed', False):
+                is_comp_f = bool(getattr(f, 'is_computed', False)) or ('última data' in (f.name or '').lower() or 'ultima data' in (f.name or '').lower())
+                if is_comp_f and f.field_type == 'date':
+                    val_record = existing_values.filtered(lambda v: v.field_id.id == f.id)
+                    if not val_record:
+                        val_record = request.env['slide.project.form.value'].sudo().create({
+                            'project_id': project.id,
+                            'field_id': f.id
+                        })
+                    val_record._compute_value_date()
+                    values[f.id] = str(val_record[:1].value_date) if val_record[:1].value_date else str(fields.Date.context_today(project))
+                elif f.id not in values or not values[f.id]:
+                    if is_comp_f:
                         val_record = existing_values.filtered(lambda v: v.field_id.id == f.id)
                         if not val_record:
                             val_record = request.env['slide.project.form.value'].sudo().create({
                                 'project_id': project.id,
                                 'field_id': f.id
                             })
-                        if f.field_type == 'date':
-                            values[f.id] = str(val_record[:1].value_date) if val_record[:1].value_date else ''
                     elif f.id not in values:
                         if f.field_type in ('integer', 'float'):
                             values[f.id] = 0
