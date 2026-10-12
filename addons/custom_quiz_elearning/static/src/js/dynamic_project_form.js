@@ -541,6 +541,24 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             return sum.toFixed(2);
         }
 
+        hasValidTableSum(field) {
+            return (this.state.currentRate || 0) > 0 && this.parseNumber(this.getTableVerticalSum(field)) > 0;
+        }
+
+        formatVesTableSum(field) {
+            const sum = this.parseNumber(this.getTableVerticalSum(field));
+            const rate = this.state.currentRate || 1.0;
+            return (sum * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        getFormattedCurrentRate() {
+            return (this.state.currentRate || 1.0).toFixed(2);
+        }
+
+        parseFloat(val) {
+            return this.parseNumber(val);
+        }
+
         hasNumericColumn(field) {
             if (!field || !field.columns) return false;
             return field.columns.some(c => ['float', 'integer', 'computed_sum_horizontal', 'computed_multiply'].includes(c.type));
@@ -718,10 +736,27 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             return found ? found.name : '';
         }
 
+        hasValidAmount(amount) {
+            if (amount === undefined || amount === null || amount === '') return false;
+            const val = parseFloat(String(amount).replace(',', '.').trim());
+            return !isNaN(val) && val > 0;
+        }
+
         formatVesAmount(amount) {
-            const num = parseFloat(amount) || 0;
+            const num = parseFloat(String(amount).replace(',', '.').trim()) || 0;
             const rate = parseFloat(this.state.values.exchange_rate || this.state.current_bcv_rate) || 1.0;
             return (num * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        getFormattedRate() {
+            const rate = parseFloat(this.state.values.exchange_rate || this.state.current_bcv_rate) || 1.0;
+            return rate.toFixed(2);
+        }
+
+        parseFloat(val) {
+            if (val === undefined || val === null || val === '') return 0;
+            const num = parseFloat(String(val).replace(',', '.').trim());
+            return isNaN(num) ? 0 : num;
         }
 
         async submitNativeData() {
@@ -802,14 +837,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                             </div>
                             <input type="number" step="0.01" class="form-control custom-input" t-model="state.values.total_amount_current_year" placeholder="0.00" />
                         </div>
-                        <div t-if="state.values.total_amount_current_year and parseFloat(state.values.total_amount_current_year) &gt; 0" class="mt-2 p-2 bg-light rounded border text-muted small">
+                        <div t-if="hasValidAmount(state.values.total_amount_current_year)" class="mt-2 p-2 bg-light rounded border text-muted small">
                             <i class="fa fa-calculator text-primary mr-1"></i>
                             <strong>Contravalor estimado: </strong>
                             <span class="text-success font-weight-bold ml-1">
                                 Bs. <t t-esc="formatVesAmount(state.values.total_amount_current_year)"/>
                             </span>
                             <span class="text-muted ml-1" style="font-size: 0.85em;">
-                                (Tasa BCV: <t t-esc="parseFloat(state.values.exchange_rate || state.current_bcv_rate || 1).toFixed(2)"/> Bs/$)
+                                (Tasa BCV: <t t-esc="getFormattedRate()"/> Bs/$)
                             </span>
                         </div>
                     </div>
@@ -1179,14 +1214,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                            disabled="1"
                                            t-att-value="getTableVerticalSum(field)" />
                                 </div>
-                                <div t-if="state.currentRate &gt; 0 and parseNumber(getTableVerticalSum(field)) &gt; 0" class="mt-2 p-2 bg-light rounded border small">
+                                <div t-if="hasValidTableSum(field)" class="mt-2 p-2 bg-light rounded border small">
                                     <i class="fa fa-calculator text-primary mr-1"></i>
                                     <strong>Contravalor estimado: </strong>
                                     <span class="text-success font-weight-bold ml-1">
-                                        Bs. <t t-esc="(parseNumber(getTableVerticalSum(field)) * state.currentRate).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})"/>
+                                        Bs. <t t-esc="formatVesTableSum(field)"/>
                                     </span>
                                     <span class="text-muted ml-1" style="font-size: 0.85em;">
-                                        (Tasa BCV: <t t-esc="state.currentRate.toFixed(2)"/> Bs/$)
+                                        (Tasa BCV: <t t-esc="getFormattedCurrentRate()"/> Bs/$)
                                     </span>
                                 </div>
                             </t>
