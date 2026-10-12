@@ -35,6 +35,27 @@ class CenipaStudentDocument(models.Model):
     file_name = fields.Char(related='attachment_id.name', string='Nombre del Archivo', readonly=True)
     file_size = fields.Integer(related='attachment_id.file_size', string='Tamaño (Bytes)', readonly=True)
     
+    partner_state_id = fields.Many2one(
+        'res.country.state',
+        string='Estado / Región',
+        related='partner_id.state_id',
+        store=True,
+        index=True
+    )
+    partner_vat = fields.Char(
+        string='Cédula / Identificación',
+        compute='_compute_partner_vat',
+        store=True,
+        index=True
+    )
+    channel_ids = fields.Many2many(
+        'slide.channel',
+        string='Cursos Inscritos',
+        compute='_compute_channel_ids',
+        search='_search_channel_ids',
+        readonly=True
+    )
+    
     upload_date = fields.Datetime(string='Fecha de Carga', default=fields.Datetime.now, readonly=True)
     state = fields.Selection([
         ('pending', 'En Revisión'),
@@ -45,6 +66,25 @@ class CenipaStudentDocument(models.Model):
     rejection_reason = fields.Text(string='Motivo de Rechazo / Observación', tracking=True)
     reviewed_by = fields.Many2one('res.users', string='Revisado por', readonly=True)
     review_date = fields.Datetime(string='Fecha de Revisión', readonly=True)
+
+    @api.depends('partner_id.cenipa_id_card', 'partner_id.vat')
+    def _compute_partner_vat(self):
+        for rec in self:
+            rec.partner_vat = rec.partner_id.cenipa_id_card or rec.partner_id.vat or ''
+
+    @api.depends('partner_id')
+    def _compute_channel_ids(self):
+        for rec in self:
+            if rec.partner_id:
+                rec.channel_ids = self.env['slide.channel.partner'].sudo().search([
+                    ('partner_id', '=', rec.partner_id.id)
+                ]).mapped('channel_id')
+            else:
+                rec.channel_ids = False
+
+    def _search_channel_ids(self, operator, value):
+        channel_partners = self.env['slide.channel.partner'].sudo().search([('channel_id', operator, value)])
+        return [('partner_id', 'in', channel_partners.mapped('partner_id').ids)]
 
     def action_approve(self):
         for rec in self:
@@ -91,5 +131,25 @@ class CenipaStudentDocument(models.Model):
         return {
             'type': 'ir.actions.act_url',
             'url': f'/web/content/{self.attachment_id.id}?download=true',
+            'target': 'self',
+        }
+
+    def action_download_student_dossier(self):
+        """Descarga el expediente completo (ZIP) del estudiante de este documento."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/student_documents/download_dossier?partner_ids={self.partner_id.id}',
+            'target': 'self',
+        }
+
+    def action_download_selected_dossiers(self):
+        """Acción masiva para descargar el ZIP de los documentos seleccionados."""
+        if not self:
+            raise exceptions.UserError(_("No hay registros seleccionados para descargar."))
+        doc_ids_str = ','.join(str(d.id) for d in self)
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/student_documents/download_dossier?doc_ids={doc_ids_str}',
             'target': 'self',
         }

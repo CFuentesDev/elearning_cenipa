@@ -2,6 +2,33 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-12] Explorador de Expedientes Estudiantiles y Descarga Jerárquica en ZIP por Estado, Estudiante y Curso
+* **Modelo y Relaciones:**
+  - En `cenipa.student.document` se integraron los campos `partner_state_id` (relacionado y almacenado), `partner_vat` (cédula con fallback a vat) y `channel_ids` (cursos del participante computados vía `slide.channel.partner` con función de búsqueda dedicada).
+  - En `slide.channel` se implementó el cómputo `student_document_count`, la acción `action_view_student_dossiers` y la acción `action_download_channel_dossiers`.
+  - En `slide.channel.partner` y `res.partner` se añadieron las acciones de descarga individual y múltiple de expedientes digitales (`action_download_partner_dossier`, `action_download_selected_partners_dossiers`, `action_download_student_dossier`).
+* **Controlador y Generador ZIP (`student_dossier_controller.py`):**
+  - Implementado el endpoint `/web/student_documents/download_dossier` con control de acceso por roles (administradores y revisores de eLearning vs participantes de portal).
+  - Empaquetado en memoria (streaming con `zipfile` y `io.BytesIO`) preservando la jerarquía solicitada:
+    - Expediente individual: `Expediente_[Cedula]_[Nombre]/[Tipo_Documento].[ext]`
+    - Expediente por curso: `Expedientes_[Curso]/[Estado]/[Cedula] - [Nombre]/[Tipo_Documento].[ext]`
+    - Expediente libre/masivo: `Expedientes_CENIPA/[Estado]/[Cedula] - [Nombre]/[Tipo_Documento].[ext]`
+  - Sanitización estricta de nombres de carpetas y ficheros contra caracteres ilegales en sistemas de archivos.
+* **Vistas de Odoo Backend:**
+  - En `student_document_views.xml`: Incorporado `<searchpanel>` en la vista de búsqueda con filtros jerárquicos por Cursos (`channel_ids`), Estados (`partner_state_id`), Tipo de Recaudo (`document_type_id`) y Estatus (`state`).
+  - Creada la acción y menú "Explorador de Expedientes" con agrupación predeterminada `Estado / Estudiante`.
+  - Registrada la acción de servidor masiva "Descargar Expedientes Seleccionados (ZIP)" en el menú Acción de la vista lista.
+  - En `slide_slide_views.xml`: Añadido Smart Button de Expedientes con contador de recaudos y botón de descarga de todos los expedientes del curso.
+  - En `gestion_participantes_cursos.xml`: Integrada la pestaña "📂 Expediente Digital" en la ficha del participante y acción masiva para descargar expedientes seleccionados de los inscritos.
+* **Pruebas Automatizadas:**
+  - Creada suite `test_student_dossier.py` verificando campos relacionales, conteo por cursos, generación de endpoints y ensamblaje de la jerarquía ZIP. Cobertura ejecutada con éxito.
+
+## [2026-10-12] Estandarización Presupuestaria en USD ($) y Cómputo Automático de Tasa BCV
+* Creado el modelo `cenipa.exchange.rate` con histórico de tasas cambiarias oficiales, cálculo por fecha más cercana y restricción de administración exclusiva para administradores (`base.group_system`).
+* En `slide.project`, estandarizado el campo `total_amount_current_year` a USD ($) con cómputo automático de contravalor en Bolívares (`total_amount_ves`).
+* En `dynamic_project_form.js` se encapsularon métodos auxiliares en el componente OWL resolviendo el error `TypeError: scope.parseFloat is not a function`.
+* En `project_form_controller.py` se corrigió el shadowing de `fields` preservando `fields.Date.context_today()`.
+
 ## [2026-10-11] Auto-Detección y Cómputo Obligatorio para 'Fecha de la Última Data'
 * Implementado `_auto_init` en `slide.project.form.field` para forzar `is_computed = True` y `compute_logic = 'last_project_update'` en todas las definiciones de campo existentes en PostgreSQL asociadas a "Fecha de la Última Data".
 * En `project_form_controller.py` (`get_form_schema`), se detecta automáticamente por nombre el campo y se persiste como computado en BD para que el frontend OWL lo bloquee (`disabled`) e inyecte el distintivo "Auto (Última Carga)".

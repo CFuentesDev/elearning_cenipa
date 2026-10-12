@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, exceptions, _
 
 
 class SlideSlidePartnerCustom(models.Model):
@@ -57,6 +57,33 @@ class SlideChannelPartnerCustom(models.Model):
         compute='_compute_academic_record_ids',
         string='Registro Académico',
     )
+    student_document_ids = fields.One2many(
+        related='partner_id.cenipa_student_document_ids',
+        string='Recaudos del Estudiante',
+        readonly=True
+    )
+
+    def action_download_partner_dossier(self):
+        """Descarga el expediente ZIP del participante."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/student_documents/download_dossier?partner_ids={self.partner_id.id}&channel_id={self.channel_id.id}',
+            'target': 'self',
+        }
+
+    def action_download_selected_partners_dossiers(self):
+        """Descarga los expedientes ZIP de los participantes seleccionados."""
+        if not self:
+            raise exceptions.UserError(_("No hay participantes seleccionados para descargar."))
+        partner_ids = ','.join(str(p.partner_id.id) for p in self if p.partner_id)
+        channel_ids = self.mapped('channel_id')
+        channel_param = f'&channel_id={channel_ids[0].id}' if len(channel_ids) == 1 else ''
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/student_documents/download_dossier?partner_ids={partner_ids}{channel_param}',
+            'target': 'self',
+        }
 
     def _compute_academic_record_ids(self):
         if not self:
