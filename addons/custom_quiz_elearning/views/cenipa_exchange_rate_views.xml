@@ -83,5 +83,5 @@
               parent="menu_gestion_participantes_root"
               action="action_cenipa_exchange_rate"
               sequence="40"
-              groups="custom_quiz_elearning.group_gestion_participantes_admin,website_slides.group_website_slides_manager"/>
+              groups="base.group_system"/>
 </odoo>

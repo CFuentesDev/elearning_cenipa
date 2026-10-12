@@ -57,7 +57,7 @@
                             <field name="funding_source"/>
                             <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="total_amount_current_year" widget="monetary" options="{'currency_field': 'currency_id'}"/>
-                            <field name="exchange_rate" widget="float" digits="[12, 4]"/>
+                            <field name="exchange_rate" widget="float" digits="[12, 4]" readonly="1"/>
                             <field name="ves_currency_id" invisible="1"/>
                             <field name="total_amount_ves" widget="monetary" options="{'currency_field': 'ves_currency_id'}" readonly="1"/>
                         </group>
