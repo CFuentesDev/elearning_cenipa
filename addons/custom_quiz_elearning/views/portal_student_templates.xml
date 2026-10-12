@@ -519,7 +519,7 @@
                             </div>
 
                             <t t-if="is_gate or not partner.is_student_profile_completed">
-                                <t t-set="missing_fields" t-value="missing_profile_fields or (partner.get_missing_student_profile_fields() if hasattr(partner, 'get_missing_student_profile_fields') else [])"/>
+                                <t t-set="missing_fields" t-value="missing_profile_fields if missing_profile_fields is not None else partner.get_missing_student_profile_fields()"/>
                                 <div class="alert alert-warning cenipa-gate-alert mb-4 p-3 shadow-sm rounded border-0" style="background-color: #fffbeb; border-left: 6px solid #f59e0b !important; border-radius: 14px;">
                                     <div class="d-flex align-items-center">
                                         <div class="rounded-circle bg-warning bg-opacity-25 p-2 me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; min-width: 46px;">

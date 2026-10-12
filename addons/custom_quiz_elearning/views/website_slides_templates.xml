@@ -96,8 +96,8 @@
                     </div>
 
                     <!-- Aviso de Ficha Pendiente si el usuario no la ha completado -->
-                    <t t-if="env.user and not env.user._is_public() and not env.user.has_group('base.group_user') and hasattr(env.user.partner_id, 'is_student_profile_completed') and not env.user.partner_id.is_student_profile_completed">
-                        <t t-set="sidebar_missing" t-value="env.user.partner_id.get_missing_student_profile_fields() if hasattr(env.user.partner_id, 'get_missing_student_profile_fields') else []"/>
+                    <t t-if="env.user and not env.user._is_public() and not env.user.has_group('base.group_user') and not env.user.partner_id.is_student_profile_completed">
+                        <t t-set="sidebar_missing" t-value="env.user.partner_id.get_missing_student_profile_fields()"/>
                         <div class="alert alert-warning p-2.5 mb-3 text-start shadow-sm" style="border-radius: 12px; font-size: 0.82rem; background-color: #fffbeb; border: 1px solid #fde68a;">
                             <div class="d-flex align-items-center mb-1">
                                 <i class="fa fa-exclamation-circle text-warning me-1" style="font-size: 1rem;"/>
