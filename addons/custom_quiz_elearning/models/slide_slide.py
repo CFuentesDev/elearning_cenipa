@@ -96,6 +96,13 @@ class SlideChannel(models.Model):
 
     def action_download_channel_dossiers(self):
         self.ensure_one()
+        partner_ids = self.channel_partner_ids.mapped('partner_id').ids
+        docs = self.env['cenipa.student.document'].search([
+            ('partner_id', 'in', partner_ids),
+            ('attachment_id', '!=', False)
+        ]).filtered(lambda d: d.attachment_id and d.attachment_id.datas)
+        if not docs:
+            raise exceptions.UserError(_("El curso '%s' no tiene documentos con archivos disponibles para descargar.") % self.name)
         return {
             'type': 'ir.actions.act_url',
             'url': f'/web/student_documents/download_dossier?channel_id={self.id}',

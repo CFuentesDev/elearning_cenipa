@@ -71,7 +71,36 @@ class StudentDossierController(http.Controller):
             ]).filtered(lambda d: d.attachment_id and d.attachment_id.datas)
 
         if not docs:
-            raise UserError(_("No se encontraron documentos adjuntos para descargar en la selección especificada."))
+            return request.make_response(
+                """<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Aviso - Expedientes Estudiantiles</title>
+    <link rel="stylesheet" href="/web/static/lib/bootstrap/css/bootstrap.css">
+    <style>
+        body { background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; }
+        .card { max-width: 480px; width: 90%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <div class="card p-4 text-center bg-white">
+        <div class="text-warning mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-exclamation-triangle" viewBox="0 0 16 16">
+                <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06c-.033-.059-.034-.123.002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/>
+                <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/>
+            </svg>
+        </div>
+        <h4 class="card-title text-dark">Sin Archivos Disponibles</h4>
+        <p class="text-muted mt-2">No se encontraron documentos adjuntos físicos para descargar en la selección especificada.</p>
+        <div class="mt-3">
+            <button onclick="window.history.back();" class="btn btn-primary px-4">Volver</button>
+        </div>
+    </div>
+</body>
+</html>""",
+                headers=[('Content-Type', 'text/html; charset=utf-8')]
+            )
 
         # Construcción del archivo ZIP en memoria
         zip_buffer = io.BytesIO()

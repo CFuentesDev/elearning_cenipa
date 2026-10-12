@@ -137,6 +137,9 @@ class CenipaStudentDocument(models.Model):
     def action_download_student_dossier(self):
         """Descarga el expediente completo (ZIP) del estudiante de este documento."""
         self.ensure_one()
+        docs = self.partner_id.student_document_ids.filtered(lambda d: d.attachment_id and d.attachment_id.datas)
+        if not docs:
+            raise exceptions.UserError(_("El estudiante %s no tiene archivos adjuntos disponibles para descargar en su expediente.") % self.partner_id.name)
         return {
             'type': 'ir.actions.act_url',
             'url': f'/web/student_documents/download_dossier?partner_ids={self.partner_id.id}',
@@ -147,7 +150,10 @@ class CenipaStudentDocument(models.Model):
         """Acción masiva para descargar el ZIP de los documentos seleccionados."""
         if not self:
             raise exceptions.UserError(_("No hay registros seleccionados para descargar."))
-        doc_ids_str = ','.join(str(d.id) for d in self)
+        valid_docs = self.filtered(lambda d: d.attachment_id and d.attachment_id.datas)
+        if not valid_docs:
+            raise exceptions.UserError(_("Los documentos seleccionados no contienen archivos adjuntos disponibles para descargar en este momento."))
+        doc_ids_str = ','.join(str(d.id) for d in valid_docs)
         return {
             'type': 'ir.actions.act_url',
             'url': f'/web/student_documents/download_dossier?doc_ids={doc_ids_str}',
