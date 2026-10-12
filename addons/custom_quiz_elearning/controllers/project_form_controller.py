@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import http
+from odoo import http, fields
 from odoo.http import request
 import json
 import math
@@ -206,7 +206,7 @@ class ProjectFormController(http.Controller):
             else:
                 return {'error': 'No hay fase activa para este proyecto'}
 
-        fields = request.env['slide.project.form.field'].sudo().search([
+        phase_fields = request.env['slide.project.form.field'].sudo().search([
             ('template_id', '=', template.id),
             ('phase_id', '=', phase.id)
         ])
@@ -214,8 +214,8 @@ class ProjectFormController(http.Controller):
         schema = []
         
         # Track which fields to fetch values for (current phase + correlative sources)
-        fetch_field_ids = list(fields.ids)
-        for field in fields:
+        fetch_field_ids = list(phase_fields.ids)
+        for field in phase_fields:
             is_comp = bool(getattr(field, 'is_computed', False))
             comp_log = getattr(field, 'compute_logic', False)
             if 'última data' in (field.name or '').lower() or 'ultima data' in (field.name or '').lower():
@@ -382,7 +382,7 @@ class ProjectFormController(http.Controller):
                 'tutor_comment': val.tutor_comment or ''
             }
 
-        for f in fields:
+        for f in phase_fields:
             if f.field_type != 'composite':
                 is_comp_f = bool(getattr(f, 'is_computed', False)) or ('última data' in (f.name or '').lower() or 'ultima data' in (f.name or '').lower())
                 if is_comp_f and f.field_type == 'date':
