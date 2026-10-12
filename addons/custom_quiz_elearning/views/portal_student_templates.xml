@@ -456,11 +456,11 @@
                             <div class="d-flex flex-wrap justify-content-center justify-content-md-start">
                                 <div class="cenipa-stat-chip">
                                     <i class="fa fa-book me-2" style="color: #00b4d8;"/>
-                                    <span><b><t t-esc="len(channel_partners)"/></b> Cursos</span>
+                                    <span><b><t t-esc="len(channel_partners or [])"/></b> Cursos</span>
                                 </div>
                                 <div class="cenipa-stat-chip">
                                     <i class="fa fa-file-text me-2" style="color: #0284c7;"/>
-                                    <span><b><t t-esc="len(student_docs)"/></b> Recaudos</span>
+                                    <span><b><t t-esc="len(student_docs or [])"/></b> Recaudos</span>
                                 </div>
                                 <div class="cenipa-stat-chip" style="background: #f0fdf4; border-color: #bbf7d0;">
                                     <i class="fa fa-check-circle me-2" style="color: #10b981;"/>
@@ -491,7 +491,7 @@
                     <li class="nav-item" role="presentation">
                         <button t-attf-class="nav-link #{'active' if active_tab == 'documents' else ''}" id="documents-tab" data-bs-toggle="pill" data-bs-target="#documents-content" type="button" role="tab">
                             <i class="fa fa-folder-open me-2"/> Recaudos y Documentos 
-                            <span class="badge rounded-pill bg-light text-dark ms-1"><t t-esc="len(student_docs)"/>/<t t-esc="len(doc_types)"/></span>
+                            <span class="badge rounded-pill bg-light text-dark ms-1"><t t-esc="len(student_docs or [])"/>/<t t-esc="len(doc_types or [])"/></span>
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -539,7 +539,7 @@
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-list-ul me-2" style="color: #b45309; font-size: 0.9rem;"/>
                                                 <span style="color: #92400e; font-weight: 800; font-size: 0.86rem; letter-spacing: 0.3px;">
-                                                    Campos pendientes por completar (<t t-esc="len(missing_fields)"/>):
+                                                    Campos pendientes por completar (<t t-esc="len(missing_fields or [])"/>):
                                                 </span>
                                             </div>
                                             <div class="d-flex flex-wrap gap-2">

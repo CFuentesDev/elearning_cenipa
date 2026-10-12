@@ -108,7 +108,7 @@
                             <t t-if="sidebar_missing">
                                 <div class="mt-2 pt-2 border-top border-warning border-opacity-25">
                                     <small class="d-block fw-bold mb-1" style="color: #92400e; font-size: 0.74rem;">
-                                        <i class="fa fa-list-ul me-1"/> Pendientes (<t t-esc="len(sidebar_missing)"/>):
+                                        <i class="fa fa-list-ul me-1"/> Pendientes (<t t-esc="len(sidebar_missing or [])"/>):
                                     </small>
                                     <div class="d-flex flex-wrap gap-1">
                                         <t t-foreach="sidebar_missing" t-as="sm">
@@ -121,7 +121,7 @@
                             </t>
 
                             <div class="mt-2 text-center">
-                                <a t-attf-href="'/my/student/profile?gate=1&amp;redirect=/slides/%s' % channel.id" class="btn btn-sm btn-warning w-100 rounded-pill font-weight-bold text-dark" style="font-size: 0.8rem;">
+                                <a t-attf-href="/my/student/profile?gate=1&amp;redirect=/slides/#{channel.id}" class="btn btn-sm btn-warning w-100 rounded-pill font-weight-bold text-dark" style="font-size: 0.8rem;">
                                     <i class="fa fa-id-card me-1"/> Completar Ficha Ahora
                                 </a>
                             </div>

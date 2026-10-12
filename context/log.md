@@ -5,8 +5,9 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 ## [2026-10-11] Corrección de Error 500 en Vistas QWeb (Remover hasattr en safe_eval)
 * Solucionado el fallo HTTP 500 interceptado por Nginx (`No se pudo completar la solicitud`) al acceder a cursos o al perfil de estudiante.
 * Causa raíz: En el entorno de evaluación segura de QWeb de Odoo 15 (`safe_eval`), la función built-in `hasattr()` no está disponible en `_BUILTINS` y resuelve como `None`, provocando `TypeError: 'NoneType' object is not callable`.
-* En `portal_student_templates.xml` se simplificó la asignación a `missing_profile_fields if missing_profile_fields is not None else partner.get_missing_student_profile_fields()`.
-* En `website_slides_templates.xml` se removieron las comprobaciones redundantes e inválidas de `hasattr`, evaluando directamente `not env.user.partner_id.is_student_profile_completed` y `env.user.partner_id.get_missing_student_profile_fields()`.
+* En `portal_student_templates.xml` se simplificó la asignación a `missing_profile_fields if missing_profile_fields is not None else partner.get_missing_student_profile_fields()` y se blindaron todas las llamadas a `len()` con `or []`.
+* En `website_slides_templates.xml` se removieron las comprobaciones redundantes e inválidas de `hasattr`, evaluando directamente `not env.user.partner_id.is_student_profile_completed`, blindando `len(sidebar_missing or [])` y corrigiendo el formateador `t-attf-href`.
+* Se documentó el comando de actualización en producción con `/entrypoint.sh` y `--no-http` para evitar errores de conexión a Postgres o conflicto de puertos (`Address already in use`).
 
 ## [2026-10-11] Corrección de Regla de Negocio: 'Fecha de la Última Data' Vinculada a Carga de Información
 * Corregida la especificación de `compute_logic` en `slide_project_form.py`: se desacopló de `hydro.biometric.sample` y se implementó `last_project_update`.
