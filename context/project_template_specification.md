@@ -178,11 +178,16 @@ graph TD
 
 ---
 
-## 5. Reporte Oficial Académico (Formato APA)
-El sistema incluye la acción de reporte QWeb-PDF `custom_quiz_elearning.action_report_slide_project` (`slide_project_report.xml`) que genera automáticamente el documento final con:
-- **Portada Formal:** Título del proyecto, ubicación regional, nombres de participantes y fecha de presentación.
-- **Ficha Institucional:** Cuadro resumen con metadatos del Plan de la Patria (7T), Comuna, Presupuesto y Tutor.
-- **Cuerpo del Proyecto:** Renderizado formateado de las 5 Fases, preguntas narrativas, respuestas estructuradas y tablas compuestas tabulares.
+## 5. Reporte Oficial Institucional y Académico
+El sistema incluye la acción de reporte QWeb-PDF `custom_quiz_elearning.action_report_slide_project` (`slide_project_report.xml`) adaptada al diseño oficial de la plantilla institucional (Proyecto Algas), generando automáticamente el documento final con:
+- **Cintillo Institucional en Encabezado:** Identidad oficial MPPESCA y CENIPA integrado de forma autónoma offline en base64 mediante `doc.get_cintillo_base64()`.
+- **Portada Formal:** Título del proyecto entre comillas tipográficas, ubicación regional, nombres de participantes y fecha de presentación con salto de página formal.
+- **Ficha Institucional Reestructurada:** Tablas formales de datos del equipo de coordinación (Líder, Tutor, C.I., Teléfono), desglose financiero en USD ($), tasa oficial BCV, contravalor en Bolívares (Bs.), localización territorial y comunal, y alineación jerárquica con el Plan de la Patria (7T).
+- **Barras Banner de Fase (Fases I a V):** Barras horizontales en verde pastel (`#E2F0D9`) con badges laterales en azul marino (`#1B4965`) reflejando el veredicto del evaluador (`Aprobado`, `Entregado`, `Requiere Modificación`, `Sin Empezar`).
+- **Tablas Compuestas con Semáforo y Paleta Institucional:**
+  - *Matriz FODA:* Encabezado azul marino `#1B4965` y celdas de *Tipo* coloreadas semánticamente (Fortaleza en verde, Oportunidad en azul, Debilidad en ocre y Amenaza en carmín).
+  - *Actividades, Acciones y Presupuesto:* Encabezados verde oliva (`#5C8032`), celdas alternadas y códigos de identificación resaltados (`OE-1`, `ACT01`).
+- **Resumen Financiero y Bibliografía:** Tarjeta inferior de inversión consolidada con contravalor en divisas y moneda nacional al término de la Fase V, y bloque de cierre metodológico con referencias técnicas.
 
 ---
 

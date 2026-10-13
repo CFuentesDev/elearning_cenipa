@@ -13,6 +13,7 @@
                 <field name="phase_id" widget="badge"/>
                 <field name="currency_id" invisible="1"/>
                 <field name="total_amount_current_year" widget="monetary" options="{'currency_field': 'currency_id'}" optional="show" string="Monto ($ USD)"/>
+                <field name="exchange_rate" widget="float" digits="[12, 4]" optional="show" string="Tasa (Bs/$)"/>
                 <field name="ves_currency_id" invisible="1"/>
                 <field name="total_amount_ves" widget="monetary" options="{'currency_field': 'ves_currency_id'}" optional="show" string="Total (Bs.)"/>
                 <field name="tutor_ids" widget="many2many_tags" optional="show"/>
@@ -57,7 +58,11 @@
                             <field name="funding_source"/>
                             <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="total_amount_current_year" widget="monetary" options="{'currency_field': 'currency_id'}"/>
-                            <field name="exchange_rate" widget="float" digits="[12, 4]" readonly="1"/>
+                            <label for="exchange_rate"/>
+                            <div class="o_row">
+                                <field name="exchange_rate" widget="float" digits="[12, 4]" readonly="1"/>
+                                <button name="action_update_exchange_rate" type="object" string="Actualizar Tasa BCV" class="btn btn-sm btn-link text-primary" icon="fa-refresh" title="Actualizar con la última tasa oficial de cambio"/>
+                            </div>
                             <field name="ves_currency_id" invisible="1"/>
                             <field name="total_amount_ves" widget="monetary" options="{'currency_field': 'ves_currency_id'}" readonly="1"/>
                         </group>
