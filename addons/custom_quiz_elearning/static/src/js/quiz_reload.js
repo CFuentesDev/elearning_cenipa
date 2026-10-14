@@ -121,8 +121,23 @@ odoo.define('custom_quiz_elearning.quiz_behavior', function (require) {
         });
     }
 
+    // Prevención de envíos múltiples simultáneos (doble clic)
+    $(document).on('click', '.o_wslides_js_lesson_quiz_submit', function (e) {
+        var $btn = $(this);
+        if ($btn.data('is_submitting')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return false;
+        }
+        $btn.data('is_submitting', true);
+        setTimeout(function () {
+            $btn.data('is_submitting', false);
+        }, 6000);
+    });
+
     $(document).ajaxComplete(function(event, xhr, settings) {
         if (settings.url && settings.url.indexOf('/slides/slide/quiz/submit') !== -1) {
+            $('.o_wslides_js_lesson_quiz_submit').data('is_submitting', false);
             var $quizContainer = $('.o_wslides_js_lesson_quiz');
             $quizContainer.data('is-retrying', false);
 

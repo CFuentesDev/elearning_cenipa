@@ -117,13 +117,14 @@ class SlideQuizGrade(models.Model):
                 final_grade = base_score * (correct_answers_count / total_questions)
 
                 try:
-                    self.sudo().create({
-                        'slide_id': s_id,
-                        'partner_id': p_id,
-                        'attempt_count': max_attempt,
-                        'grade': final_grade
-                    })
-                    registros_creados += 1
+                    with self.env.cr.savepoint():
+                        self.sudo().create({
+                            'slide_id': s_id,
+                            'partner_id': p_id,
+                            'attempt_count': max_attempt,
+                            'grade': final_grade
+                        })
+                        registros_creados += 1
                 except Exception:
                     pass
 

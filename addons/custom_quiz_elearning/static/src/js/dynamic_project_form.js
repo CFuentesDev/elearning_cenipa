@@ -73,6 +73,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 if (result.error) {
                     this.state.error = result.error;
                 } else {
+                    this.state.schema = result.schema || [];
                     const rawValRate = result.values && parseFloat(result.values.exchange_rate);
                     const bcvRate = parseFloat(result.current_bcv_rate);
                     this.state.currentRate = (rawValRate && rawValRate > 1.0 && rawValRate < 100000.0) ? rawValRate : (bcvRate || 1.0);
@@ -112,7 +113,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error loading schema:", error);
-                this.state.error = "Error de conexión al cargar el formulario.";
+                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : "Error de conexión al cargar el formulario.");
+                this.state.error = rawMsg;
             } finally {
                 this.state.loading = false;
             }
@@ -375,7 +377,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error creating quick product:", error);
-                alert("Error de conexión al crear el producto.");
+                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : "Error de conexión al crear el producto.");
+                alert("Error al crear el producto: " + rawMsg);
             } finally {
                 this.state.saving = false;
             }
@@ -793,7 +796,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error saving native data:", error);
-                this.state.error = "Error de conexión.";
+                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : "Error de conexión.");
+                this.state.error = rawMsg;
             } finally {
                 this.state.saving = false;
             }

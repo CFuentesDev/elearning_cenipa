@@ -73,20 +73,35 @@ class WebsiteSlidesCustom(WebsiteSlides):
             if total_questions > 0:
                 final_grade = base_score * (correct_answers_count / total_questions)
                 
-            grade_record = env_sudo['slide.quiz.grade'].search([
-                ('slide_id', '=', slide_id_int),
-                ('partner_id', '=', user_partner_id)
-            ], limit=1)
-            
-            if grade_record:
-                grade_record.write({'attempt_count': current_attempt_number, 'grade': final_grade})
-            else:
-                env_sudo['slide.quiz.grade'].create({
-                    'slide_id': slide_id_int,
-                    'partner_id': user_partner_id,
-                    'attempt_count': current_attempt_number,
-                    'grade': final_grade
-                })
+            # Guardado o actualización resiliente a concurrencia de slide.quiz.grade
+            try:
+                with request.env.cr.savepoint():
+                    grade_record = env_sudo['slide.quiz.grade'].search([
+                        ('slide_id', '=', slide_id_int),
+                        ('partner_id', '=', user_partner_id)
+                    ], limit=1)
+                    
+                    if grade_record:
+                        grade_record.write({'attempt_count': current_attempt_number, 'grade': final_grade})
+                    else:
+                        env_sudo['slide.quiz.grade'].create({
+                            'slide_id': slide_id_int,
+                            'partner_id': user_partner_id,
+                            'attempt_count': current_attempt_number,
+                            'grade': final_grade
+                        })
+            except Exception as e:
+                _logger.warning("Concurrencia en guardado de slide.quiz.grade (%s, %s): %s. Reintentando actualización.", slide_id_int, user_partner_id, e)
+                try:
+                    with request.env.cr.savepoint():
+                        grade_record = env_sudo['slide.quiz.grade'].search([
+                            ('slide_id', '=', slide_id_int),
+                            ('partner_id', '=', user_partner_id)
+                        ], limit=1)
+                        if grade_record:
+                            grade_record.write({'attempt_count': current_attempt_number, 'grade': final_grade})
+                except Exception as retry_e:
+                    _logger.error("Fallo al reintentar actualización de slide.quiz.grade: %s", retry_e)
 
             # 4. SOLUCIÓN AL ERROR DE LA PROMESA (JS DUMMY DATA)
             response['rankProgress'] = {
@@ -103,7 +118,11 @@ class WebsiteSlidesCustom(WebsiteSlides):
             # 5. CIERRE DEL CICLO (3er Intento)
             if current_attempt_number >= 3:
                 if slide_partner:
-                    slide_partner.write({'completed': True})
+                    try:
+                        with request.env.cr.savepoint():
+                            slide_partner.write({'completed': True})
+                    except Exception as e:
+                        _logger.warning("Error de concurrencia al marcar slide como completado en quiz: %s", e)
                 response['completed'] = True
 
         return response
@@ -261,51 +280,56 @@ class WebsiteSlidesCustom(WebsiteSlides):
             # 1. Buscamos desde las 00:00 del día de hoy
             today_start = fields.Datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
-            # 2. Verificamos si ya hay un registro hoy para este usuario y slide
+            # 2. Verificamos si ya hay un registro hoy para este usuario y slide (protegido con savepoint)
             try:
-                interaction = env_sudo['slide.video.interaction'].search([
-                    ('slide_id', '=', slide_id_int),
-                    ('partner_id', '=', partner_id),
-                    ('date', '>=', today_start)
-                ], limit=1)
+                with request.env.cr.savepoint():
+                    interaction = env_sudo['slide.video.interaction'].search([
+                        ('slide_id', '=', slide_id_int),
+                        ('partner_id', '=', partner_id),
+                        ('date', '>=', today_start)
+                    ], limit=1)
 
-                if interaction:
-                    request.env.cr.execute("""
-                        UPDATE slide_video_interaction 
-                        SET interaction_time = interaction_time + %s,
-                            write_date = NOW() AT TIME ZONE 'UTC',
-                            write_uid = %s
-                        WHERE id = %s
-                    """, (float(time_watched), request.env.uid or 1, interaction.id))
-                    if hasattr(interaction, 'invalidate_recordset'):
-                        interaction.invalidate_recordset(['interaction_time', 'write_date'])
-                    elif hasattr(interaction, 'invalidate_cache'):
-                        interaction.invalidate_cache(fnames=['interaction_time', 'write_date'], ids=interaction.ids)
-                else:
-                    env_sudo['slide.video.interaction'].create({
-                        'slide_id': slide_id_int,
-                        'partner_id': partner_id,
-                        'interaction_time': float(time_watched),
-                    })
+                    if interaction:
+                        request.env.cr.execute("""
+                            UPDATE slide_video_interaction 
+                            SET interaction_time = interaction_time + %s,
+                                write_date = NOW() AT TIME ZONE 'UTC',
+                                write_uid = %s
+                            WHERE id = %s
+                        """, (float(time_watched), request.env.uid or 1, interaction.id))
+                        if hasattr(interaction, 'invalidate_recordset'):
+                            interaction.invalidate_recordset(['interaction_time', 'write_date'])
+                        elif hasattr(interaction, 'invalidate_cache'):
+                            interaction.invalidate_cache(fnames=['interaction_time', 'write_date'], ids=interaction.ids)
+                    else:
+                        env_sudo['slide.video.interaction'].create({
+                            'slide_id': slide_id_int,
+                            'partner_id': partner_id,
+                            'interaction_time': float(time_watched),
+                        })
             except Exception as e:
                 _logger.warning("Error de concurrencia al registrar interacción de video: %s", e)
 
             # 3. Marcar como completado si el tiempo total llega a 15 segs Y NO TIENE QUIZ
-            slide_partner = env_sudo['slide.slide.partner'].search([
-                ('slide_id', '=', slide_id_int),
-                ('partner_id', '=', partner_id),
-            ], limit=1)
+            try:
+                with request.env.cr.savepoint():
+                    slide_partner = env_sudo['slide.slide.partner'].search([
+                        ('slide_id', '=', slide_id_int),
+                        ('partner_id', '=', partner_id),
+                    ], limit=1)
 
-            if slide_partner and not slide_partner.completed:
-                all_interactions = env_sudo['slide.video.interaction'].search([
-                    ('slide_id', '=', slide_id_int),
-                    ('partner_id', '=', partner_id),
-                ])
-                total_time = sum(all_interactions.mapped('interaction_time'))
-                if total_time >= 15:
-                    # Solo marcamos como completado automáticamente si la lección NO tiene quiz
-                    if not slide.question_ids:
-                        slide_partner.write({'completed': True})
+                    if slide_partner and not slide_partner.completed:
+                        all_interactions = env_sudo['slide.video.interaction'].search([
+                            ('slide_id', '=', slide_id_int),
+                            ('partner_id', '=', partner_id),
+                        ])
+                        total_time = sum(all_interactions.mapped('interaction_time'))
+                        if total_time >= 15:
+                            # Solo marcamos como completado automáticamente si la lección NO tiene quiz
+                            if not slide.question_ids:
+                                slide_partner.write({'completed': True})
+            except Exception as e:
+                _logger.warning("Error de concurrencia al verificar/completar lección de video: %s", e)
 
         return {'success': True}
 
@@ -314,13 +338,17 @@ class WebsiteSlidesCustom(WebsiteSlides):
         env_sudo = request.env(su=True)
         partner_id = request.env.user.partner_id.id
         
-        slide_partner = env_sudo['slide.slide.partner'].search([
-            ('slide_id', '=', int(slide_id)),
-            ('partner_id', '=', partner_id)
-        ], limit=1)
-        
-        if slide_partner:
-            slide_partner.write({'completed': True})
+        try:
+            with request.env.cr.savepoint():
+                slide_partner = env_sudo['slide.slide.partner'].search([
+                    ('slide_id', '=', int(slide_id)),
+                    ('partner_id', '=', partner_id)
+                ], limit=1)
+                
+                if slide_partner:
+                    slide_partner.write({'completed': True})
+        except Exception as e:
+            _logger.warning("Error de concurrencia al marcar lección completada en accept_quiz_grade: %s", e)
             
         return {'success': True}
 

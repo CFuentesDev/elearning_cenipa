@@ -498,7 +498,7 @@ class ProjectFormController(http.Controller):
 
         phase = None
         native_field_names = [
-            'start_date', 'funding_source', 'currency_id', 'total_amount_current_year',
+            'start_date', 'funding_source', 'currency_id', 'total_amount_current_year', 'exchange_rate',
             'transformation_id', 'historic_alignment_axis_id', 'strategic_impulse_line_id',
             'action_focus_id', 'state_id', 'municipality_id', 'parish_id',
             'commune_code', 'commune_name', 'commune_location'
@@ -517,6 +517,12 @@ class ProjectFormController(http.Controller):
                         native_vals[field_id_str] = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
                     except (ValueError, TypeError):
                         native_vals[field_id_str] = 0.0
+                elif field_id_str == 'exchange_rate':
+                    try:
+                        clean_rate = float(str(val).replace(',', '.')) if val is not None and str(val).strip() != "" else 0.0
+                        native_vals[field_id_str] = clean_rate if (1.0 < clean_rate < 100000.0) else request.env['cenipa.exchange.rate'].sudo().get_rate_for_date()
+                    except (ValueError, TypeError):
+                        native_vals[field_id_str] = request.env['cenipa.exchange.rate'].sudo().get_rate_for_date()
                 elif field_id_str == 'start_date':
                     native_vals[field_id_str] = val if val else False
                 else:
@@ -939,7 +945,8 @@ class ProjectFormController(http.Controller):
         if not project.exists():
             return {'success': False}
             
-        if not isinstance(data, dict) or set(data) - NATIVE_FIELDS - {'participants', 'leader_name'}:
+        allowed_keys = NATIVE_FIELDS | {'participants', 'leader_name', 'total_amount_ves', 'current_bcv_rate'}
+        if not isinstance(data, dict) or set(data) - allowed_keys:
             raise ValidationError('El formulario contiene campos no permitidos.')
         clean_data = {k: v for k, v in data.items() if k in NATIVE_FIELDS}
         if 'total_amount_current_year' in clean_data and clean_data['total_amount_current_year'] not in (None, False, ''):
