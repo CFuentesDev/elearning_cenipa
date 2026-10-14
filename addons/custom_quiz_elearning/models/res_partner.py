@@ -177,3 +177,15 @@ class ResPartner(models.Model):
         for rec in self:
             rec.is_student_profile_completed = len(rec.get_missing_student_profile_fields()) == 0
 
+    def action_download_student_dossier(self):
+        """Descarga el expediente digital completo (ZIP) del contacto / estudiante."""
+        self.ensure_one()
+        docs = self.student_document_ids.filtered(lambda d: d.attachment_id and d.attachment_id.datas)
+        if not docs:
+            raise exceptions.UserError(_("El estudiante %s no tiene documentos adjuntos con archivos disponibles para descargar.") % self.name)
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/student_documents/download_dossier?partner_ids={self.id}',
+            'target': 'self',
+        }
+

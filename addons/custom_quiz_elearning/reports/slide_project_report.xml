@@ -15,233 +15,453 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.external_layout">
-                    <div class="page apa-format">
+                    <div class="page cenipa-report-container">
                         <style>
-                            .apa-format {
-                                font-family: "Times New Roman", Times, serif;
-                                font-size: 12pt;
-                                line-height: 1.8;
-                                text-align: left;
-                                color: #333333;
+                            .cenipa-report-container {
+                                font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                                font-size: 10.5pt;
+                                line-height: 1.5;
+                                color: #1e293b;
                             }
-                            .apa-format h1, .apa-format h2, .apa-format h3, .apa-format h4, .apa-format h5, .apa-format h6 {
-                                font-family: "Times New Roman", Times, serif;
-                                color: #111111;
-                            }
-                            .apa-format p, .apa-format span, .apa-format td, .apa-format th {
-                                font-family: "Times New Roman", Times, serif;
-                            }
-                            .apa-format p.indent {
-                                text-indent: 0.5in;
-                                margin-bottom: 0;
-                            }
-                            .apa-format .cover-page {
+                            
+                            /* Cintillo Institucional Superior */
+                            .cintillo-banner {
                                 text-align: center;
-                                margin-top: 2.5in;
-                                margin-bottom: 2in;
+                                margin-bottom: 20px;
+                                padding-bottom: 10px;
+                                border-bottom: 1.5px solid #e2e8f0;
                             }
-                            .apa-format .cover-page h1 {
-                                font-size: 26pt;
-                                font-weight: bold;
-                                text-transform: uppercase;
-                                margin-bottom: 0.3in;
+                            .cintillo-banner img {
+                                max-height: 52px;
+                                width: auto;
+                                max-width: 100%;
                                 display: inline-block;
-                                padding-bottom: 15px;
-                                border-bottom: 2px solid #2c3e50;
-                                line-height: 1.3;
                             }
-                            .apa-format .cover-page h3 {
-                                font-size: 16pt;
-                                color: #7f8c8d;
-                                margin-bottom: 1in;
+                            
+                            /* Portada Oficial */
+                            .cover-page {
+                                text-align: center;
+                                margin-top: 1.4in;
+                                margin-bottom: 1.8in;
+                                padding: 0 15px;
                             }
-                            .apa-format .cover-page h4 {
+                            .cover-page h1 {
+                                font-size: 21pt;
+                                font-weight: 800;
+                                text-transform: uppercase;
+                                color: #0f172a;
+                                line-height: 1.35;
+                                margin-bottom: 15px;
+                            }
+                            .cover-page .cover-state {
                                 font-size: 14pt;
-                                font-weight: bold;
-                                margin-bottom: 10px;
-                                color: #34495e;
+                                font-weight: 600;
+                                color: #475569;
+                                margin-bottom: 45px;
                             }
-                            .apa-format .cover-page ul {
+                            .cover-page .caption-title {
+                                font-size: 12.5pt;
+                                font-weight: 700;
+                                color: #1e293b;
+                                margin-bottom: 10px;
+                            }
+                            .cover-page .participants-list {
                                 list-style: none;
                                 padding: 0;
-                                margin-bottom: 0.8in;
-                            }
-                            .apa-format .cover-page li {
-                                font-size: 14pt;
-                                color: #2c3e50;
-                            }
-                            .apa-format .phase-title {
-                                font-size: 18pt;
-                                font-weight: bold;
-                                text-transform: uppercase;
-                                border-bottom: 3px solid #2c3e50;
-                                color: #2c3e50;
-                                padding-bottom: 10px;
-                                margin-top: 40px;
-                                margin-bottom: 30px;
-                            }
-                            .apa-format .question-title {
-                                font-weight: bold;
-                                font-size: 14pt;
-                                margin-top: 30px;
-                                margin-bottom: 10px;
-                                color: #34495e;
-                            }
-                            .apa-format .question-answer {
-                                text-indent: 0.5in;
-                                margin-bottom: 20px;
-                                text-align: justify;
-                                background-color: #fdfdfd;
-                                padding: 15px 20px;
-                                border-left: 4px solid #bdc3c7;
-                            }
-                            .apa-format table {
-                                width: 100%;
-                                margin-top: 15px;
                                 margin-bottom: 40px;
-                                border-collapse: collapse;
-                                font-size: 11pt;
                             }
-                            .apa-format th {
-                                background-color: #f4f6f7;
-                                color: #2c3e50;
-                                font-weight: bold;
-                                border: 1px solid #bdc3c7;
-                                padding: 12px;
+                            .cover-page .participants-list li {
+                                font-size: 13pt;
+                                font-weight: 600;
+                                color: #0f172a;
+                                text-transform: uppercase;
+                                margin-bottom: 6px;
+                            }
+                            .cover-page .presentation-date {
+                                font-size: 12pt;
+                                color: #334155;
+                                font-weight: 500;
+                            }
+
+                            /* Encabezado de Sección y Ficha */
+                            .section-header-title {
+                                font-size: 14pt;
+                                font-weight: 800;
+                                color: #1b4965;
+                                text-transform: uppercase;
+                                border-bottom: 2.5px solid #1b4965;
+                                padding-bottom: 6px;
+                                margin-top: 15px;
+                                margin-bottom: 16px;
+                                letter-spacing: 0.5px;
+                            }
+
+                            /* Tablas Estilizadas de Ficha */
+                            .table-styled {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 16px;
+                                font-size: 10pt;
+                            }
+                            .table-styled th {
+                                background-color: #f1f5f9;
+                                color: #0f172a;
+                                font-weight: 700;
+                                border: 1px solid #cbd5e1;
+                                padding: 7px 10px;
+                                vertical-align: middle;
+                            }
+                            .table-styled td {
+                                border: 1px solid #cbd5e1;
+                                padding: 7px 10px;
+                                color: #1e293b;
+                                background-color: #ffffff;
+                                vertical-align: top;
+                            }
+                            
+                            .description-box {
+                                background-color: #f8fafc;
+                                border: 1px solid #e2e8f0;
+                                border-left: 4px solid #1b4965;
+                                padding: 12px 15px;
+                                margin-bottom: 18px;
+                                text-align: justify;
+                                font-size: 10pt;
+                                line-height: 1.55;
+                            }
+
+                            /* Barra Banner de Fase (Diseño Algas) */
+                            .phase-banner {
+                                display: table;
+                                width: 100%;
+                                background-color: #e2f0d9;
+                                border: 1px solid #c5e1a5;
+                                border-radius: 4px;
+                                padding: 8px 12px;
+                                margin-top: 25px;
+                                margin-bottom: 18px;
+                                box-sizing: border-box;
+                                page-break-after: avoid;
+                            }
+                            .phase-banner-title {
+                                display: table-cell;
+                                vertical-align: middle;
+                                font-size: 12.5pt;
+                                font-weight: 800;
+                                color: #000000;
+                                text-transform: uppercase;
+                                letter-spacing: 0.5px;
+                            }
+                            .phase-banner-badge {
+                                display: table-cell;
+                                vertical-align: middle;
+                                text-align: right;
+                                width: 160px;
+                            }
+                            .badge-status {
+                                background-color: #1b4965;
+                                color: #ffffff;
+                                font-size: 9.5pt;
+                                font-weight: 700;
+                                padding: 4px 12px;
+                                border-radius: 3px;
+                                text-transform: uppercase;
+                                display: inline-block;
+                                letter-spacing: 0.5px;
+                            }
+                            .badge-status.badge-delivered {
+                                background-color: #0284c7;
+                            }
+                            .badge-status.badge-modification {
+                                background-color: #d97706;
+                            }
+                            .badge-status.badge-pending {
+                                background-color: #64748b;
+                            }
+
+                            /* Preguntas Simples */
+                            .question-block {
+                                margin-bottom: 16px;
+                                page-break-inside: avoid;
+                            }
+                            .question-title {
+                                font-size: 11pt;
+                                font-weight: 700;
+                                color: #1e293b;
+                                margin-bottom: 6px;
+                            }
+                            .question-answer-box {
+                                background-color: #f8fafc;
+                                border-left: 3.5px solid #0284c7;
+                                padding: 10px 14px;
+                                font-size: 10pt;
+                                color: #1e293b;
+                                text-align: justify;
+                                line-height: 1.5;
+                            }
+
+                            /* Tablas Compuestas */
+                            .composite-table-wrap {
+                                margin-top: 12px;
+                                margin-bottom: 22px;
+                                page-break-inside: avoid;
+                            }
+                            .composite-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                font-size: 9.5pt;
+                                margin-top: 6px;
+                            }
+                            .composite-table th {
+                                background-color: #5c8032; /* Verde oliva institucional */
+                                color: #ffffff;
+                                font-weight: 700;
+                                border: 1px solid #4a6729;
+                                padding: 7px 9px;
                                 text-align: center;
                                 vertical-align: middle;
                             }
-                            .apa-format td {
-                                border: 1px solid #bdc3c7;
-                                padding: 10px 12px;
+                            .composite-table.table-blue-header th {
+                                background-color: #1b4965;
+                                border: 1px solid #14374d;
+                            }
+                            .composite-table.table-lightgreen-header th {
+                                background-color: #88b04b;
+                                color: #143109;
+                                border: 1px solid #71953d;
+                            }
+                            .composite-table td {
+                                border: 1px solid #cbd5e1;
+                                padding: 6px 9px;
                                 vertical-align: top;
+                                color: #1e293b;
                             }
-                            .apa-format tbody tr:nth-child(even) {
-                                background-color: #fafbfc;
+                            .composite-table tbody tr:nth-child(even) {
+                                background-color: #f8fafc;
                             }
-                            .apa-format .ficha-box {
-                                border: 1px solid #e0e0e0;
-                                border-radius: 8px;
-                                padding: 25px;
-                                background-color: #fcfcfc;
-                                box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+
+                            /* Celdas especiales FODA */
+                            .foda-tipo-fortaleza {
+                                background-color: #e8f5e9 !important;
+                                color: #2e7d32 !important;
+                                font-weight: 700;
                             }
-                            .apa-format .info-item {
-                                margin-bottom: 12px;
-                                padding-bottom: 8px;
-                                border-bottom: 1px dashed #ecf0f1;
+                            .foda-tipo-oportunidad {
+                                background-color: #e3f2fd !important;
+                                color: #1565c0 !important;
+                                font-weight: 700;
                             }
-                            .apa-format .info-item:last-child {
-                                border-bottom: none;
+                            .foda-tipo-debilidad {
+                                background-color: #fff3e0 !important;
+                                color: #e65100 !important;
+                                font-weight: 700;
                             }
-                            .apa-format .info-label {
-                                font-weight: bold;
-                                color: #2c3e50;
+                            .foda-tipo-amenaza {
+                                background-color: #ffebee !important;
+                                color: #c62828 !important;
+                                font-weight: 700;
                             }
-                            .apa-format .info-value {
-                                color: #333333;
+
+                            /* Identificadores */
+                            .cell-code-highlight {
+                                color: #0e7490;
+                                font-weight: 700;
+                            }
+
+                            /* Tarjeta de Resumen Financiero */
+                            .financial-summary-strip {
+                                background-color: #f0fdf4;
+                                border: 1.5px solid #86efac;
+                                border-radius: 6px;
+                                padding: 12px 16px;
+                                margin-top: 15px;
+                                margin-bottom: 20px;
+                                box-sizing: border-box;
+                                page-break-inside: avoid;
+                            }
+
+                            /* Bloque de Bibliografía */
+                            .bibliography-block {
+                                margin-top: 35px;
+                                padding-top: 15px;
+                                border-top: 2px solid #1b4965;
+                                page-break-inside: avoid;
                             }
                         </style>
-                        <div class="oe_structure"/>
+
+                        <!-- Cintillo Institucional en Portada -->
+                        <div class="cintillo-banner" t-if="doc.get_cintillo_base64()">
+                            <img t-attf-src="data:image/png;base64,{{ doc.get_cintillo_base64() }}" alt="CENIPA - MPPESCA"/>
+                        </div>
+
+                        <!-- 1. Portada Oficial del Proyecto -->
                         <div class="cover-page">
                             <h1>“<t t-esc="doc.name"/>”</h1>
-                            <h3>(<t t-esc="doc.state_id.name if doc.state_id else 'Sin Estado'"/>)</h3>
+                            <div class="cover-state">(<t t-esc="doc.state_id.name if doc.state_id else 'Sin Estado'"/>)</div>
                             
                             <div>
-                                <h4>Apellidos y Nombres de los participantes</h4>
+                                <div class="caption-title">Apellidos y Nombres de los participantes</div>
                                 <t t-if="doc.participant_ids">
-                                    <ul class="list-unstyled">
+                                    <ul class="participants-list">
                                         <t t-foreach="doc.participant_ids" t-as="participant">
                                             <li><t t-esc="participant.partner_id.name"/></li>
                                         </t>
                                     </ul>
                                 </t>
                                 <t t-else="">
-                                    <p class="text-muted">No hay participantes registrados.</p>
+                                    <p class="text-muted" style="margin-bottom: 40px;">No hay participantes registrados.</p>
                                 </t>
                             </div>
                             
                             <div>
-                                <h4>Fecha de Presentación</h4>
-                                <p>
+                                <div class="caption-title">Fecha de Presentación</div>
+                                <div class="presentation-date">
                                     <t t-if="doc.start_date">
                                         <t t-esc="doc.start_date.strftime('%B, %Y')"/>
                                     </t>
                                     <t t-else="">
                                         Sin Fecha
                                     </t>
-                                </p>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Salto de página después de la portada -->
+                        <!-- Salto de página formal tras la portada -->
                         <div style="page-break-before: always;"/>
 
-                        <!-- Ficha de Proyecto -->
-                        <h3 class="phase-title">FICHA DE PROYECTO</h3>
+                        <!-- Cintillo Institucional en Ficha de Proyecto -->
+                        <div class="cintillo-banner" t-if="doc.get_cintillo_base64()">
+                            <img t-attf-src="data:image/png;base64,{{ doc.get_cintillo_base64() }}" alt="CENIPA - MPPESCA"/>
+                        </div>
+
+                        <!-- 2. Ficha de Proyecto -->
+                        <div class="section-header-title">FICHA DE PROYECTO</div>
                         
-                        <div class="ficha-box">
-                            <div class="row">
-                                <div class="col-6">
-                                    <div class="info-item"><span class="info-label">Curso:</span> <span class="info-value" t-field="doc.channel_id.name"/></div>
-                                    <t t-if="doc.description">
-                                        <div class="info-item"><span class="info-label">Descripción:</span> <span class="info-value" t-field="doc.description"/></div>
-                                    </t>
-                                    <div class="info-item"><span class="info-label">Líder del Proyecto:</span> <span class="info-value" t-field="doc.leader_id.partner_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Estado del Líder:</span> <span class="info-value" t-field="doc.leader_state_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Responsable Tutor:</span> <span class="info-value" t-field="doc.coordinator_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">C.I Coordinador:</span> <span class="info-value" t-field="doc.coordinator_vat"/></div>
-                                    <div class="info-item"><span class="info-label">Teléfono Coordinador:</span> <span class="info-value" t-field="doc.coordinator_phone"/></div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="info-item"><span class="info-label">Monto ($ USD):</span> <span class="info-value" t-field="doc.total_amount_current_year"/></div>
-                                    <div class="info-item"><span class="info-label">Tasa BCV:</span> <span class="info-value" t-esc="'%.2f Bs/$' % (doc.exchange_rate or 1.0)"/></div>
-                                    <div class="info-item"><span class="info-label">Total en Bolívares:</span> <span class="info-value" t-field="doc.total_amount_ves"/></div>
-                                    
-                                    <div class="info-item"><span class="info-label">Transformación (7T):</span> <span class="info-value" t-field="doc.transformation_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Eje Histórico:</span> <span class="info-value" t-field="doc.historic_alignment_axis_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Línea Estratégica:</span> <span class="info-value" t-field="doc.strategic_impulse_line_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Foco de Acción:</span> <span class="info-value" t-field="doc.action_focus_id.name"/></div>
-                                    
-                                    <div class="info-item"><span class="info-label">Estado:</span> <span class="info-value" t-field="doc.state_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Municipio:</span> <span class="info-value" t-field="doc.municipality_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Parroquia:</span> <span class="info-value" t-field="doc.parish_id.name"/></div>
-                                    <div class="info-item"><span class="info-label">Nombre de Comuna:</span> <span class="info-value" t-field="doc.commune_name"/></div>
-                                    <div class="info-item"><span class="info-label">Código Comunal:</span> <span class="info-value" t-field="doc.commune_code"/></div>
-                                    <t t-if="doc.commune_location">
-                                        <div class="info-item"><span class="info-label">Ubicación Comunal:</span> <span class="info-value" t-field="doc.commune_location"/></div>
-                                    </t>
-                                </div>
+                        <p style="margin-bottom: 12px;"><strong>Curso:</strong> <span t-field="doc.channel_id.name"/></p>
+                        
+                        <t t-if="doc.description">
+                            <div class="description-box">
+                                <strong style="display: block; margin-bottom: 5px; color: #1b4965;">Descripción del Proyecto:</strong>
+                                <div style="white-space: pre-line;" t-field="doc.description"/>
                             </div>
-                        </div>
+                        </t>
 
-                        <!-- Salto de página después de la ficha para empezar las fases -->
+                        <!-- Tabla del Equipo de Trabajo y Coordinación -->
+                        <table class="table-styled">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 30%;">Líder del Proyecto</th>
+                                    <td><span t-field="doc.leader_id.partner_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Estado del Líder</th>
+                                    <td><span t-field="doc.leader_state_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Responsable Tutor</th>
+                                    <td><span t-field="doc.coordinator_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>C.I Coordinador</th>
+                                    <td><span t-field="doc.coordinator_vat"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Teléfono Coordinador</th>
+                                    <td><span t-field="doc.coordinator_phone"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Tabla de Datos Económicos, Territoriales y Plan de la Patria (7T) -->
+                        <table class="table-styled">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 25%;">Fuente de Financiamiento</th>
+                                    <td style="width: 25%;"><span t-field="doc.funding_source"/></td>
+                                    <th style="width: 25%;">Monto ($ USD)</th>
+                                    <td style="width: 25%; font-weight: bold; color: #1e3a8a;"><span t-field="doc.total_amount_current_year"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Tasa Oficial BCV</th>
+                                    <td><span t-esc="'%.4f Bs/$' % (doc.exchange_rate or 1.0)"/></td>
+                                    <th>Total en Bolívares</th>
+                                    <td style="font-weight: bold; color: #047857;"><span t-field="doc.total_amount_ves"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Estado / Municipio</th>
+                                    <td><span t-field="doc.state_id.name"/> / <span t-field="doc.municipality_id.name"/></td>
+                                    <th>Parroquia</th>
+                                    <td><span t-field="doc.parish_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Nombre de Comuna</th>
+                                    <td><span t-field="doc.commune_name"/> <t t-if="doc.commune_code">(Cód: <span t-field="doc.commune_code"/>)</t></td>
+                                    <th>Ubicación Comunal</th>
+                                    <td><span t-field="doc.commune_location"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Transformación (7T)</th>
+                                    <td colspan="3"><span t-field="doc.transformation_id.name"/></td>
+                                </tr>
+                                <t t-if="doc.historic_alignment_axis_id">
+                                    <tr>
+                                        <th>Eje Histórico</th>
+                                        <td colspan="3"><span t-field="doc.historic_alignment_axis_id.name"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="doc.strategic_impulse_line_id">
+                                    <tr>
+                                        <th>Línea Estratégica</th>
+                                        <td colspan="3"><span t-field="doc.strategic_impulse_line_id.name"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="doc.action_focus_id">
+                                    <tr>
+                                        <th>Foco de Acción</th>
+                                        <td colspan="3"><span t-field="doc.action_focus_id.name"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Salto de página antes de iniciar las Fases del Proyecto -->
                         <div style="page-break-before: always;"/>
 
-                        <!-- Fases -->
+                        <!-- 3. Fases Dinámicas del Proyecto -->
                         <t t-set="tmpl" t-value="doc.form_template_id.exists() or doc.channel_id.project_template_id.exists() or request.env['slide.project.form.template'].sudo().search([], limit=1)"/>
                         <t t-if="tmpl and tmpl.exists() and tmpl.phase_ids">
                             <t t-foreach="tmpl.phase_ids.sorted(key=lambda p: p.sequence)" t-as="phase">
-                                <h3 class="phase-title">
-                                    <t t-esc="phase.name"/>
-                                    <t t-set="deliverable" t-value="doc.deliverable_ids.filtered(lambda d: d.phase_id.id == phase.id)"/>
-                                    <t t-if="deliverable">
-                                        <t t-if="deliverable[:1].state == 'delivered'"><span class="badge badge-info float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Entregado</span></t>
-                                        <t t-if="deliverable[:1].state == 'approved'"><span class="badge badge-success float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Aprobado</span></t>
-                                        <t t-if="deliverable[:1].state == 'needs_modification'"><span class="badge badge-warning float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Requiere Modificación</span></t>
-                                    </t>
-                                    <t t-else="">
-                                        <span class="badge badge-secondary float-right" style="font-size: 0.4em; vertical-align: middle; margin-top: 10px;">Sin Empezar</span>
-                                    </t>
-                                </h3>
+                                
+                                <!-- Barra Banner de Fase -->
+                                <div class="phase-banner">
+                                    <div class="phase-banner-title">
+                                        <t t-esc="phase.name"/>
+                                    </div>
+                                    <div class="phase-banner-badge">
+                                        <t t-set="deliverable" t-value="doc.deliverable_ids.filtered(lambda d: d.phase_id.id == phase.id)"/>
+                                        <t t-if="deliverable and deliverable[:1].state == 'approved'">
+                                            <span class="badge-status">Aprobado</span>
+                                        </t>
+                                        <t t-elif="deliverable and deliverable[:1].state == 'delivered'">
+                                            <span class="badge-status badge-delivered">Entregado</span>
+                                        </t>
+                                        <t t-elif="deliverable and deliverable[:1].state == 'needs_modification'">
+                                            <span class="badge-status badge-modification">Requiere Modificación</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge-status badge-pending">Sin Empezar</span>
+                                        </t>
+                                    </div>
+                                </div>
+
                                 <t t-set="phase_fields" t-value="tmpl.field_ids.filtered(lambda f: f.phase_id.id == phase.id).sorted(key=lambda f: f.sequence)"/>
                                 <t t-foreach="phase_fields" t-as="field">
                                     <t t-if="field.field_type != 'composite'">
-                                        <!-- Pregunta Simple -->
+                                        <!-- Pregunta Narrativa o Simple -->
                                         <t t-set="val" t-value="doc.form_value_ids.filtered(lambda v: v.field_id.id == field.id)"/>
                                         <div class="question-block">
                                             <div class="question-title"><t t-esc="field.name"/></div>
-                                            <div class="question-answer">
+                                            <div class="question-answer-box">
                                                 <t t-if="val">
                                                     <t t-esc="val[:1].display_value"/>
                                                 </t>
@@ -253,38 +473,80 @@
                                     </t>
                                     <t t-else="">
                                         <!-- Tabla Compuesta -->
-                                        <div class="question-title"><t t-esc="field.name"/></div>
-                                        <t t-set="rows" t-value="doc.composite_row_ids.filtered(lambda r: r.field_id.id == field.id)"/>
-                                        <t t-if="not rows">
-                                            <p class="question-answer text-muted"><em>No hay registros en esta tabla.</em></p>
-                                        </t>
-                                        <t t-else="">
-                                            <table>
-                                                <thead>
-                                                    <tr>
-                                                        <t t-foreach="field.column_ids.filtered(lambda c: not c.is_hidden).sorted(key=lambda c: c.sequence)" t-as="col">
-                                                            <th><t t-esc="col.name"/></th>
-                                                        </t>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <t t-foreach="rows" t-as="row">
+                                        <div class="composite-table-wrap">
+                                            <div class="question-title"><t t-esc="field.name"/></div>
+                                            <t t-set="rows" t-value="doc.composite_row_ids.filtered(lambda r: r.field_id.id == field.id)"/>
+                                            <t t-if="not rows">
+                                                <div class="question-answer-box text-muted"><em>No hay registros en esta tabla.</em></div>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-set="is_foda" t-value="'FODA' in (field.name or '').upper()"/>
+                                                <t t-set="is_actividades" t-value="'ACTIVIDAD' in (field.name or '').upper() or 'ANTEPROYECTO' in (field.name or '').upper()"/>
+                                                <table t-attf-class="composite-table {{ 'table-blue-header' if is_foda else ('table-lightgreen-header' if is_actividades else '') }}">
+                                                    <thead>
                                                         <tr>
                                                             <t t-foreach="field.column_ids.filtered(lambda c: not c.is_hidden).sorted(key=lambda c: c.sequence)" t-as="col">
-                                                                <t t-set="cell" t-value="row.cell_ids.filtered(lambda cell: cell.column_id.id == col.id)"/>
-                                                                <td><t t-esc="cell[:1].display_value if cell else ''"/></td>
+                                                                <th><t t-esc="col.name"/></th>
                                                             </t>
                                                         </tr>
-                                                    </t>
-                                                </tbody>
-                                            </table>
-                                        </t>
+                                                    </thead>
+                                                    <tbody>
+                                                        <t t-foreach="rows" t-as="row">
+                                                            <tr>
+                                                                <t t-foreach="field.column_ids.filtered(lambda c: not c.is_hidden).sorted(key=lambda c: c.sequence)" t-as="col">
+                                                                    <t t-set="cell" t-value="row.cell_ids.filtered(lambda cell: cell.column_id.id == col.id)"/>
+                                                                    <t t-set="raw_val" t-value="cell[:1].display_value if cell else ''"/>
+                                                                    <t t-set="clean_val" t-value="(raw_val or '').strip().lower()"/>
+                                                                    <t t-set="foda_class" t-value="'foda-tipo-' + clean_val if (is_foda and col.name == 'Tipo') else ''"/>
+                                                                    <t t-set="code_class" t-value="'cell-code-highlight' if ('OE-' in (raw_val or '') or 'ACT' in (raw_val or '')) else ''"/>
+                                                                    <td t-attf-class="{{ foda_class }} {{ code_class }}">
+                                                                        <t t-esc="raw_val"/>
+                                                                    </td>
+                                                                </t>
+                                                            </tr>
+                                                        </t>
+                                                    </tbody>
+                                                </table>
+                                            </t>
+                                        </div>
                                     </t>
                                 </t>
+
+                                <!-- Cinta de Resumen Financiero al pie de Fase V -->
+                                <t t-if="'V:' in (phase.name or '') or 'PRESUPUESTO' in (phase.name or '').upper()">
+                                    <div class="financial-summary-strip">
+                                        <table style="width: 100%; border: none;">
+                                            <tr style="background: transparent;">
+                                                <td style="border: none; vertical-align: middle; width: 50%;">
+                                                    <strong style="color: #14532d; font-size: 10.5pt;">Total de Inversión del Proyecto:</strong>
+                                                    <div style="font-size: 13pt; font-weight: bold; color: #047857;">
+                                                        $ <t t-esc="'{:,.2f}'.format(doc.total_amount_current_year or 0.0)"/>
+                                                    </div>
+                                                </td>
+                                                <td style="border: none; vertical-align: middle; text-align: right; width: 50%;">
+                                                    <strong style="color: #1e3a8a; font-size: 10pt;">Equivalente en Bolívares (Tasa Oficial BCV):</strong>
+                                                    <div style="font-size: 11.5pt; font-weight: bold; color: #1e40af;">
+                                                        Bs. <t t-esc="'{:,.2f}'.format(doc.total_amount_ves or 0.0)"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </t>
+
                             </t>
                         </t>
 
-                        <div class="oe_structure"/>
+                        <!-- 4. Sección Final de Bibliografía y Referencias -->
+                        <div class="bibliography-block">
+                            <div style="font-size: 12.5pt; font-weight: 800; color: #1b4965; text-transform: uppercase; margin-bottom: 8px;">
+                                Bibliografía y Referencias Técnicas
+                            </div>
+                            <p style="font-size: 9.5pt; color: #64748b; font-style: italic; line-height: 1.5;">
+                                Documento formulado y evaluado conforme a los estándares metodológicos del Diplomado de Pesca y Acuicultura para Jóvenes, avalado por el Centro Nacional de Investigación de Pesca y Acuicultura (CENIPA) y el Ministerio del Poder Popular de Pesca y Acuicultura (MPPESCA).
+                            </p>
+                        </div>
+
                     </div>
                 </t>
             </t>

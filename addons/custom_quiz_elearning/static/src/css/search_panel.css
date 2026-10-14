@@ -1,0 +1,42 @@
+/* =========================================================================
+   Mejoras de visualización y usabilidad para la barra lateral (Search Panel)
+   Permite visualizar nombres completos de cursos y redimensionar el panel.
+   ========================================================================= */
+
+.o_search_panel {
+    flex: 0 0 320px !important;
+    width: 320px !important;
+    min-width: 250px;
+    max-width: 650px;
+    resize: horizontal;
+    overflow-x: auto;
+    border-right: 2px solid #dee2e6 !important;
+}
+
+/* Permitir que los nombres largos de cursos y filtros se muestren completos con salto de línea */
+.o_search_panel .list-group-item .o_search_panel_label_title,
+.o_search_panel .o_search_panel_filter_value .o_search_panel_label_title,
+.o_search_panel .o_search_panel_category_value .o_search_panel_label_title {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    line-height: 1.35 !important;
+    padding-right: 4px;
+}
+
+/* Alinear checkbox y viñetas con la primera línea del texto del curso */
+.o_search_panel .o_search_panel_label {
+    align-items: flex-start !important;
+    white-space: normal !important;
+    cursor: pointer;
+}
+
+.o_search_panel .custom-control-label::before,
+.o_search_panel .custom-control-label::after {
+    top: 0.15rem !important;
+}
+
+.o_search_panel .o_search_panel_category_value header {
+    align-items: flex-start !important;
+}

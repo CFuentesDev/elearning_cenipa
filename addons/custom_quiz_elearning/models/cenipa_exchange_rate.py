@@ -46,3 +46,24 @@ class CenipaExchangeRate(models.Model):
         if not rec:
             rec = self.search([('active', '=', True)], order='date desc, id desc', limit=1)
         return rec.rate if rec and rec.rate > 0 else 1.0
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._sync_projects_exchange_rate()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'rate' in vals or 'active' in vals or 'date' in vals:
+            self._sync_projects_exchange_rate()
+        return res
+
+    def _sync_projects_exchange_rate(self):
+        latest_rate = self.get_rate_for_date()
+        if latest_rate and latest_rate > 1.0:
+            projects = self.env['slide.project'].search([
+                '|', '|', ('exchange_rate', '<=', 1.0), ('exchange_rate', '=', False), ('exchange_rate', '>', 100000.0)
+            ])
+            if projects:
+                projects.write({'exchange_rate': latest_rate})

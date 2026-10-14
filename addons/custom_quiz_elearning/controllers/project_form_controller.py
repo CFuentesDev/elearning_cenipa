@@ -90,9 +90,10 @@ class ProjectFormController(http.Controller):
             if 'exchange_rate' in native_data and native_data['exchange_rate'] not in (None, False, ''):
                 clean_rate = str(native_data['exchange_rate']).replace(',', '.').strip()
                 try:
-                    native_data['exchange_rate'] = float(clean_rate) if clean_rate else 1.0
+                    val_rate = float(clean_rate) if clean_rate else 0.0
+                    native_data['exchange_rate'] = val_rate if (1.0 < val_rate < 100000.0) else request.env['cenipa.exchange.rate'].sudo().get_rate_for_date()
                 except (ValueError, TypeError):
-                    native_data['exchange_rate'] = 1.0
+                    native_data['exchange_rate'] = request.env['cenipa.exchange.rate'].sudo().get_rate_for_date()
             if 'funding_source' in native_data and native_data['funding_source']:
                 val_fs = str(native_data['funding_source']).lower().strip()
                 valid_sources = {'publico', 'privado', 'comunal', 'mixto'}
@@ -344,13 +345,14 @@ class ProjectFormController(http.Controller):
         
         current_bcv_rate = request.env['cenipa.exchange.rate'].sudo().get_rate_for_date(project.start_date or fields.Date.context_today(project))
         usd = request.env.ref('base.USD', raise_if_not_found=False)
+        effective_rate = project.exchange_rate if (project.exchange_rate and 1.0 < project.exchange_rate < 100000.0) else current_bcv_rate
         values = {
             'start_date': str(project.start_date) if project.start_date else '',
             'funding_source': project.funding_source or '',
             'currency_id': project.currency_id.id if project.currency_id else (usd.id if usd else ''),
             'total_amount_current_year': project.total_amount_current_year or 0.0,
-            'exchange_rate': project.exchange_rate or current_bcv_rate,
-            'total_amount_ves': project.total_amount_ves or 0.0,
+            'exchange_rate': effective_rate,
+            'total_amount_ves': (project.total_amount_current_year or 0.0) * effective_rate,
             'transformation_id': project.transformation_id.id if project.transformation_id else '',
             'historic_alignment_axis_id': project.historic_alignment_axis_id.id if project.historic_alignment_axis_id else '',
             'strategic_impulse_line_id': project.strategic_impulse_line_id.id if project.strategic_impulse_line_id else '',
@@ -922,8 +924,8 @@ class ProjectFormController(http.Controller):
             'funding_source': project.funding_source or '',
             'currency_id': project.currency_id.id or (usd.id if usd else ''),
             'total_amount_current_year': project.total_amount_current_year or 0.0,
-            'exchange_rate': project.exchange_rate or current_bcv_rate,
-            'total_amount_ves': project.total_amount_ves or 0.0,
+            'exchange_rate': project.exchange_rate if (project.exchange_rate and 1.0 < project.exchange_rate < 100000.0) else current_bcv_rate,
+            'total_amount_ves': (project.total_amount_current_year or 0.0) * (project.exchange_rate if (project.exchange_rate and 1.0 < project.exchange_rate < 100000.0) else current_bcv_rate),
             'current_bcv_rate': current_bcv_rate,
             'participants': participants
         }
@@ -947,9 +949,10 @@ class ProjectFormController(http.Controller):
                 clean_data['total_amount_current_year'] = 0.0
         if 'exchange_rate' in clean_data and clean_data['exchange_rate'] not in (None, False, ''):
             try:
-                clean_data['exchange_rate'] = float(str(clean_data['exchange_rate']).replace(',', '.').strip())
+                val_rate = float(str(clean_data['exchange_rate']).replace(',', '.').strip())
+                clean_data['exchange_rate'] = val_rate if (1.0 < val_rate < 100000.0) else request.env['cenipa.exchange.rate'].sudo().get_rate_for_date()
             except (ValueError, TypeError):
-                clean_data['exchange_rate'] = 1.0
+                clean_data['exchange_rate'] = request.env['cenipa.exchange.rate'].sudo().get_rate_for_date()
         try:
             validate_model_values(request.env, 'slide.project', clean_data)
         except ValueError as error:

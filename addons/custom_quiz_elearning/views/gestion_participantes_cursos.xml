@@ -26,6 +26,7 @@
                 <field name="partner_state_id" string="Estado"/>
                 <field name="partner_phone" string="Teléfono"/>
                 <field name="partner_email" string="Correo"/>
+                <button name="action_download_partner_dossier" type="object" string="Descargar Expediente (ZIP)" icon="fa-file-archive-o"/>
             </tree>
         </field>
     </record>
@@ -35,6 +36,13 @@
         <field name="model">slide.channel.partner</field>
         <field name="arch" type="xml">
             <form string="Participante">
+                <header>
+                    <button name="action_download_partner_dossier"
+                            string="Descargar Expediente (ZIP)"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-file-archive-o"/>
+                </header>
                 <sheet>
                     <field name="partner_image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
@@ -77,6 +85,26 @@
                                 </tree>
                             </field>
                         </page>
+                        <page string="Expediente Digital" name="expediente_digital">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted">Documentos y recaudos oficiales consignados por el participante.</span>
+                                <button name="action_download_partner_dossier"
+                                        string="Descargar Expediente Completo (ZIP)"
+                                        type="object"
+                                        class="btn btn-primary btn-sm"
+                                        icon="fa-file-archive-o"/>
+                            </div>
+                            <field name="student_document_ids" readonly="1">
+                                <tree string="Recaudos del Estudiante" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'">
+                                    <field name="document_type_id"/>
+                                    <field name="file_name"/>
+                                    <field name="file_size" widget="binary_size"/>
+                                    <field name="upload_date"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                                    <button name="action_download_document" type="object" string="Descargar Archivo" icon="fa-download"/>
+                                </tree>
+                            </field>
+                        </page>
                         <page string="Datos Personales" name="datos_personales">
                             <group>
                                 <group>
@@ -103,6 +131,18 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Acción de Servidor Masiva: Descargar Expedientes Seleccionados de Participantes -->
+    <record id="action_download_selected_channel_partners_dossiers" model="ir.actions.server">
+        <field name="name">Descargar Expedientes Seleccionados (ZIP)</field>
+        <field name="model_id" ref="website_slides.model_slide_channel_partner"/>
+        <field name="binding_model_id" ref="website_slides.model_slide_channel_partner"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.action_download_selected_partners_dossiers()
         </field>
     </record>
 

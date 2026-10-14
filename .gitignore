@@ -13,6 +13,7 @@ data/*
 *.pyc
 .agents
 *.dump
+respaldos/
 addons/scratch/
 config/nginx/tls/
 graficos_estados/*

@@ -40,6 +40,10 @@
     ],
     "demo": [],
     'assets': {
+        'web.assets_backend': [
+            'custom_quiz_elearning/static/src/css/search_panel.css',
+            'custom_quiz_elearning/static/src/js/search_panel_tooltip.js',
+        ],
         'web.assets_frontend': [
             'custom_quiz_elearning/static/src/css/quiz_styles.css',
             'custom_quiz_elearning/static/src/css/dynamic_form.css',

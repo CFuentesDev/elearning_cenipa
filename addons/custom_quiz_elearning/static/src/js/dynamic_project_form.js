@@ -73,8 +73,10 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 if (result.error) {
                     this.state.error = result.error;
                 } else {
-                    this.state.schema = result.schema || [];
-                    this.state.currentRate = parseFloat(result.current_bcv_rate || (result.values && result.values.exchange_rate)) || 1.0;
+                    const rawValRate = result.values && parseFloat(result.values.exchange_rate);
+                    const bcvRate = parseFloat(result.current_bcv_rate);
+                    this.state.currentRate = (rawValRate && rawValRate > 1.0 && rawValRate < 100000.0) ? rawValRate : (bcvRate || 1.0);
+                    this.state.current_bcv_rate = bcvRate || this.state.currentRate;
                     this.state.activeTab = (this.state.schema.length > 0) ? (this.state.schema[0].tab || 'General') : '';
                     this.state.values = result.values || {};
                     if (this.state.schema) {
@@ -742,15 +744,27 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             return !isNaN(val) && val > 0;
         }
 
+        getEffectiveRate() {
+            const rawRate = parseFloat(this.state.values && this.state.values.exchange_rate);
+            if (rawRate && rawRate > 1.0 && rawRate < 100000.0) {
+                return rawRate;
+            }
+            const bcvRate = parseFloat(this.state.current_bcv_rate || this.state.currentRate);
+            if (bcvRate && bcvRate > 1.0 && bcvRate < 100000.0) {
+                return bcvRate;
+            }
+            return rawRate || bcvRate || 1.0;
+        }
+
         formatVesAmount(amount) {
             const num = parseFloat(String(amount).replace(',', '.').trim()) || 0;
-            const rate = parseFloat(this.state.values.exchange_rate || this.state.current_bcv_rate) || 1.0;
+            const rate = this.getEffectiveRate();
             return (num * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
         getFormattedRate() {
-            const rate = parseFloat(this.state.values.exchange_rate || this.state.current_bcv_rate) || 1.0;
-            return rate.toFixed(2);
+            const rate = this.getEffectiveRate();
+            return rate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
         }
 
         parseFloat(val) {

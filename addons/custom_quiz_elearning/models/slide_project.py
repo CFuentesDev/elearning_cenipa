@@ -1,3 +1,5 @@
+import base64
+import os
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -38,6 +40,14 @@ class SlideProject(models.Model):
     _name = 'slide.project'
     _description = 'Proyecto de Curso'
 
+    @api.model
+    def get_cintillo_base64(self):
+        img_path = os.path.join(os.path.dirname(__file__), '../static/src/img/cintillo_mppesca_cenipa.png')
+        if os.path.exists(img_path):
+            with open(img_path, 'rb') as f:
+                return base64.b64encode(f.read()).decode('utf-8')
+        return ''
+
     name = fields.Char(string='Nombre del Proyecto', required=True)
     description = fields.Text(string='Descripción detallada de la situación o realidad actual')
     channel_id = fields.Many2one('slide.channel', string='Curso', required=True)
@@ -55,10 +65,15 @@ class SlideProject(models.Model):
         string='Moneda', 
         default=lambda self: self.env.ref('base.USD', raise_if_not_found=False) or self.env.company.currency_id
     )
+
+    def _default_exchange_rate(self):
+        return self.env['cenipa.exchange.rate'].get_rate_for_date()
+
     total_amount_current_year = fields.Monetary(string='Monto total ($ USD)', currency_field='currency_id')
     exchange_rate = fields.Float(
         string='Tasa de Cambio (Bs/USD)', 
         digits=(12, 4), 
+        default=_default_exchange_rate,
         compute='_compute_exchange_rate', 
         store=True, 
         readonly=False,
@@ -150,10 +165,16 @@ class SlideProject(models.Model):
 
     @api.depends('start_date')
     def _compute_exchange_rate(self):
+        latest_rate = self.env['cenipa.exchange.rate'].get_rate_for_date()
         for rec in self:
-            if not rec.exchange_rate or rec.exchange_rate <= 0:
+            if not rec.exchange_rate or rec.exchange_rate <= 1.0 or rec.exchange_rate > 100000.0:
                 target_date = rec.start_date or fields.Date.context_today(rec)
-                rec.exchange_rate = self.env['cenipa.exchange.rate'].get_rate_for_date(target_date)
+                rec.exchange_rate = self.env['cenipa.exchange.rate'].get_rate_for_date(target_date) or latest_rate
+
+    def action_update_exchange_rate(self):
+        latest_rate = self.env['cenipa.exchange.rate'].get_rate_for_date()
+        for rec in self:
+            rec.write({'exchange_rate': latest_rate})
 
     @api.depends('total_amount_current_year', 'exchange_rate')
     def _compute_total_amount_ves(self):
@@ -168,6 +189,14 @@ class SlideProject(models.Model):
             usd = self.env.ref('base.USD', raise_if_not_found=False)
             if usd:
                 self._cr.execute("UPDATE slide_project SET currency_id = %s WHERE currency_id IS NULL;", (usd.id,))
+            latest_rate = self.env['cenipa.exchange.rate'].get_rate_for_date()
+            if latest_rate and latest_rate > 1.0:
+                self._cr.execute("""
+                    UPDATE slide_project 
+                    SET exchange_rate = %s,
+                        total_amount_ves = COALESCE(total_amount_current_year, 0.0) * %s
+                    WHERE exchange_rate IS NULL OR exchange_rate <= 1.0 OR exchange_rate > 100000.0;
+                """, (latest_rate, latest_rate))
         except Exception:
             pass
         return res
@@ -192,6 +221,10 @@ class SlideProject(models.Model):
                     first_phase = template.phase_ids.sorted(key=lambda p: p.sequence)[0]
                     vals['phase_id'] = first_phase.id
 
+        if 'exchange_rate' not in vals or not vals.get('exchange_rate') or vals.get('exchange_rate') <= 1.0 or vals.get('exchange_rate') > 100000.0:
+            target_date = vals.get('start_date') or fields.Date.context_today(self)
+            vals['exchange_rate'] = self.env['cenipa.exchange.rate'].get_rate_for_date(target_date) or self.env['cenipa.exchange.rate'].get_rate_for_date()
+
         project = super(SlideProject, self).create(vals)
         
         if project.leader_id:
@@ -205,6 +238,12 @@ class SlideProject(models.Model):
 
 
     def write(self, vals):
+        if 'exchange_rate' in vals:
+            rate = vals.get('exchange_rate')
+            if not rate or rate <= 1.0 or rate > 100000.0:
+                target_date = vals.get('start_date') or (self[:1].start_date if self else None) or fields.Date.context_today(self)
+                vals['exchange_rate'] = self.env['cenipa.exchange.rate'].get_rate_for_date(target_date) or self.env['cenipa.exchange.rate'].get_rate_for_date()
+
         participantes_previos = {p.id: p.participant_ids.ids for p in self}
         
         res = super(SlideProject, self).write(vals)

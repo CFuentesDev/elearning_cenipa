@@ -2,6 +2,51 @@
 
 Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
+## [2026-10-12] Corrección y Sincronización Automática de Tasa de Cambio BCV en Proyectos
+* **Diagnóstico de Causa Raíz:**
+  - Los 87 proyectos existentes en la base de datos conservaban `exchange_rate = 1.0000` (inicializado por defecto en columnas SQL de Postgres), lo que congelaba la tasa y el contravalor VES.
+  - La condición previa `if not rec.exchange_rate or rec.exchange_rate <= 0` evaluaba a `False` para `1.0000`, impidiendo la actualización con la tasa oficial activa (`875.6505 Bs/$`).
+  - En los controladores (`project_form_controller.py`) y frontend OWL (`dynamic_project_form.js`), las expresiones `project.exchange_rate or current_bcv_rate` evaluaban a `1.0` debido a su naturaleza truthy en Python/JS.
+* **Modelo `slide.project` y `cenipa.exchange.rate`:**
+  - Añadido valor por defecto `default=_default_exchange_rate` apuntando dinámicamente a la última tasa oficial de `cenipa.exchange.rate`.
+  - En `_compute_exchange_rate`, `create` y `write`: sanitización automática que detecta tasas dummy (`<= 1.0`) o anómalas (`> 100000.0`) y asigna la tasa BCV oficial para la fecha del proyecto o actual.
+  - En `cenipa.exchange.rate`: ganchos en `create` y `write` (`_sync_projects_exchange_rate`) para propagar automáticamente la nueva tasa oficial a proyectos que aún conserven tasa dummy o nula.
+  - En `_auto_init`: script de migración SQL que actualizó de forma inmediata el 100% de los proyectos en la base de datos (87/87) a la tasa oficial de 875.6505 Bs/$ y recalculó `total_amount_ves`.
+  - Añadido método de acción backend `action_update_exchange_rate` con botón interactivo en la vista formulario (`gestion_proyectos_views.xml`) junto a `exchange_rate` para permitir refrescar la tasa en cualquier momento.
+  - En la vista lista (tree view), se incorporó la columna opcional `Tasa (Bs/$)` con 4 decimales.
+* **Controladores y Frontend OWL:**
+  - En `project_form_controller.py`: `get_form_schema`, `get_native_data`, `submit_form` y `submit_native_data` sanitizan la tasa de cambio con fallback a `cenipa.exchange.rate.get_rate_for_date()`.
+  - En `dynamic_project_form.js`: implementado el helper `getEffectiveRate()` para evitar que tasas `1.0` bloqueen el cálculo del contravalor estimado en Bolívares.
+* **Reporte QWeb-PDF (`slide_project_report.xml`):**
+  - Formato oficial adaptado al documento institucional *proyecto algas.docx* con cintillo ministerial MPPESCA/CENIPA embebido en base64, portada formal, ficha técnica con tablas de coordinación, Plan de la Patria (7T), matriz FODA semaforizada, desglose de actividades por fases y resumen presupuestario con desglose USD, Tasa Oficial BCV (4 decimales) y total VES.
+
+## [2026-10-12] Explorador de Expedientes Estudiantiles y Descarga Jerárquica en ZIP por Estado, Estudiante y Curso
+* **Modelo y Relaciones:**
+  - En `cenipa.student.document` se integraron los campos `partner_state_id` (relacionado y almacenado), `partner_vat` (cédula con fallback a vat) y `channel_ids` (cursos del participante computados vía `slide.channel.partner` con función de búsqueda dedicada).
+  - En `slide.channel` se implementó el cómputo `student_document_count`, la acción `action_view_student_dossiers` y la acción `action_download_channel_dossiers`.
+  - En `slide.channel.partner` y `res.partner` se añadieron las acciones de descarga individual y múltiple de expedientes digitales (`action_download_partner_dossier`, `action_download_selected_partners_dossiers`, `action_download_student_dossier`).
+* **Controlador y Generador ZIP (`student_dossier_controller.py`):**
+  - Implementado el endpoint `/web/student_documents/download_dossier` con control de acceso por roles (administradores y revisores de eLearning vs participantes de portal).
+  - Empaquetado en memoria (streaming con `zipfile` y `io.BytesIO`) preservando la jerarquía solicitada:
+    - Expediente individual: `Expediente_[Cedula]_[Nombre]/[Tipo_Documento].[ext]`
+    - Expediente por curso: `Expedientes_[Curso]/[Estado]/[Cedula] - [Nombre]/[Tipo_Documento].[ext]`
+    - Expediente libre/masivo: `Expedientes_CENIPA/[Estado]/[Cedula] - [Nombre]/[Tipo_Documento].[ext]`
+  - Sanitización estricta de nombres de carpetas y ficheros contra caracteres ilegales en sistemas de archivos.
+* **Vistas de Odoo Backend:**
+  - En `student_document_views.xml`: Incorporado `<searchpanel>` en la vista de búsqueda con filtros jerárquicos por Cursos (`channel_ids`), Estados (`partner_state_id`), Tipo de Recaudo (`document_type_id`) y Estatus (`state`).
+  - Creada la acción y menú "Explorador de Expedientes" con agrupación predeterminada `Estado / Estudiante`.
+  - Registrada la acción de servidor masiva "Descargar Expedientes Seleccionados (ZIP)" en el menú Acción de la vista lista.
+  - En `slide_slide_views.xml`: Añadido Smart Button de Expedientes con contador de recaudos y botón de descarga de todos los expedientes del curso.
+  - En `gestion_participantes_cursos.xml`: Integrada la pestaña "📂 Expediente Digital" en la ficha del participante y acción masiva para descargar expedientes seleccionados de los inscritos.
+* **Pruebas Automatizadas:**
+  - Creada suite `test_student_dossier.py` verificando campos relacionales, conteo por cursos, generación de endpoints y ensamblaje de la jerarquía ZIP. Cobertura ejecutada con éxito.
+
+## [2026-10-12] Estandarización Presupuestaria en USD ($) y Cómputo Automático de Tasa BCV
+* Creado el modelo `cenipa.exchange.rate` con histórico de tasas cambiarias oficiales, cálculo por fecha más cercana y restricción de administración exclusiva para administradores (`base.group_system`).
+* En `slide.project`, estandarizado el campo `total_amount_current_year` a USD ($) con cómputo automático de contravalor en Bolívares (`total_amount_ves`).
+* En `dynamic_project_form.js` se encapsularon métodos auxiliares en el componente OWL resolviendo el error `TypeError: scope.parseFloat is not a function`.
+* En `project_form_controller.py` se corrigió el shadowing de `fields` preservando `fields.Date.context_today()`.
+
 ## [2026-10-11] Auto-Detección y Cómputo Obligatorio para 'Fecha de la Última Data'
 * Implementado `_auto_init` en `slide.project.form.field` para forzar `is_computed = True` y `compute_logic = 'last_project_update'` en todas las definiciones de campo existentes en PostgreSQL asociadas a "Fecha de la Última Data".
 * En `project_form_controller.py` (`get_form_schema`), se detecta automáticamente por nombre el campo y se persiste como computado en BD para que el frontend OWL lo bloquee (`disabled`) e inyecte el distintivo "Auto (Última Carga)".
@@ -641,3 +686,14 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * **Restricción de Seguridad en Tasas:** Se revocaron los permisos de escritura/creación/eliminación de tasas a `group_gestion_participantes_admin` y `group_website_slides_manager`, reservando la visibilidad del menú y la administración de tasas exclusivamente a Administradores del Sistema (`base.group_system`). El campo `exchange_rate` en la ficha de proyectos se fijó como solo lectura (`readonly="1"`).
 * **Corrección de Error QWeb OWL (scope.parseFloat):** Se eliminó la invocación directa de funciones globales (`parseFloat`) dentro de las expresiones de plantilla en `NativeProjectData` y `DynamicProjectForm`. Se encapsuló la lógica en métodos de clase (`hasValidAmount`, `getFormattedRate`, `hasValidTableSum`, `formatVesTableSum`), resolviendo la excepción `TypeError: scope.parseFloat is not a function`.
 * **Corrección de Variable Shadowing en Controlador (fields.Date):** Se importó `fields` desde `odoo` en `project_form_controller.py` y se renombró la variable local `fields` en `get_form_schema` a `phase_fields`, eliminando el solapamiento que causaba `AttributeError: 'slide.project.form.field' object has no attribute 'Date'` y `NameError: name 'fields' is not defined` al resolver la tasa oficial del día con `fields.Date.context_today(project)`.
+
+## [2026-10-12] Rediseño Institucional del Formato Imprimible de Proyectos (Plantilla Proyecto Algas)
+* **Incorporación de Cintillo Oficial MPPESCA / CENIPA:** Se extrajo el cintillo institucional oficial del documento de referencia y se integró como asset en `custom_quiz_elearning/static/src/img/cintillo_mppesca_cenipa.png`. Se implementó el método `get_cintillo_base64` en el modelo `slide.project` para garantizar la resolución offline libre de errores de red (`ProtocolUnknownError`) en `wkhtmltopdf`.
+* **Rediseño de Portada y Ficha de Proyecto:** Portada con tipografía moderna, títulos estructurados, alineación regional y salto formal. La Ficha de Proyecto incorpora tablas de datos de coordinación/equipo y tablas consolidadas de datos económicos en USD ($), tasa oficial BCV, contravalor en Bolívares (Bs.), localización geográfica y alineación estratégica con el Plan de la Patria (7T).
+* **Barras de Fase Estilizadas (Estilo Banner):** Cada una de las 5 fases del proyecto ahora se presenta con una barra banner verde claro (`#E2F0D9`) con tipografía bold y badge lateral en bloque azul marino (`#1B4965`) indicando el estado de evaluación (`APROBADO`, `ENTREGADO`, `REQUIERE MODIFICACIÓN`, `SIN EMPEZAR`).
+* **Estilos Semánticos en Tablas Compuestas:** 
+  - Matriz FODA con encabezado azul marino `#1B4965` y celdas de *Tipo* coloreadas semánticamente (Fortaleza en verde pastel, Oportunidad en azul pastel, Debilidad en ocre/naranja y Amenaza en rojo carmín).
+  - Tablas de Actividades, Acciones y Presupuesto con encabezados verde oliva institucional (`#5C8032` / `#709255`), bordes limpios y resaltado de códigos identificadores (`OE-1`, `ACT01`).
+* **Resumen Financiero y Bibliografía:** Se añadió tarjeta de resumen financiero consolidado al cierre de la Fase V con totales en USD ($) y Bolívares (Bs.), y bloque formal de Bibliografía y Referencias Técnicas avalado por CENIPA y MPPESCA.
+* **Validación en Vivo:** Compilación validada en contenedor sobre el proyecto real de macroalgas (ID 171) y proyectos de alto volumen (ID 222), verificando renderizado de 9 páginas completas sin inconsistencias visuales ni errores de ejecución.
+

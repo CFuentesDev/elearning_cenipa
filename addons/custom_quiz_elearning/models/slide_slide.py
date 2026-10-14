@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 from odoo.exceptions import AccessError
 
 def _slide_sort_key(slide):
@@ -63,6 +63,51 @@ class SlideChannel(models.Model):
         default=0,
         help="Cantidad de horas académicas asignadas a este curso."
     )
+    student_document_count = fields.Integer(
+        string="Expedientes de Participantes",
+        compute="_compute_student_document_count"
+    )
+
+    def _compute_student_document_count(self):
+        for channel in self:
+            partner_ids = channel.channel_partner_ids.mapped('partner_id').ids
+            if partner_ids:
+                channel.student_document_count = self.env['cenipa.student.document'].search_count([
+                    ('partner_id', 'in', partner_ids)
+                ])
+            else:
+                channel.student_document_count = 0
+
+    def action_view_student_dossiers(self):
+        self.ensure_one()
+        partner_ids = self.channel_partner_ids.mapped('partner_id').ids
+        return {
+            'name': _('Expedientes: %s') % self.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'cenipa.student.document',
+            'view_mode': 'tree,form',
+            'domain': [('partner_id', 'in', partner_ids)],
+            'context': {
+                'default_channel_id': self.id,
+                'search_default_group_by_partner_state_id': 1,
+                'search_default_group_by_partner': 1,
+            }
+        }
+
+    def action_download_channel_dossiers(self):
+        self.ensure_one()
+        partner_ids = self.channel_partner_ids.mapped('partner_id').ids
+        docs = self.env['cenipa.student.document'].search([
+            ('partner_id', 'in', partner_ids),
+            ('attachment_id', '!=', False)
+        ]).filtered(lambda d: d.attachment_id and d.attachment_id.datas)
+        if not docs:
+            raise exceptions.UserError(_("El curso '%s' no tiene documentos con archivos disponibles para descargar.") % self.name)
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/student_documents/download_dossier?channel_id={self.id}',
+            'target': 'self',
+        }
 
     def _compute_custom_has_pending_request(self):
         for channel in self:
