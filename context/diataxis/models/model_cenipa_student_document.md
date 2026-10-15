@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: cenipa.student.document"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -25,6 +25,9 @@ Documento Probatorio de Estudiante CENIPA
 | `attachment_mimetype` | `Char` | No | Tipo MIME |
 | `file_name` | `Char` | No | Nombre del Archivo |
 | `file_size` | `Integer` | No | Tamaño (Bytes) |
+| `partner_state_id` | `Many2one` | No | Estado / Región |
+| `partner_vat` | `Char` | No | Cédula / Identificación |
+| `channel_ids` | `Many2many` | No | Cursos Inscritos |
 | `upload_date` | `Datetime` | No | Fecha de Carga |
 | `state` | `Selection` | No | Estado |
 | `rejection_reason` | `Text` | No | Motivo de Rechazo / Observación |
@@ -37,10 +40,15 @@ Documento Probatorio de Estudiante CENIPA
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `_compute_partner_vat()` | `@api.depends` | `self` |
+| `_compute_channel_ids()` | `@api.depends` | `self` |
+| `_search_channel_ids()` | N/A | `self`, `operator`, `value` |
 | `action_approve()` | N/A | `self` |
 | `action_reject()` | N/A | `self`, `reason` |
 | `action_reset_pending()` | N/A | `self` |
 | `action_download_document()` | N/A | `self` |
+| `action_download_student_dossier()` | N/A | `self` |
+| `action_download_selected_dossiers()` | N/A | `self` |
 
 
 ---

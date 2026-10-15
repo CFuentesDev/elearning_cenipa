@@ -263,11 +263,14 @@ class ResUsers(models.Model):
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
-    user_id = fields.Many2one("res.users", compute="_compute_user_id", store=False)
+    user_id = fields.Many2one("res.users", compute="_compute_user_id", search="_search_user_id", store=False)
 
     def _compute_user_id(self):
         for partner in self:
             partner.user_id = partner.user_ids[0] if partner.user_ids else False
+
+    def _search_user_id(self, operator, value):
+        return [("user_ids", operator, value)]
 
     user_country_id = fields.Many2one(
         "res.country",

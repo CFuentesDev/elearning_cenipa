@@ -101,7 +101,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     this.state.phasesStatus = result.phases_status || [];
                     this.state.continuousMode = !!result.continuous_mode;
                     this.state.deliverableState = result.deliverable_state || false;
-                    this.state.isReadonly = ['delivered'].includes(this.state.deliverableState);
+                    this.state.isReadonly = ['delivered', 'approved'].includes(this.state.deliverableState);
                     this.state.showFeedback = ['approved', 'needs_modification', 'rejected'].includes(this.state.deliverableState);
                     this.state.isDirty = false;
                     
@@ -148,11 +148,6 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         setTab(tabName) {
-            if (this.state.isDirty) {
-                if (!confirm("Tienes cambios sin guardar en esta fase. ¿Deseas cambiar de pestaña de todos modos?")) {
-                    return;
-                }
-            }
             this.state.activeTab = tabName;
         }
 
@@ -201,6 +196,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             if (ev) {
                 ev.preventDefault();
             }
+            if (this.state.saving) {
+                return;
+            }
             this.state.saving = true;
             this.state.successMessage = null;
             this.state.error = null;
@@ -211,6 +209,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
                 const result = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
+                    phase_id: this.state.selectedPhaseId,
                     data: dataPayload,
                     composite_data: compositePayload
                 });
@@ -385,6 +384,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         async submitDeliverable() {
+            if (this.state.isReadonly || this.state.saving) return;
             if (!confirm("¿Estás seguro de enviar esta fase a revisión? Una vez enviada, quedará registrada y podrás continuar cargando las siguientes fases.")) {
                 return;
             }
@@ -431,6 +431,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 const { dataPayload, compositePayload } = this._preparePayloads();
                 const saveResult = await ajax.rpc('/project/form/submit', {
                     project_id: this.props.projectId,
+                    phase_id: this.state.selectedPhaseId,
                     data: dataPayload,
                     composite_data: compositePayload
                 });

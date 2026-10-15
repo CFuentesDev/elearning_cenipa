@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.form.field"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -26,6 +26,8 @@ Campo de Formulario Dinámico
 | `field_type` | `Selection` | **Sí** | Tipo de Campo |
 | `required` | `Boolean` | No | Obligatorio |
 | `single_row` | `Boolean` | No | Fila Única (Tablas) |
+| `is_computed` | `Boolean` | No | Calculado Automáticamente |
+| `compute_logic` | `Selection` | No | Lógica de Cómputo |
 | `target_model_id` | `Many2one` | No | Modelo Relacional |
 | `target_column_id` | `Many2one` | No | Columna a Sumar (Para Sumatoria Vertical) |
 | `domain` | `Char` | No | Dominio |
@@ -38,6 +40,7 @@ Campo de Formulario Dinámico
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `_auto_init()` | `@api.model` | `self` |
 
 
 ---

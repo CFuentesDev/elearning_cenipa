@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.form.value"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -38,6 +38,8 @@ Respuesta del Formulario
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `_compute_value_date()` | `@api.depends` | `self` |
+| `_inverse_value_date()` | N/A | `self` |
 | `_compute_display_value()` | `@api.depends` | `self` |
 | `_get_models()` | `@api.model` | `self` |
 

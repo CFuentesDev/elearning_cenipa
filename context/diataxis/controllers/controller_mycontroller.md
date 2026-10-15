@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: MyController"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, controller, web_drivers]
 status: active
 ---
