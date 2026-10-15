@@ -1,7 +1,7 @@
 ---
 title: "Controlador REST: ProjectFormController"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, controller, custom_quiz_elearning]
 status: active
 ---
@@ -21,7 +21,7 @@ Controlador HTTP REST del módulo `custom_quiz_elearning`.
 | `_validate_form_data()` | N/A | `self`, `project`, `data`, `composite_data` |
 | `_check_project_access()` | N/A | `self`, `project` |
 | `get_form_schema()` | `@http.route` | `self`, `project_id`, `phase_id` |
-| `submit_form_data()` | `@http.route` | `self`, `project_id`, `data`, `composite_data` |
+| `submit_form_data()` | `@http.route` | `self`, `project_id`, `data`, `composite_data`, `phase_id` |
 | `submit_deliverable()` | `@http.route` | `self`, `project_id`, `phase_id` |
 | `get_native_options()` | `@http.route` | `self`, `model`, `domain` |
 | `get_native_data()` | `@http.route` | `self`, `project_id` |

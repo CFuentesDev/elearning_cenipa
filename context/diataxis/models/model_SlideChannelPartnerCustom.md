@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: SlideChannelPartnerCustom"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -19,6 +19,7 @@ Modelo ORM Odoo
 | Campo | Tipo | Requerido | Etiqueta |
 |---|---|---|---|
 | `academic_record_ids` | `Many2many` | No | Registro Académico |
+| `student_document_ids` | `One2many` | No | Recaudos del Estudiante |
 
 
 ---
@@ -26,6 +27,8 @@ Modelo ORM Odoo
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `action_download_partner_dossier()` | N/A | `self` |
+| `action_download_selected_partners_dossiers()` | N/A | `self` |
 | `_compute_academic_record_ids()` | N/A | `self` |
 
 

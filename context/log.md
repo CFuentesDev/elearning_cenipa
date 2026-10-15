@@ -707,3 +707,11 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
   - Se agregó soporte para `exchange_rate` en `native_field_names` de `submit_form_data()`.
   - Se desenmascararon los errores de servidor en el frontend (`error?.data?.message || ...`) en lugar de fijar la cadena genérica "Error de conexión", permitiendo retroalimentación real al usuario.
 
+## [2026-10-15] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+## [2026-10-15] Árbol Jerárquico | Módulo web_drivers
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `web_drivers`.
+
+## [2026-10-15] Corrección de Proyectos en Blanco, Concurrencia y Búsqueda de Usuario
+* Restauración de this.state.schema en dynamic_project_form.js, guardias anti-concurrencia y phase_id explícito; search=_search_user_id en res.partner; reintentos transaccionales ante SerializationFailure en controllers de proyectos y portal de estudiantes.

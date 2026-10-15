@@ -2,6 +2,8 @@
 import base64
 import json
 import logging
+import time
+import psycopg2
 import werkzeug.urls
 from odoo.addons.web_drivers.validation import validate_model_values
 
@@ -291,9 +293,19 @@ class CenipaStudentPortal(CustomerPortal):
                     'custom_municipality_id': user_vals.get('custom_municipality_id', user.custom_municipality_id.id),
                     'custom_parish_id': user_vals.get('custom_parish_id', user.custom_parish_id.id),
                 })
-                if user_vals:
-                    user.sudo().write(user_vals)
-                partner.sudo().write(write_vals)
+                max_retries = 3
+                for attempt in range(max_retries):
+                    try:
+                        with request.env.cr.savepoint():
+                            if user_vals:
+                                user.sudo().write(user_vals)
+                            partner.sudo().write(write_vals)
+                        break
+                    except psycopg2.errors.SerializationFailure:
+                        _logger.warning("Falla de concurrencia al actualizar perfil de estudiante %s (intento %s/%s). Reintentando...", partner.id, attempt + 1, max_retries)
+                        if attempt == max_retries - 1:
+                            raise
+                        time.sleep(0.15 * (attempt + 1))
 
                 # Si venía de una lección o curso bloqueado y ya completó la ficha, retornarlo fluidamente
                 raw_redirect = post.get('redirect')

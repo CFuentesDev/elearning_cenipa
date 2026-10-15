@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project"
 type: reference
-date: 2026-09-29
+date: 2026-10-15
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -24,7 +24,10 @@ Proyecto de Curso
 | `start_date` | `Date` | No | Fecha de inicio del proyecto |
 | `funding_source` | `Selection` | No | Fuentes de Financiamiento |
 | `currency_id` | `Many2one` | No | Moneda |
-| `total_amount_current_year` | `Monetary` | No | Monto total |
+| `total_amount_current_year` | `Monetary` | No | Monto total ($ USD) |
+| `exchange_rate` | `Float` | No | Tasa de Cambio (Bs/USD) |
+| `ves_currency_id` | `Many2one` | No | Moneda Bs. |
+| `total_amount_ves` | `Monetary` | No | Monto total en Bolívares (Bs.) |
 | `coordinator_id` | `Many2one` | No | Responsable Tutor |
 | `coordinator_vat` | `Char` | No | Cédula |
 | `coordinator_email` | `Char` | No | Correo electrónico |
@@ -55,6 +58,13 @@ Proyecto de Curso
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `get_cintillo_base64()` | `@api.model` | `self` |
+| `_default_exchange_rate()` | N/A | `self` |
+| `_compute_ves_currency()` | N/A | `self` |
+| `_compute_exchange_rate()` | `@api.depends` | `self` |
+| `action_update_exchange_rate()` | N/A | `self` |
+| `_compute_total_amount_ves()` | `@api.depends` | `self` |
+| `_auto_init()` | N/A | `self` |
 | `_check_participants_unique_project()` | `@api.constrains` | `self` |
 | `create()` | `@api.model` | `self`, `vals` |
 | `write()` | N/A | `self`, `vals` |

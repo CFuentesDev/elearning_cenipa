@@ -555,7 +555,7 @@
                                 </div>
                             </t>
 
-                            <form action="/my/student/update_profile" method="post">
+                            <form action="/my/student/update_profile" method="post" onsubmit="var btn=this.querySelector('button[type=submit]'); if(btn &amp;&amp; btn.disabled) return false; if(btn){ btn.disabled=true; btn.innerHTML='&lt;i class=\'fa fa-spinner fa-spin me-2\'&gt;&lt;/i&gt; Guardando...'; } return true;">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="redirect" t-att-value="redirect_url"/>
                                 <input type="hidden" name="is_gate" t-att-value="'1' if is_gate else ''"/>
