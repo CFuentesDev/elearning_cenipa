@@ -1,121 +1,105 @@
-# Plan de Implementación (SDD) - Corrección de Envío de Proyectos en Blanco, Concurrencia y Búsqueda de Usuario en Producción
+# Plan de Implementación (SDD) - Visualización, Descarga e Impresión Segura de Proyectos PDF
 
 ## 1. Diagnóstico del Problema y Causa Raíz
 
 ### Contexto
-En el servidor de producción (`seminar-web-1`), los estudiantes reportan que al intentar enviar sus proyectos del Diplomado, los datos no se envían y el formulario queda en blanco. Simultáneamente, los registros del servidor exhiben tres fallas críticas continuas:
-1. `ERROR main odoo.osv.expression: Non-stored field res.partner.user_id cannot be searched.`
-2. `bad query: UPDATE "slide_project_form_value" ... could not serialize access due to concurrent update`
-3. `bad query: UPDATE "cenipa_student_document" ... could not serialize access due to concurrent update` seguido de `psycopg2.errors.SerializationFailure: could not serialize access due to concurrent update` en `portal_student.py`.
+Al presionar el botón "Imprimir PDF" en el formulario dinámico del proyecto (`dynamic_project_form.js`), el navegador del usuario abre una pestaña hacia la URL:
+`https://plataformaeducativa.cenipa.gob.ve/report/pdf/custom_quiz_elearning.report_slide_project/247`
+resultando en una pantalla de error del servidor, 403 Acceso Denegado o redirección forzada a la pantalla de Login.
 
-### Causas Raíz Identificadas
-
-1. **Omisión de Asignación de Esquema en OWL (`dynamic_project_form.js`):**
-   - En el commit `3d8f8306c10d7017834d688c495b30cf8fb3b62b` se omitió la asignación `this.state.schema = result.schema || [];` dentro del método `loadSchema`.
-   - Consecuencia: `this.state.schema` permanece como arreglo vacío `[]`. 
-   - La vista OWL evalúa `t-if="state.schema.length === 0"` y oculta todos los campos del formulario, las pestañas y los botones de acción ("Guardar Datos", "Enviar a Revisión"), o envía payloads vacíos (`{}`) al backend.
-   - Al recibir payloads vacíos, el backend crea registros por defecto vacíos en `slide.project.form.value`, resultando en que el proyecto se guarde y envíe completamente en blanco.
-
-2. **Campo Computado No Almacenable sin Búsqueda (`res.partner.user_id` en `web_drivers`):**
-   - En `addons/web_drivers/models/models.py`, `user_id` en `res.partner` se definió como `fields.Many2one("res.users", compute="_compute_user_id", store=False)` sin implementar el parámetro `search="_search_user_id"`.
-   - Cuando las reglas de registro de Odoo, el portal o las vistas de `slide.channel.partner` evalúan filtros por usuario (`[('partner_id.user_id', ...)]` o `[('user_id', ...)]`), Odoo aborta la resolución con `Non-stored field res.partner.user_id cannot be searched.`, degradando las consultas y arrojando decenas de excepciones por segundo.
-
-3. **Falta de Idempotencia / Bloqueo de Doble Clic y Fallas de Serialización:**
-   - En `dynamic_project_form.js`, ni `submitForm` ni `submitDeliverable` verificaban `if (this.state.saving) return;` antes de disparar la primera promesa RPC.
-   - En conexiones con latencia o ante doble clic del usuario, se disparaban dos llamadas paralelas concurrentes a `/project/form/submit`.
-   - Dado que Odoo ejecuta transacciones en PostgreSQL bajo el nivel de aislamiento `REPEATABLE READ`, dos transacciones intentando actualizar el mismo registro de `slide_project_form_value` (o `cenipa_student_document` al actualizar perfil) colisionan con `SerializationFailure` (`could not serialize access due to concurrent update`), abortando el guardado y provocando fallas operativas.
+### Causa Raíz
+1. **Ruta Nativa de Reporte sin Elevación de Privilegios (`sudo()`):**
+   - El botón en el frontend utilizaba el enlace nativo de reportes de Odoo:
+     `<a t-attf-href="/report/pdf/custom_quiz_elearning.report_slide_project/{{props.projectId}}" target="_blank">`
+   - En el controlador base de Odoo (`ReportController.report_routes`), la generación del reporte ejecuta:
+     `report.with_context(context)._render_qweb_pdf(reportname, docids, data=data)`
+     bajo el entorno directo del usuario en sesión (`request.env`), sin elevación `sudo()`.
+2. **Restricción de Reglas de Acceso y ACLs en `slide.project`:**
+   - En `custom_quiz_elearning/security/ir.model.access.csv`, los estudiantes (usuarios portal `base.group_portal` o usuarios base sin rol administrativo) **no** tienen permisos de lectura directa ORM sobre `slide.project` para evitar exposición de registros en el backend de Odoo.
+   - La seguridad en el formulario web se gestiona mediante control de acceso a nivel de controlador (`_check_project_access`), operando con `.sudo()`.
+   - Al ser invocado a través de `/report/pdf/...`, Odoo evalúa las reglas de seguridad ORM y genera inmediatamente una excepción `AccessError`, redirigiendo al usuario al login o presentando la pantalla de error 403.
+3. **Ausencia de Encabezado `Content-Disposition` con Nombre de Archivo:**
+   - La ruta nativa responde únicamente con `Content-Type: application/pdf`, sin encabezado `Content-Disposition` específico con el nombre del proyecto, lo que impide que el visor del navegador asigne el nombre del archivo al descargarlo o imprimirlo.
+4. **Dependencia Frágil de `request.env` en la Plantilla QWeb:**
+   - En `addons/custom_quiz_elearning/reports/slide_project_report.xml` (línea 431), la búsqueda de plantillas de respaldo utiliza `request.env['slide.project.form.template']`. Si el reporte es renderizado fuera de una petición web (o si `request` es nulo), se produce un error de ejecución.
 
 ---
 
-## 2. Especificación Técnica de la Solución (Zero Drift)
+## 2. Especificación Técnica de la Solución (Spec-Driven Development)
 
-### A. Frontend OWL: `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js`
-1. **Restauración de Esquema Reactivo:**
-   - En `loadSchema(targetPhaseId)`:
-     ```javascript
-     this.state.schema = result.schema || [];
-     ```
-     inmediatamente tras verificar que no hubo error en `result`.
-2. **Protección Anti-Doble Clic / Concurrencia:**
-   - Al inicio de `submitForm(ev)`:
-     ```javascript
-     if (this.state.saving) return;
-     this.state.saving = true;
-     ```
-   - Al inicio de `submitDeliverable()`:
-     ```javascript
-     if (this.state.isReadonly || this.state.saving) return;
-     this.state.saving = true;
-     ```
-3. **Paso Explícito de Fase:**
-   - Enviar `phase_id: this.state.selectedPhaseId` en `/project/form/submit` para evitar inferencias erróneas en el servidor.
-4. **Estados de Solo Lectura:**
-   - Actualizar `isReadonly`:
-     ```javascript
-     this.state.isReadonly = ['delivered', 'approved'].includes(this.state.deliverableState);
-     ```
-5. **Ergonomía de Pestañas:**
-   - En `setTab`: remover el diálogo `confirm()` innecesario al cambiar de pestaña dentro de la misma fase, ya que `this.state.values` se mantiene preservado en memoria del componente.
+### A. Endpoint Seguro en Controlador: `addons/custom_quiz_elearning/controllers/project_form_controller.py`
 
-### B. Backend Controlador: `addons/custom_quiz_elearning/controllers/project_form_controller.py`
-1. **Soporte de `phase_id` Explícito:**
-   - Firma: `def submit_form_data(self, project_id, data, composite_data=None, phase_id=None):`
-   - Si `phase_id` viene en la petición, obtener determinísticamente `phase = request.env['slide.project.phase'].sudo().browse(int(phase_id))`.
-2. **Manejo Resiliente de Serialización (Retry Pattern):**
-   - Envolver las operaciones de escritura en un bloque de reintento automático ante `psycopg2.errors.SerializationFailure` (hasta 3 intentos con `savepoint()`).
+Se implementa una ruta dedicada y retrocompatible con elevación `sudo()` controlada:
 
-### C. Modelo de Datos: `addons/web_drivers/models/models.py`
-1. **Implementación de Método de Búsqueda ORM:**
-   - Modificar `ResPartner.user_id`:
+- **Rutas HTTP Soportadas:**
+  - `/project/report/pdf/<int:project_id>` (Ruta principal del sistema)
+  - `/project/<int:project_id>/report/pdf` (Alias REST semántico)
+  - `/report/pdf/custom_quiz_elearning.report_slide_project/<int:project_id>` (Intercepción retrocompatible para solicitudes legacy)
+- **Métodos y Seguridad:**
+  - `type='http'`, `auth='user'`, `website=True`
+- **Flujo de Ejecución:**
+  1. Obtener el proyecto mediante `request.env['slide.project'].sudo().browse(project_id)`. Si no existe, lanzar `werkzeug.exceptions.NotFound`.
+  2. Evaluar permisos mediante `self._check_project_access(project)`. Si el usuario no es Líder del proyecto, participante miembro, tutor asignado, coordinador regional de su estado o administrador, retornar error `AccessError(403)`.
+  3. Cargar la acción de reporte `custom_quiz_elearning.action_report_slide_project` y renderizar el contenido con `report_action.sudo()._render_qweb_pdf([project.id])`.
+  4. Sanitizar el nombre del proyecto para el archivo:
      ```python
-     user_id = fields.Many2one("res.users", compute="_compute_user_id", search="_search_user_id", store=False)
-
-     def _search_user_id(self, operator, value):
-         return [("user_ids", operator, value)]
+     clean_name = re.sub(r'[\\/*?:"<>|]', '_', project.name or 'Proyecto').strip()
+     clean_name = re.sub(r'\s+', ' ', clean_name).strip('. ')
+     filename = f"Proyecto_{clean_name}_{project.id}.pdf"
      ```
+  5. Configurar `Content-Disposition`:
+     - Por defecto: `inline; filename="{filename}"` (abre el visor de PDF en el navegador listo para leer o imprimir).
+     - Si se pasa parámetro `?download=1` o `?download=true`: `attachment; filename="{filename}"`.
+  6. Retornar `request.make_response(pdf_content, headers=headers)`.
 
-### D. Formulario Estudiantil: `portal_student_templates.xml` y `portal_student.py`
-1. **Protección de Doble Envío:**
-   - Agregar `onsubmit` en la etiqueta `<form action="/my/student/update_profile" ...>` para deshabilitar el botón de envío y prevenir solicitudes duplicadas instantáneas.
-2. **Reintentos en Guardado de Ficha:**
-   - Envolver el guardado del perfil en `portal_student.py` con tolerancia y reintento ante `SerializationFailure`.
+### B. Actualización en Componente OWL: `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js`
+
+- Actualizar el elemento `<a>` del botón "Imprimir PDF":
+  ```xml
+  <a t-attf-href="/project/report/pdf/{{props.projectId}}" target="_blank" class="btn btn-secondary btn-lg px-5 shadow-sm text-white mb-2" t-att-class="state.isReadonly ? '' : 'ml-3'" title="Imprimir o Descargar Proyecto Completo (PDF)">
+      <i class="fa fa-print mr-2"></i>
+      <t t-esc="'Imprimir PDF'"/>
+  </a>
+  ```
+
+### C. Robustecimiento de Plantilla QWeb: `addons/custom_quiz_elearning/reports/slide_project_report.xml`
+
+- En la línea 431, sustituir:
+  `request.env['slide.project.form.template'].sudo().search([], limit=1)`
+  por:
+  `doc.env['slide.project.form.template'].sudo().search([], limit=1)`
+  garantizando que la obtención de la plantilla sea resiliente a cualquier contexto de ejecución.
 
 ---
 
 ## 3. Escenarios de Aceptación (Given - When - Then)
 
-### Escenario 1: Renderizado Completo del Formulario Dinámico
-- **Given:** Un estudiante matriculado que accede al formulario de su proyecto en `/slides/...`.
-- **When:** El componente OWL invoca `loadSchema()`.
-- **Then:** `state.schema` se llena con los campos y columnas de la fase activa, las pestañas se generan correctamente, todos los inputs se vinculan a sus valores guardados y los botones de acción se muestran habilitados.
+### Escenario 1: Estudiante participante imprime o visualiza su PDF
+- **Given:** Un estudiante participante o líder del proyecto con ID `247` ha iniciado sesión.
+- **When:** Hace clic en el botón "Imprimir PDF" en el formulario del proyecto.
+- **Then:** Se abre una pestaña nueva en `/project/report/pdf/247`, el servidor responde HTTP 200 con `Content-Type: application/pdf`, `Content-Disposition: inline; filename="Proyecto_..._247.pdf"`, y el visor del navegador muestra el documento con portada, ficha, banners de fase y resumen financiero listo para imprimir o guardar.
 
-### Escenario 2: Envío Seguro de Datos y Entregable sin Concurrencia
-- **Given:** Un estudiante completando el formulario de la fase actual.
-- **When:** Hace clic en "Enviar a Revisión" o hace doble clic por lentitud de red.
-- **Then:** La guardia de estado previene llamadas concurrentes simultáneas, los datos se guardan íntegros en `slide.project.form.value` y `slide.project.form.composite.row`, el entregable se genera con la información cargada y la fase se marca como `delivered`.
+### Escenario 2: Acceso retrocompatible a la URL anterior
+- **Given:** Un usuario hace clic en un marcador previo o la URL `https://plataformaeducativa.cenipa.gob.ve/report/pdf/custom_quiz_elearning.report_slide_project/247`.
+- **When:** El servidor procesa la petición HTTP.
+- **Then:** El controlador intercepta la ruta, valida los permisos del usuario con `_check_project_access`, genera el PDF con `sudo()` y lo entrega limpiamente con código HTTP 200 sin arrojar error 403 ni redirección de login.
 
-### Escenario 3: Búsquedas por `res.partner.user_id` sin Excepciones en Servidor
-- **Given:** Consultas del sistema, reglas de seguridad de `slide.channel.partner` o vistas de participantes evaluando `partner_id.user_id` o `user_id`.
-- **When:** El ORM de Odoo compila el dominio SQL en `odoo.osv.expression`.
-- **Then:** `_search_user_id` resuelve la búsqueda a través del campo relación `user_ids`, devolviendo los registros correctos sin registrar ningún error de `Non-stored field res.partner.user_id cannot be searched`.
+### Escenario 3: Acceso no autorizado a proyecto ajeno
+- **Given:** Un estudiante intenta acceder al PDF de un proyecto en el cual no es líder ni participante.
+- **When:** Solicita `/project/report/pdf/<id_ajeno>`.
+- **Then:** `_check_project_access` rechaza la solicitud y Odoo deniega el acceso con `AccessError`.
+
+### Escenario 4: Descarga directa de archivo
+- **Given:** Un usuario solicita `/project/report/pdf/247?download=1`.
+- **When:** El servidor procesa el parámetro `download`.
+- **Then:** La cabecera `Content-Disposition` se entrega como `attachment; filename="Proyecto_..._247.pdf"`, provocando la descarga directa del archivo en el equipo del usuario.
 
 ---
 
-## 4. Plan de Ejecución de Tareas
+## 4. Checklist de Tareas
 
-- [ ] **Tarea 1: Corrección en `dynamic_project_form.js`:**
-  - Restaurar `this.state.schema = result.schema || [];`.
-  - Agregar guardias `if (this.state.saving) return;` en `submitForm` y `submitDeliverable`.
-  - Pasar `phase_id` en las llamadas RPC.
-  - Ajustar `isReadonly` para fases aprobadas y eliminar confirmación innecesaria en `setTab`.
-- [ ] **Tarea 2: Corrección en `project_form_controller.py`:**
-  - Aceptar `phase_id` en `/project/form/submit`.
-  - Añadir retry transaccional ante `SerializationFailure`.
-- [ ] **Tarea 3: Corrección en `web_drivers/models/models.py`:**
-  - Agregar `search="_search_user_id"` y definir el método en `ResPartner`.
-- [ ] **Tarea 4: Corrección en `portal_student_templates.xml` y `portal_student.py`:**
-  - Añadir protección contra doble submit en el formulario de perfil estudiantil.
-  - Añadir retry ante `SerializationFailure` en `portal_update_student_profile`.
-- [ ] **Tarea 5: Verificación y Actualización de Documentación:**
-  - Ejecutar verificación de sintaxis y pruebas locales.
-  - Ejecutar `llm-wiki-maintainer` y registrar entrada atómica en `context/log.md`.
+- [ ] Modificar `addons/custom_quiz_elearning/controllers/project_form_controller.py` para agregar la función y rutas `download_project_report_pdf`.
+- [ ] Modificar `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js` para enlazar el botón a `/project/report/pdf/{{props.projectId}}`.
+- [ ] Modificar `addons/custom_quiz_elearning/reports/slide_project_report.xml` sustituyendo `request.env` por `doc.env`.
+- [ ] Verificar sintaxis Python y JavaScript.
+- [ ] Actualizar documentación Wiki `/context` y registrar en `context/log.md` mediante `append_log.py`.

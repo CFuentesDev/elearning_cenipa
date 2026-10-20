@@ -189,6 +189,20 @@ El sistema incluye la acción de reporte QWeb-PDF `custom_quiz_elearning.action_
   - *Actividades, Acciones y Presupuesto:* Encabezados verde oliva (`#5C8032`), celdas alternadas y códigos de identificación resaltados (`OE-1`, `ACT01`).
 - **Resumen Financiero y Bibliografía:** Tarjeta inferior de inversión consolidada con contravalor en divisas y moneda nacional al término de la Fase V, y bloque de cierre metodológico con referencias técnicas.
 
+### 5.1 Arquitectura del Endpoint Seguro de Reporte y Descarga
+Para sortear las restricciones de ACL ORM sobre estudiantes en portal y dotar al navegador de metadatos adecuados de archivo:
+- **Controlador:** `ProjectFormController.download_project_report_pdf` (`addons/custom_quiz_elearning/controllers/project_form_controller.py`).
+- **Rutas Expuestas:**
+  - `/project/report/pdf/<int:project_id>` (Ruta canónica enlazada desde `dynamic_project_form.js`).
+  - `/project/<int:project_id>/report/pdf` (Alias REST).
+  - `/report/pdf/custom_quiz_elearning.report_slide_project/<int:project_id>` y `<string:docids>` (Intercepción retrocompatible).
+- **Control de Acceso Centralizado:** Evalúa `self._check_project_access(project)`, autorizando únicamente a líderes, participantes miembros, tutores del curso, coordinadores regionales de su estado o administradores.
+- **Elevación Controlada:** Renderiza el PDF mediante `report_action.sudo()._render_qweb_pdf([project.id])`.
+- **Cabeceras HTTP y Ergonomía:**
+  - `Content-Type: application/pdf`
+  - `Content-Disposition: inline; filename="Proyecto_<nombre>_<id>.pdf"` (abre el visor PDF del navegador en nueva pestaña y preserva el nombre de archivo formal al presionar Guardar o Imprimir; si `?download=1`, conmuta a `attachment`).
+  - `Cache-Control: no-cache, no-store, must-revalidate`.
+
 ---
 
 ## 6. Documentos Relacionados

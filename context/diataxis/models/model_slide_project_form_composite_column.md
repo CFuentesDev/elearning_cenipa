@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: slide.project.form.composite.column"
 type: reference
-date: 2026-10-15
+date: 2026-10-20
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---

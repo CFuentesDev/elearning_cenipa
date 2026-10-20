@@ -715,3 +715,10 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-10-15] Corrección de Proyectos en Blanco, Concurrencia y Búsqueda de Usuario
 * Restauración de this.state.schema en dynamic_project_form.js, guardias anti-concurrencia y phase_id explícito; search=_search_user_id en res.partner; reintentos transaccionales ante SerializationFailure en controllers de proyectos y portal de estudiantes.
+
+## [2026-10-20] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-10-20] Corrección de acceso, visualización y descarga de reporte oficial PDF de proyectos
+* Implementación de endpoint seguro ProjectFormController.download_project_report_pdf (/project/report/pdf/<id>) con elevación sudo(), verificación centralizada de acceso por rol/miembro y cabeceras Content-Disposition inline/attachment con nombre formal del proyecto. Actualización de botón OWL en dynamic_project_form.js y desacoplamiento de request.env a doc.env en slide_project_report.xml para garantizar resiliencia total.
