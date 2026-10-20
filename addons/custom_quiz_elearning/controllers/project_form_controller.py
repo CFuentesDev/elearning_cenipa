@@ -1038,5 +1038,63 @@ class ProjectFormController(http.Controller):
             logging.getLogger(__name__).error(f"Error creating product: {str(e)}")
             return {'error': 'No se pudo crear el producto. Revise los datos introducidos.'}
 
+    @http.route([
+        '/project/report/pdf/<int:project_id>',
+        '/project/<int:project_id>/report/pdf',
+        '/report/pdf/custom_quiz_elearning.report_slide_project/<int:project_id>',
+        '/report/pdf/custom_quiz_elearning.report_slide_project/<string:docids>',
+    ], type='http', auth='user', website=True)
+    def download_project_report_pdf(self, project_id=None, docids=None, download=False, **kw):
+        """Descarga o visualiza en visor seguro el reporte PDF oficial del proyecto con elevación sudo()."""
+        import re
+        import werkzeug.exceptions
+        from odoo.exceptions import AccessError, UserError
+        from odoo import _
+
+        target_id = project_id
+        if not target_id and docids:
+            clean_str = str(docids).split(',')[0].strip()
+            if clean_str.isdigit():
+                target_id = int(clean_str)
+
+        if not target_id:
+            raise werkzeug.exceptions.NotFound("Identificador de proyecto no válido.")
+
+        project = request.env['slide.project'].sudo().browse(int(target_id))
+        if not project.exists():
+            raise werkzeug.exceptions.NotFound("Proyecto no encontrado.")
+
+        has_access, err_msg = self._check_project_access(project)
+        if not has_access:
+            raise AccessError(_("No tiene permisos para acceder o imprimir este proyecto: %s") % (err_msg or 'Acceso denegado'))
+
+        report_action = request.env.ref('custom_quiz_elearning.action_report_slide_project', raise_if_not_found=False)
+        if not report_action:
+            report_action = request.env['ir.actions.report'].sudo()._get_report_from_name('custom_quiz_elearning.report_slide_project')
+
+        if not report_action:
+            raise UserError(_("No se encontró la acción del reporte oficial de proyecto."))
+
+        try:
+            pdf_content, _ = report_action.sudo()._render_qweb_pdf([project.id])
+        except Exception as e:
+            _logger.exception("Error al renderizar el reporte PDF del proyecto %s: %s", project.id, str(e))
+            raise UserError(_("Error al generar el documento PDF: %s") % str(e))
+
+        clean_name = re.sub(r'[\\/*?:"<>|]', '_', project.name or 'Proyecto').strip()
+        clean_name = re.sub(r'\s+', ' ', clean_name).strip('. ')
+        filename = f"Proyecto_{clean_name}_{project.id}.pdf"
+
+        # Configurar modo de visualización o descarga
+        disposition_type = 'attachment' if str(download).lower() in ('1', 'true', 'yes') else 'inline'
+        headers = [
+            ('Content-Type', 'application/pdf'),
+            ('Content-Length', str(len(pdf_content))),
+            ('Content-Disposition', f'{disposition_type}; filename="{filename}"'),
+            ('Cache-Control', 'no-cache, no-store, must-revalidate'),
+        ]
+        return request.make_response(pdf_content, headers=headers)
+
+
 
 

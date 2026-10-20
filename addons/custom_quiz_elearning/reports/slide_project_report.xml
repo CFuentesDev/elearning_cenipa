@@ -428,7 +428,7 @@
                         <div style="page-break-before: always;"/>
 
                         <!-- 3. Fases Dinámicas del Proyecto -->
-                        <t t-set="tmpl" t-value="doc.form_template_id.exists() or doc.channel_id.project_template_id.exists() or request.env['slide.project.form.template'].sudo().search([], limit=1)"/>
+                        <t t-set="tmpl" t-value="doc.form_template_id.exists() or doc.channel_id.project_template_id.exists() or doc.env['slide.project.form.template'].sudo().search([], limit=1)"/>
                         <t t-if="tmpl and tmpl.exists() and tmpl.phase_ids">
                             <t t-foreach="tmpl.phase_ids.sorted(key=lambda p: p.sequence)" t-as="phase">
                                 

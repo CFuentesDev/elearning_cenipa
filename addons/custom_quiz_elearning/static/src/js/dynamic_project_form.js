@@ -1433,7 +1433,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                         </button>
                     </t>
                     
-                    <a t-attf-href="/report/pdf/custom_quiz_elearning.report_slide_project/{{props.projectId}}" target="_blank" class="btn btn-secondary btn-lg px-5 shadow-sm text-white mb-2" t-att-class="state.isReadonly ? '' : 'ml-3'" title="Imprimir o Descargar Proyecto Completo">
+                    <a t-attf-href="/project/report/pdf/{{props.projectId}}" target="_blank" class="btn btn-secondary btn-lg px-5 shadow-sm text-white mb-2" t-att-class="state.isReadonly ? '' : 'ml-3'" title="Imprimir o Descargar Proyecto Completo (PDF)">
                         <i class="fa fa-print mr-2"></i>
                         <t t-esc="'Imprimir PDF'"/>
                     </a>
