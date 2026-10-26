@@ -46,5 +46,52 @@
             <field name="description">Fotografía frontal reciente con fondo blanco o claro, adecuada para expedición de credenciales y certificados.</field>
         </record>
 
+        <!-- ======================================================== -->
+        <!-- CATÁLOGO DE MOTIVOS DE RECHAZO ESTANDARIZADOS -->
+        <!-- ======================================================== -->
+
+        <record id="reject_reason_ilegible" model="cenipa.student.document.rejection.reason">
+            <field name="name">Documento ilegible o borroso</field>
+            <field name="code">ilegible</field>
+            <field name="sequence">1</field>
+            <field name="description">El archivo cargado no se visualiza con nitidez o está borroso. Por favor cargue una imagen o PDF claro donde todos los datos sean completamente legibles.</field>
+        </record>
+
+        <record id="reject_reason_incompleto" model="cenipa.student.document.rejection.reason">
+            <field name="name">Documento incompleto o cortado</field>
+            <field name="code">incompleto</field>
+            <field name="sequence">2</field>
+            <field name="description">El documento se encuentra cortado o incompleto. Asegúrese de que todas las páginas o bordes del documento sean visibles en su totalidad.</field>
+        </record>
+
+        <record id="reject_reason_no_corresponde" model="cenipa.student.document.rejection.reason">
+            <field name="name">Archivo no corresponde al recaudo solicitado</field>
+            <field name="code">no_corresponde</field>
+            <field name="sequence">3</field>
+            <field name="description">El archivo adjunto no corresponde con el tipo de documento requerido en esta casilla. Por favor verifique y cargue el recaudo correcto.</field>
+        </record>
+
+        <record id="reject_reason_vencido" model="cenipa.student.document.rejection.reason">
+            <field name="name">Documento vencido o sin vigencia</field>
+            <field name="code">vencido</field>
+            <field name="sequence">4</field>
+            <field name="description">El documento presentado no se encuentra vigente. Por favor consigne una versión actualizada del documento.</field>
+        </record>
+
+        <record id="reject_reason_formato_foto" model="cenipa.student.document.rejection.reason">
+            <field name="name">Fotografía no cumple con el formato tipo carnet</field>
+            <field name="code">formato_foto</field>
+            <field name="sequence">5</field>
+            <field name="description">La fotografía debe ser frontal, tipo carnet, reciente, sin accesorios que cubran el rostro y con fondo blanco o claro unicolor.</field>
+            <field name="document_type_ids" eval="[(4, ref('doc_type_foto'))]"/>
+        </record>
+
+        <record id="reject_reason_archivo_danado" model="cenipa.student.document.rejection.reason">
+            <field name="name">Archivo dañado o en blanco</field>
+            <field name="code">archivo_danado</field>
+            <field name="sequence">6</field>
+            <field name="description">No fue posible visualizar el contenido del archivo o las páginas están en blanco. Por favor verifique el archivo en su equipo antes de subirlo nuevamente.</field>
+        </record>
+
     </data>
 </odoo>

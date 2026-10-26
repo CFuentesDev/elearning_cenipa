@@ -101,6 +101,9 @@
                                     <field name="file_size" widget="binary_size"/>
                                     <field name="upload_date"/>
                                     <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                                    <field name="rejection_reason" optional="show"/>
+                                    <button name="action_approve" type="object" string="Aprobar" icon="fa-check" class="text-success" states="pending,rejected"/>
+                                    <button name="action_reject" type="object" string="Rechazar" icon="fa-times" class="text-danger" states="pending,approved"/>
                                     <button name="action_download_document" type="object" string="Descargar Archivo" icon="fa-download"/>
                                 </tree>
                             </field>
