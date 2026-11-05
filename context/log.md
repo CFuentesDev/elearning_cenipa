@@ -739,3 +739,9 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * Sobreescritura de POST /slides/prepare_preview en WebsiteSlidesCustom (addons/custom_quiz_elearning/controllers/main.py) omitiendo la validación bloqueante por (channel_id, document_id) en Odoo 15.0 y suprimiendo el aviso 'info' en Odoo 18.0, conservando validación de URL y metadatos.
 * Creación y ejecución exitosa de pruebas automatizadas en tests/test_slide_prepare_preview.py y addons/custom_quiz_elearning/tests/test_slide_duplicate_youtube.py.
 * Regeneración del árbol AST de custom_quiz_elearning y actualización de context/diataxis/explanation_native_slide_duplication_restrictions.md.
+
+
+## [2026-11-05] Infraestructura & Nginx | Retiro de página de error genérica error.html y rate limiting
+* Desactivación de proxy_intercept_errors en config/nginx/snippets/proxy.conf y retiro de error_page en snippets/security.conf para evitar que Nginx enmascare respuestas y errores de Odoo con la pantalla genérica 'No se pudo completar la solicitud'.
+* Eliminación de limit_req en /web/login, /web/signup y /web/session/authenticate en config/nginx/nginx.conf para eliminar bloqueos de reintentos concurrentes.
+* Actualización documental en context/troubleshooting_nginx_solicitud_no_disponible.md.

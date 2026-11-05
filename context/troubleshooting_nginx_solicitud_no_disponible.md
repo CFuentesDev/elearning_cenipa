@@ -13,14 +13,19 @@ El mensaje:
 > *Compruebe la dirección y sus permisos. Si ha realizado varios intentos, espere unos minutos antes de volver a intentar.*  
 > *[Volver al inicio](https://plataformaeducativa.cenipa.gob.ve/)*
 
-corresponde a la **página genérica de error de Nginx** (`error.html`) configurada como medida de seguridad para ocultar trazas de servidor y códigos de estado a usuarios no autorizados:
+correspondía a la **página genérica de error de Nginx** (`error.html`) configurada para interceptar excepciones HTTP:
 
 ```nginx
-# config/nginx/snippets/security.conf
+# config/nginx/snippets/security.conf (Legacy)
 error_page 400 403 404 405 413 429 500 502 503 504 /_errors/error.html;
 ```
 
-Cualquier excepción HTTP generada por Nginx o reenviada por Odoo despliega esta misma pantalla.
+Cualquier excepción HTTP generada por Nginx o reenviada por Odoo (como errores 500 de base de datos o 429 de rate limit) desplegaba esta misma pantalla genérica.
+
+### Resolución Aplicada (Noviembre 2026)
+1. **Desactivación de Intercepción en Proxy (`config/nginx/snippets/proxy.conf`):** `proxy_intercept_errors off;` para que las respuestas y errores de Odoo fluyan directamente al navegador sin ser enmascaradas.
+2. **Retiro de `error_page` (`config/nginx/snippets/security.conf`):** Se eliminó la captura global de errores hacia `error.html`.
+3. **Retiro de Rate Limiting (`config/nginx/nginx.conf`):** Se removieron las directivas `limit_req` en `/web/login`, `/web/signup` y `/web/session/authenticate` para evitar bloqueos por reintentos simultáneos o sesiones concurrentes.
 
 ---
 
