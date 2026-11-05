@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, exceptions, _
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
@@ -180,7 +180,7 @@ class ResPartner(models.Model):
     def action_download_student_dossier(self):
         """Descarga el expediente digital completo (ZIP) del contacto / estudiante."""
         self.ensure_one()
-        docs = self.student_document_ids.filtered(lambda d: d.attachment_id and d.attachment_id.datas)
+        docs = self.cenipa_student_document_ids.filtered(lambda d: d.attachment_id and d.attachment_id.datas)
         if not docs:
             raise exceptions.UserError(_("El estudiante %s no tiene documentos adjuntos con archivos disponibles para descargar.") % self.name)
         return {

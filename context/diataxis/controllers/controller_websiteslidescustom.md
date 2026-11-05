@@ -31,5 +31,4 @@ Controlador HTTP REST del módulo `custom_quiz_elearning`.
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo custom_quiz_elearning](../modules/module_custom_quiz_elearning.md)
-- [Restricciones Nativas y Habilitación de Links Repetidos en eLearning](../explanation_native_slide_duplication_restrictions.md)
 - [Protocolo de Sincronización](../explanation_offline_sync_protocol.md)

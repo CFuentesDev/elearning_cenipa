@@ -723,6 +723,13 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 ## [2026-10-20] Corrección de acceso, visualización y descarga de reporte oficial PDF de proyectos
 * Implementación de endpoint seguro ProjectFormController.download_project_report_pdf (/project/report/pdf/<id>) con elevación sudo(), verificación centralizada de acceso por rol/miembro y cabeceras Content-Disposition inline/attachment con nombre formal del proyecto. Actualización de botón OWL en dynamic_project_form.js y desacoplamiento de request.env a doc.env en slide_project_report.xml para garantizar resiliencia total.
 
+## [2026-10-26] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-10-26] Modal de Rechazo y Catálogo de Motivos en Documentos Estudiantiles (cenipa.student.document)
+* Implementación de cenipa.student.document.rejection.reason (catálogo con datos semilla y menú de configuración), wizard modal cenipa.student.document.reject.wizard desplegado al pulsar Rechazar Documento, visibilidad permanente de campos de rechazo en formulario de cenipa.student.document y botones rápidos en vistas de lista.
+
 ## [2026-11-05] Árbol Jerárquico | Módulo custom_quiz_elearning
 * Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
 

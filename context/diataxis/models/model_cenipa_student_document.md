@@ -30,6 +30,7 @@ Documento Probatorio de Estudiante CENIPA
 | `channel_ids` | `Many2many` | No | Cursos Inscritos |
 | `upload_date` | `Datetime` | No | Fecha de Carga |
 | `state` | `Selection` | No | Estado |
+| `rejection_reason_id` | `Many2one` | No | Motivo de Rechazo Catalogado |
 | `rejection_reason` | `Text` | No | Motivo de Rechazo / Observación |
 | `reviewed_by` | `Many2one` | No | Revisado por |
 | `review_date` | `Datetime` | No | Fecha de Revisión |
@@ -40,11 +41,13 @@ Documento Probatorio de Estudiante CENIPA
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `_onchange_rejection_reason_id()` | `@api.onchange` | `self` |
 | `_compute_partner_vat()` | `@api.depends` | `self` |
 | `_compute_channel_ids()` | `@api.depends` | `self` |
 | `_search_channel_ids()` | N/A | `self`, `operator`, `value` |
 | `action_approve()` | N/A | `self` |
-| `action_reject()` | N/A | `self`, `reason` |
+| `action_open_reject_wizard()` | N/A | `self` |
+| `action_reject()` | N/A | `self`, `reason`, `rejection_reason_id` |
 | `action_reset_pending()` | N/A | `self` |
 | `action_download_document()` | N/A | `self` |
 | `action_download_student_dossier()` | N/A | `self` |

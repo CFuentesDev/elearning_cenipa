@@ -404,6 +404,7 @@ class CenipaStudentPortal(CustomerPortal):
                         'attachment_id': attachment.id,
                         'state': 'pending',
                         'rejection_reason': False,
+                        'rejection_reason_id': False,
                         'upload_date': fields.Datetime.now()
                     })
                     doc_record = existing_doc

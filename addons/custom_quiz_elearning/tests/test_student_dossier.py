@@ -5,7 +5,7 @@ import base64
 from types import SimpleNamespace
 from unittest.mock import patch
 from odoo.tests import common, tagged
-from odoo import fields
+from odoo import fields, exceptions
 from ..controllers import student_dossier_controller as dossier_ctrl
 
 
@@ -95,3 +95,44 @@ class StudentDossierTest(common.TransactionCase):
             self.assertTrue(names[0].endswith('.pdf'))
             self.assertIn('Carlos Perez', names[0])
             self.assertIn('12345678', names[0])
+
+    def test_reject_button_opens_modal_and_catalog_reason_applies(self):
+        # 1. Calling action_reject() from UI button (without reason) opens modal wizard
+        act = self.doc.action_reject()
+        self.assertEqual(act.get('type'), 'ir.actions.act_window')
+        self.assertEqual(act.get('res_model'), 'cenipa.student.document.reject.wizard')
+        self.assertEqual(act.get('target'), 'new')
+
+        # 2. Create a catalog rejection reason and use the wizard
+        reason_rec = self.env['cenipa.student.document.rejection.reason'].create({
+            'name': 'Documento Ilegible Test',
+            'code': 'ilegible_test',
+            'description': 'La imagen de la cédula está borrosa, por favor suba una copia nítida.',
+        })
+        wiz = self.env['cenipa.student.document.reject.wizard'].with_context(act.get('context', {})).create({
+            'rejection_reason_id': reason_rec.id,
+        })
+        wiz._onchange_rejection_reason_id()
+        self.assertEqual(wiz.rejection_reason, reason_rec.description)
+
+        wiz.action_confirm_reject()
+        self.assertEqual(self.doc.state, 'rejected')
+        self.assertEqual(self.doc.rejection_reason_id, reason_rec)
+        self.assertEqual(self.doc.rejection_reason, reason_rec.description)
+        self.assertTrue(self.doc.reviewed_by)
+        self.assertTrue(self.doc.review_date)
+
+        # 3. Approving resets rejection fields
+        self.doc.action_approve()
+        self.assertEqual(self.doc.state, 'approved')
+        self.assertFalse(self.doc.rejection_reason)
+        self.assertFalse(self.doc.rejection_reason_id)
+
+    def test_reject_wizard_requires_non_empty_reason(self):
+        wiz = self.env['cenipa.student.document.reject.wizard'].create({
+            'document_ids': [(6, 0, [self.doc.id])],
+            'rejection_reason': '   ',
+        })
+        with self.assertRaises(exceptions.UserError):
+            wiz.action_confirm_reject()
+

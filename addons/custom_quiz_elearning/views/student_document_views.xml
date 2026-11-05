@@ -60,6 +60,105 @@
 
 
     <!-- ======================================================== -->
+    <!-- 1.B. CATÁLOGO DE MOTIVOS DE RECHAZO (cenipa.student.document.rejection.reason) -->
+    <!-- ======================================================== -->
+
+    <record id="view_cenipa_student_doc_rejection_reason_tree" model="ir.ui.view">
+        <field name="name">cenipa.student.document.rejection.reason.tree</field>
+        <field name="model">cenipa.student.document.rejection.reason</field>
+        <field name="arch" type="xml">
+            <tree string="Motivos de Rechazo de Documentos">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="description"/>
+                <field name="document_type_ids" widget="many2many_tags" placeholder="Todos los tipos"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cenipa_student_doc_rejection_reason_form" model="ir.ui.view">
+        <field name="name">cenipa.student.document.rejection.reason.form</field>
+        <field name="model">cenipa.student.document.rejection.reason</field>
+        <field name="arch" type="xml">
+            <form string="Motivo de Rechazo de Documento">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Motivo de Rechazo"/>
+                        <h1><field name="name" placeholder="Ej. Documento ilegible o borroso"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="Ej. ilegible"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="document_type_ids" widget="many2many_tags" placeholder="Dejar vacío para todos los documentos"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Explicación / Instrucción Sugerida para el Estudiante">
+                        <field name="description" nolabel="1" placeholder="Escriba la indicación clara que verá el estudiante en su portal para corregir y volver a subir el documento..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cenipa_student_doc_rejection_reasons" model="ir.actions.act_window">
+        <field name="name">Motivos de Rechazo de Documentos</field>
+        <field name="res_model">cenipa.student.document.rejection.reason</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <!-- ======================================================== -->
+    <!-- 1.C. MODAL WIZARD DE RECHAZO DE DOCUMENTO (cenipa.student.document.reject.wizard) -->
+    <!-- ======================================================== -->
+
+    <record id="view_cenipa_student_document_reject_wizard_form" model="ir.ui.view">
+        <field name="name">cenipa.student.document.reject.wizard.form</field>
+        <field name="model">cenipa.student.document.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Rechazar Documento Estudiantil">
+                <div class="alert alert-warning mb-3" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2" title="Atención"/>
+                    <strong>Indique el motivo del rechazo:</strong>
+                    El estudiante visualizará esta observación en su Ficha Estudiantil para poder corregir y cargar nuevamente el documento.
+                </div>
+                <group>
+                    <field name="is_multi" invisible="1"/>
+                    <field name="document_id" invisible="1"/>
+                    <field name="document_ids" widget="many2many_tags" readonly="1" attrs="{'invisible': [('is_multi', '=', False)]}"/>
+                    <field name="partner_id" readonly="1" attrs="{'invisible': [('is_multi', '=', True)]}"/>
+                    <field name="document_type_id" readonly="1" attrs="{'invisible': [('is_multi', '=', True)]}"/>
+                    <field name="rejection_reason_id"
+                           placeholder="Seleccione un motivo frecuente o cree uno nuevo..."
+                           options="{'no_open': False}"/>
+                </group>
+                <group string="Explicación Detallada para el Estudiante">
+                    <field name="rejection_reason"
+                           nolabel="1"
+                           required="1"
+                           placeholder="Especifique qué debe corregir el estudiante (ej. La imagen de la cédula está cortada en el borde inferior, por favor suba una foto completa y nítida)..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject"
+                            string="Confirmar Rechazo"
+                            type="object"
+                            class="btn-danger"
+                            icon="fa-times-circle"/>
+                    <button string="Cancelar"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ======================================================== -->
     <!-- 2. VISTAS DE DOCUMENTOS DE ESTUDIANTES (cenipa.student.document) -->
     <!-- ======================================================== -->
 
@@ -77,6 +176,10 @@
                 <field name="file_name"/>
                 <field name="file_size" widget="binary_size" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'"/>
+                <field name="rejection_reason_id" optional="show"/>
+                <field name="rejection_reason" optional="hide"/>
+                <button name="action_approve" type="object" string="Aprobar" icon="fa-check" class="text-success" states="pending,rejected"/>
+                <button name="action_reject" type="object" string="Rechazar" icon="fa-times" class="text-danger" states="pending,approved"/>
                 <button name="action_download_document" type="object" string="Descargar Archivo" icon="fa-download"/>
                 <button name="action_download_student_dossier" type="object" string="Descargar Expediente (ZIP)" icon="fa-file-archive-o"/>
                 <field name="reviewed_by" optional="hide"/>
@@ -114,6 +217,10 @@
                             </div>
                         </button>
                     </div>
+                    <div class="alert alert-danger mb-3" role="alert" attrs="{'invisible': [('state', '!=', 'rejected')]}">
+                        <strong><i class="fa fa-times-circle me-2" title="Rechazado"/>Documento Rechazado:</strong>
+                        <span class="ms-1"><field name="rejection_reason" readonly="1" nolabel="1"/></span>
+                    </div>
                     <group>
                         <group string="Información del Estudiante">
                             <field name="partner_id"/>
@@ -132,13 +239,17 @@
                         </group>
                     </group>
 
-                    <group string="Revisión Administrativa">
+                    <group string="Revisión Administrativa y Motivo de Rechazo">
                         <group>
                             <field name="reviewed_by"/>
                             <field name="review_date"/>
                         </group>
                         <group>
-                            <field name="rejection_reason" attrs="{'invisible': [('state', '!=', 'rejected')]}"/>
+                            <field name="rejection_reason_id"
+                                   placeholder="Seleccione o agregue un motivo de rechazo..."
+                                   domain="['|', ('document_type_ids', '=', False), ('document_type_ids', 'in', [document_type_id])]"/>
+                            <field name="rejection_reason"
+                                   placeholder="Especifique el motivo de rechazo u observación para que el estudiante corrija el documento..."/>
                         </group>
                     </group>
 
@@ -181,6 +292,8 @@
                 <field name="partner_state_id" string="Estado / Región"/>
                 <field name="channel_ids" string="Curso" filter_domain="[('partner_id.slide_channel_ids', 'ilike', self)]"/>
                 <field name="document_type_id"/>
+                <field name="rejection_reason_id"/>
+                <field name="rejection_reason"/>
                 <field name="file_name"/>
                 <filter string="En Revisión" name="filter_pending" domain="[('state', '=', 'pending')]"/>
                 <filter string="Aprobados" name="filter_approved" domain="[('state', '=', 'approved')]"/>
@@ -189,6 +302,7 @@
                     <filter string="Estado / Región" name="group_by_partner_state_id" context="{'group_by': 'partner_state_id'}"/>
                     <filter string="Estudiante" name="group_by_partner" context="{'group_by': 'partner_id'}"/>
                     <filter string="Tipo de Documento" name="group_by_doc_type" context="{'group_by': 'document_type_id'}"/>
+                    <filter string="Motivo de Rechazo" name="group_by_rejection_reason_id" context="{'group_by': 'rejection_reason_id'}"/>
                     <filter string="Estatus" name="group_by_state" context="{'group_by': 'state'}"/>
                 </group>
                 <searchpanel>
@@ -210,6 +324,18 @@
         <field name="state">code</field>
         <field name="code">
             action = records.action_download_selected_dossiers()
+        </field>
+    </record>
+
+    <!-- Acción de Servidor: Rechazar Documentos Seleccionados (Abre Modal) -->
+    <record id="action_reject_selected_student_documents" model="ir.actions.server">
+        <field name="name">Rechazar Documentos Seleccionados</field>
+        <field name="model_id" ref="model_cenipa_student_document"/>
+        <field name="binding_model_id" ref="model_cenipa_student_document"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.action_open_reject_wizard()
         </field>
     </record>
 
@@ -253,5 +379,11 @@
               parent="menu_cenipa_student_documents_root"
               action="action_cenipa_student_doc_types"
               sequence="20"/>
+
+    <menuitem id="menu_cenipa_student_document_rejection_reasons"
+              name="Configuración de Motivos de Rechazo"
+              parent="menu_cenipa_student_documents_root"
+              action="action_cenipa_student_doc_rejection_reasons"
+              sequence="25"/>
 
 </odoo>

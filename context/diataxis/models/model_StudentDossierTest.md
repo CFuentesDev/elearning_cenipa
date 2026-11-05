@@ -29,6 +29,8 @@ Modelo ORM Odoo
 | `test_document_relational_fields_and_course_counts()` | N/A | `self` |
 | `test_dossier_download_action_urls()` | N/A | `self` |
 | `test_controller_generates_valid_zip_dossier()` | N/A | `self` |
+| `test_reject_button_opens_modal_and_catalog_reason_applies()` | N/A | `self` |
+| `test_reject_wizard_requires_non_empty_reason()` | N/A | `self` |
 
 
 ---

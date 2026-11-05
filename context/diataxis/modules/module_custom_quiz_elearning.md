@@ -15,7 +15,7 @@ Módulo personalizado del ecosistema CENIPA en Odoo 18.
 
 ---
 
-## 🗄️ Modelos ORM (34)
+## 🗄️ Modelos ORM (36)
 * [Modelo `StudentDossierTest`](../models/model_StudentDossierTest.md): Modelo ORM Odoo
 * [Modelo `ProjectEconomicTest`](../models/model_ProjectEconomicTest.md): Modelo ORM Odoo
 * [Modelo `SlideDuplicateYoutubeTest`](../models/model_SlideDuplicateYoutubeTest.md): Modelo ORM Odoo
@@ -38,7 +38,9 @@ Módulo personalizado del ecosistema CENIPA en Odoo 18.
 * [Modelo `cenipa.plan.action_focus`](../models/model_cenipa_plan_action_focus.md): Foco de Acción
 * [Modelo `cenipa.exchange.rate`](../models/model_cenipa_exchange_rate.md): Tasa de Cambio Oficial (BCV)
 * [Modelo `cenipa.student.document.type`](../models/model_cenipa_student_document_type.md): Tipo de Documento / Recaudo Estudiantil CENIPA
+* [Modelo `cenipa.student.document.rejection.reason`](../models/model_cenipa_student_document_rejection_reason.md): Motivo de Rechazo de Documento Estudiantil CENIPA
 * [Modelo `cenipa.student.document`](../models/model_cenipa_student_document.md): Documento Probatorio de Estudiante CENIPA
+* [Modelo `cenipa.student.document.reject.wizard`](../models/model_cenipa_student_document_reject_wizard.md): Asistente para Rechazar Documento Estudiantil
 * [Modelo `slide.enroll.request`](../models/model_slide_enroll_request.md): Solicitud de Inscripción a Curso
 * [Modelo `ResUsers`](../models/model_ResUsers.md): Modelo ORM Odoo
 * [Modelo `SlideChannel`](../models/model_SlideChannel.md): Modelo ORM Odoo
