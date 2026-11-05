@@ -1,105 +1,137 @@
-# Plan de Implementación (SDD) - Visualización, Descarga e Impresión Segura de Proyectos PDF
+# Plan de Implementación (SDD) - Habilitación de Carga Repetida de Links de YouTube / URLs Externas en Cursos eLearning
 
-## 1. Diagnóstico del Problema y Causa Raíz
+## 1. Propósito, Contexto y Valor de Negocio
 
-### Contexto
-Al presionar el botón "Imprimir PDF" en el formulario dinámico del proyecto (`dynamic_project_form.js`), el navegador del usuario abre una pestaña hacia la URL:
-`https://plataformaeducativa.cenipa.gob.ve/report/pdf/custom_quiz_elearning.report_slide_project/247`
-resultando en una pantalla de error del servidor, 403 Acceso Denegado o redirección forzada a la pantalla de Login.
+### 1.1. Objetivo y Causa Raíz
+En la plataforma educativa de CENIPA (`plataformaeducativa.cenipa.gob.ve`, basada en Odoo 15.0 con compatibilidad hacia Odoo 18.0), cuando un instructor o administrador intenta subir desde el modal del Sitio Web (`/slides/<curso>` → *Subir / Agregar contenido* → *Video*) un enlace de YouTube (o documento externo de Google Drive) que ya fue utilizado en otra clase activa del mismo curso, el controlador nativo `WebsiteSlides.prepare_preview` (`odoo/addons/website_slides/controllers/main.py`) intercepta la petición `POST /slides/prepare_preview`, ejecuta:
+```python
+existing_slide = Slide.search([
+    ('channel_id', '=', int(data['channel_id'])),
+    ('document_id', '=', document_id)
+], limit=1)
+```
+y retorna `{'error': _('This video already exists in this channel on the following slide: %s', existing_slide.name)}`. En consecuencia, el widget frontend (`slides_upload.js`) mantiene `this.isValidUrl = false` y **bloquea el botón de guardado**. En Odoo 18.0, el mismo endpoint devuelve `{'info': ...}` mostrando una alerta en pantalla.
 
-### Causa Raíz
-1. **Ruta Nativa de Reporte sin Elevación de Privilegios (`sudo()`):**
-   - El botón en el frontend utilizaba el enlace nativo de reportes de Odoo:
-     `<a t-attf-href="/report/pdf/custom_quiz_elearning.report_slide_project/{{props.projectId}}" target="_blank">`
-   - En el controlador base de Odoo (`ReportController.report_routes`), la generación del reporte ejecuta:
-     `report.with_context(context)._render_qweb_pdf(reportname, docids, data=data)`
-     bajo el entorno directo del usuario en sesión (`request.env`), sin elevación `sudo()`.
-2. **Restricción de Reglas de Acceso y ACLs en `slide.project`:**
-   - En `custom_quiz_elearning/security/ir.model.access.csv`, los estudiantes (usuarios portal `base.group_portal` o usuarios base sin rol administrativo) **no** tienen permisos de lectura directa ORM sobre `slide.project` para evitar exposición de registros en el backend de Odoo.
-   - La seguridad en el formulario web se gestiona mediante control de acceso a nivel de controlador (`_check_project_access`), operando con `.sudo()`.
-   - Al ser invocado a través de `/report/pdf/...`, Odoo evalúa las reglas de seguridad ORM y genera inmediatamente una excepción `AccessError`, redirigiendo al usuario al login o presentando la pantalla de error 403.
-3. **Ausencia de Encabezado `Content-Disposition` con Nombre de Archivo:**
-   - La ruta nativa responde únicamente con `Content-Type: application/pdf`, sin encabezado `Content-Disposition` específico con el nombre del proyecto, lo que impide que el visor del navegador asigne el nombre del archivo al descargarlo o imprimirlo.
-4. **Dependencia Frágil de `request.env` en la Plantilla QWeb:**
-   - En `addons/custom_quiz_elearning/reports/slide_project_report.xml` (línea 431), la búsqueda de plantillas de respaldo utiliza `request.env['slide.project.form.template']`. Si el reporte es renderizado fuera de una petición web (o si `request` es nulo), se produce un error de ejecución.
+El requerimiento institucional exige **eliminar por completo dicho bloqueo** para que el sistema **siempre permita cargar dos o más clases con el mismo link de YouTube (o URL externa) dentro de un mismo curso**, tanto desde el Sitio Web como desde el Backend administrativo.
 
----
+### 1.2. Alcance Funcional
+* **Incluye (In Scope):**
+  * Sobreescritura del endpoint `POST /slides/prepare_preview` en `WebsiteSlidesCustom` (`addons/custom_quiz_elearning/controllers/main.py`).
+  * Eliminación del chequeo bloqueante de `existing_slide` por `(channel_id, document_id)` en Odoo 15.0 y supresión del aviso de duplicidad `info` en Odoo 18.0.
+  * Conservación íntegra de la validación de formato de URL y extracción de metadatos (título, descripción, miniatura y duración) desde la API de YouTube / Google Drive / Vimeo.
+  * Pruebas automatizadas unitarias y de controlador (`tests/test_slide_prepare_preview.py` y `addons/custom_quiz_elearning/tests/test_slide_duplicate_youtube.py`).
+  * Actualización del grafo documental en `/context`.
+* **Fuera de Alcance (Out of Scope):**
+  * Modificación de plantillas QWeb o archivos JavaScript nativos de `website_slides` (no es necesario tocar JS porque `slides_upload.js` y `slide_upload_category.js` habilitan automáticamente `isValidUrl = true` cuando el JSON de `/slides/prepare_preview` no contiene `error`).
+  * Alteración de esquemas de tablas PostgreSQL.
 
-## 2. Especificación Técnica de la Solución (Spec-Driven Development)
-
-### A. Endpoint Seguro en Controlador: `addons/custom_quiz_elearning/controllers/project_form_controller.py`
-
-Se implementa una ruta dedicada y retrocompatible con elevación `sudo()` controlada:
-
-- **Rutas HTTP Soportadas:**
-  - `/project/report/pdf/<int:project_id>` (Ruta principal del sistema)
-  - `/project/<int:project_id>/report/pdf` (Alias REST semántico)
-  - `/report/pdf/custom_quiz_elearning.report_slide_project/<int:project_id>` (Intercepción retrocompatible para solicitudes legacy)
-- **Métodos y Seguridad:**
-  - `type='http'`, `auth='user'`, `website=True`
-- **Flujo de Ejecución:**
-  1. Obtener el proyecto mediante `request.env['slide.project'].sudo().browse(project_id)`. Si no existe, lanzar `werkzeug.exceptions.NotFound`.
-  2. Evaluar permisos mediante `self._check_project_access(project)`. Si el usuario no es Líder del proyecto, participante miembro, tutor asignado, coordinador regional de su estado o administrador, retornar error `AccessError(403)`.
-  3. Cargar la acción de reporte `custom_quiz_elearning.action_report_slide_project` y renderizar el contenido con `report_action.sudo()._render_qweb_pdf([project.id])`.
-  4. Sanitizar el nombre del proyecto para el archivo:
-     ```python
-     clean_name = re.sub(r'[\\/*?:"<>|]', '_', project.name or 'Proyecto').strip()
-     clean_name = re.sub(r'\s+', ' ', clean_name).strip('. ')
-     filename = f"Proyecto_{clean_name}_{project.id}.pdf"
-     ```
-  5. Configurar `Content-Disposition`:
-     - Por defecto: `inline; filename="{filename}"` (abre el visor de PDF en el navegador listo para leer o imprimir).
-     - Si se pasa parámetro `?download=1` o `?download=true`: `attachment; filename="{filename}"`.
-  6. Retornar `request.make_response(pdf_content, headers=headers)`.
-
-### B. Actualización en Componente OWL: `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js`
-
-- Actualizar el elemento `<a>` del botón "Imprimir PDF":
-  ```xml
-  <a t-attf-href="/project/report/pdf/{{props.projectId}}" target="_blank" class="btn btn-secondary btn-lg px-5 shadow-sm text-white mb-2" t-att-class="state.isReadonly ? '' : 'ml-3'" title="Imprimir o Descargar Proyecto Completo (PDF)">
-      <i class="fa fa-print mr-2"></i>
-      <t t-esc="'Imprimir PDF'"/>
-  </a>
-  ```
-
-### C. Robustecimiento de Plantilla QWeb: `addons/custom_quiz_elearning/reports/slide_project_report.xml`
-
-- En la línea 431, sustituir:
-  `request.env['slide.project.form.template'].sudo().search([], limit=1)`
-  por:
-  `doc.env['slide.project.form.template'].sudo().search([], limit=1)`
-  garantizando que la obtención de la plantilla sea resiliente a cualquier contexto de ejecución.
+### 1.3. Dependencias
+* Módulo `website_slides` (nativo Odoo 15.0 / Odoo 18.0).
+* Módulo `custom_quiz_elearning` (`addons/custom_quiz_elearning`).
 
 ---
 
-## 3. Escenarios de Aceptación (Given - When - Then)
+## 2. Especificación de Modelos de Datos y Persistencia
 
-### Escenario 1: Estudiante participante imprime o visualiza su PDF
-- **Given:** Un estudiante participante o líder del proyecto con ID `247` ha iniciado sesión.
-- **When:** Hace clic en el botón "Imprimir PDF" en el formulario del proyecto.
-- **Then:** Se abre una pestaña nueva en `/project/report/pdf/247`, el servidor responde HTTP 200 con `Content-Type: application/pdf`, `Content-Disposition: inline; filename="Proyecto_..._247.pdf"`, y el visor del navegador muestra el documento con portada, ficha, banners de fase y resumen financiero listo para imprimir o guardar.
-
-### Escenario 2: Acceso retrocompatible a la URL anterior
-- **Given:** Un usuario hace clic en un marcador previo o la URL `https://plataformaeducativa.cenipa.gob.ve/report/pdf/custom_quiz_elearning.report_slide_project/247`.
-- **When:** El servidor procesa la petición HTTP.
-- **Then:** El controlador intercepta la ruta, valida los permisos del usuario con `_check_project_access`, genera el PDF con `sudo()` y lo entrega limpiamente con código HTTP 200 sin arrojar error 403 ni redirección de login.
-
-### Escenario 3: Acceso no autorizado a proyecto ajeno
-- **Given:** Un estudiante intenta acceder al PDF de un proyecto en el cual no es líder ni participante.
-- **When:** Solicita `/project/report/pdf/<id_ajeno>`.
-- **Then:** `_check_project_access` rechaza la solicitud y Odoo deniega el acceso con `AccessError`.
-
-### Escenario 4: Descarga directa de archivo
-- **Given:** Un usuario solicita `/project/report/pdf/247?download=1`.
-- **When:** El servidor procesa el parámetro `download`.
-- **Then:** La cabecera `Content-Disposition` se entrega como `attachment; filename="Proyecto_..._247.pdf"`, provocando la descarga directa del archivo en el equipo del usuario.
+* **Modelo `slide.slide` (`website_slides` / `custom_quiz_elearning`):**
+  * **Sin cambios de esquema ni `_sql_constraints`:** Se mantiene sin restricción `UNIQUE` sobre `(channel_id, document_id)` ni `(channel_id, url)`, permitiendo múltiples registros activos con el mismo recurso de video en un mismo `channel_id`.
+  * **Trazabilidad independiente por `slide_id`:** Los modelos relacionados `slide.slide.partner` (`unique(slide_id, partner_id)`), `slide.video.interaction` (`slide_id`), `slide.quiz.attempt` (`slide_id`) y `slide.quiz.grade` (`slide_id`), así como el cómputo de prelación `Slide._compute_is_locked_by_sequence`, operan estrictamente por la clave primaria `slide.slide.id`, garantizando independencia total entre dos clases que compartan el mismo link de YouTube.
 
 ---
 
-## 4. Checklist de Tareas
+## 3. Contratos de Interfaz y API JSON-RPC
 
-- [ ] Modificar `addons/custom_quiz_elearning/controllers/project_form_controller.py` para agregar la función y rutas `download_project_report_pdf`.
-- [ ] Modificar `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js` para enlazar el botón a `/project/report/pdf/{{props.projectId}}`.
-- [ ] Modificar `addons/custom_quiz_elearning/reports/slide_project_report.xml` sustituyendo `request.env` por `doc.env`.
-- [ ] Verificar sintaxis Python y JavaScript.
-- [ ] Actualizar documentación Wiki `/context` y registrar en `context/log.md` mediante `append_log.py`.
+### Endpoint: `POST /slides/prepare_preview` (y `/slides/prepare_preview/`)
+* **Clase y Método:** `WebsiteSlidesCustom.prepare_preview(self, channel_id=None, slide_category=None, url=None, **data)` en `addons/custom_quiz_elearning/controllers/main.py`.
+* **Decorador:** `@http.route(['/slides/prepare_preview'], type='json', auth='user', methods=['POST'], website=True)`
+* **Compatibilidad Dual de Firma:**
+  * **Odoo 15.0 (`slides_upload.js`):** envía `params = {"url": "<youtube_url>", "channel_id": 12}`. Se resuelve vía `Slide._find_document_data_from_url(url)` y `Slide._parse_document_url(url, only_preview_fields=True)` **omitiendo** cualquier búsqueda de `existing_slide` en el canal.
+  * **Odoo 18.0 (`slide_upload_category.js`):** envía `params = {"url": "<youtube_url>", "slide_category": "video", "channel_id": 12}`. Delega en `super(WebsiteSlidesCustom, self).prepare_preview(channel_id, slide_category, url=url)` y elimina la llave `info` del diccionario resultante (`res.pop('info', None)`) para no emitir advertencias de duplicidad ni bloqueos.
+
+#### Payload JSON-RPC de Solicitud (Request):
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "call",
+  "params": {
+    "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "channel_id": 12
+  },
+  "id": 1
+}
+```
+
+#### Payload JSON-RPC de Éxito (Response 200 - Incluso cuando el link ya existe en otra clase del curso):
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "slide_type": "video",
+    "document_id": "dQw4w9WgXcQ",
+    "completion_time": 0.05888888888888889,
+    "url_src": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+    "title": "Clase Magistral - Introducción a la Acuicultura",
+    "description": "Descripción oficial del video..."
+  }
+}
+```
+
+#### Payload JSON-RPC de Error (Response 200 con clave `error` - Solo ante URL inválida o inaccesible):
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "error": "Please enter valid youtube or google doc url"
+  }
+}
+```
+
+---
+
+## 4. Especificación de UI/UX y Ergonomía
+
+* **Modal Web de Carga (`website_slides`):**
+  * Al pegar en el campo *URL del documento / Enlace del video* un link de YouTube ya presente en una o más lecciones del mismo curso:
+    1. No se renderiza ninguna alerta de error (`alert-danger`) ni advertencia de duplicidad (`alert-info`).
+    2. Se precargan automáticamente la miniatura, el título sugerido (editable por el instructor para diferenciar las clases), la descripción y la duración en minutos.
+    3. El estado interno del widget queda en `isValidUrl = true` y `can_submit_form = true`, habilitando de inmediato los botones **Guardar** y **Guardar y publicar**.
+* **Formulario Backend (`/web`):**
+  * Continúa permitiendo crear, editar y duplicar libremente registros `slide.slide` con el mismo `url` / `document_id`.
+
+---
+
+## 5. Escenarios de Comportamiento y Aceptación (Given - When - Then)
+
+```gherkin
+Escenario 1: Carga exitosa desde el Sitio Web de un link de YouTube ya existente en el mismo curso
+  DADO QUE el curso con ID 12 ya contiene una clase activa con el link "https://www.youtube.com/watch?v=dQw4w9WgXcQ" (document_id = "dQw4w9WgXcQ")
+  CUANDO un instructor autenticado pega el mismo link (o su equivalente "https://youtu.be/dQw4w9WgXcQ") en el modal web de carga de ese mismo curso
+  ENTONCES POST /slides/prepare_preview responde sin clave "error" ni "info", retorna los metadatos del video y permite guardar y publicar la segunda clase exitosamente.
+
+Escenario 2: Rechazo de URL con formato inválido o dominio no soportado
+  DADO QUE un instructor abre el modal web de carga de video en un curso
+  CUANDO introduce una URL no válida (ej. "https://dominio-invalido.org/archivo.txt")
+  ENTONCES POST /slides/prepare_preview retorna {"error": "..."} y el formulario impide el envío hasta corregir el enlace.
+
+Escenario 3: URL vacía o nula en previsualización
+  DADO QUE el cliente envía una petición a POST /slides/prepare_preview con url vacía ("") o None
+  CUANDO el controlador procesa la solicitud
+  ENTONCES retorna un objeto JSON vacío {} de forma segura sin lanzar KeyError ni excepciones 500.
+
+Escenario 4: Compatibilidad con entorno Odoo 18.0
+  DADO QUE el módulo se ejecuta sobre Odoo 18.0 donde prepare_preview recibe (channel_id, slide_category, url)
+  CUANDO se previsualiza un video de YouTube ya registrado en el mismo canal
+  ENTONCES el controlador retorna los metadatos limpios sin clave "error" ni aviso "info", permitiendo la publicación inmediata.
+```
+
+---
+
+## 6. Lista de Verificación de Cumplimiento (Definition of Done - DoD)
+
+- [x] Redactar especificación técnica SDD en `implementation_plan.md`.
+- [x] Implementar `WebsiteSlidesCustom.prepare_preview` en `addons/custom_quiz_elearning/controllers/main.py`.
+- [x] Agregar pruebas unitarias en `tests/test_slide_prepare_preview.py` y prueba de integración Odoo en `addons/custom_quiz_elearning/tests/test_slide_duplicate_youtube.py`.
+- [x] Ejecutar suite de pruebas Python (`python3 -m unittest discover -s tests -v`) y validar sintaxis Python.
+- [x] Actualizar el Wiki `/context` ejecutando `extract_odoo_module.py`, `generate_hierarchical_module_tree.py`, actualizando `explanation_native_slide_duplication_restrictions.md`, auditando con `lint_wiki.py` y registrando atómicamente en `context/log.md` con `append_log.py`.

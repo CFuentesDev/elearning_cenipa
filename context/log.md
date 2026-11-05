@@ -722,3 +722,13 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-10-20] Corrección de acceso, visualización y descarga de reporte oficial PDF de proyectos
 * Implementación de endpoint seguro ProjectFormController.download_project_report_pdf (/project/report/pdf/<id>) con elevación sudo(), verificación centralizada de acceso por rol/miembro y cabeceras Content-Disposition inline/attachment con nombre formal del proyecto. Actualización de botón OWL en dynamic_project_form.js y desacoplamiento de request.env a doc.env en slide_project_report.xml para garantizar resiliencia total.
+
+## [2026-11-05] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-11-05] eLearning & Controladores Web | Habilitación permanente de links de YouTube repetidos en un mismo curso
+* Especificación SDD formalizada en implementation_plan.md para eliminar el bloqueo de URLs duplicadas en cursos eLearning.
+* Sobreescritura de POST /slides/prepare_preview en WebsiteSlidesCustom (addons/custom_quiz_elearning/controllers/main.py) omitiendo la validación bloqueante por (channel_id, document_id) en Odoo 15.0 y suprimiendo el aviso 'info' en Odoo 18.0, conservando validación de URL y metadatos.
+* Creación y ejecución exitosa de pruebas automatizadas en tests/test_slide_prepare_preview.py y addons/custom_quiz_elearning/tests/test_slide_duplicate_youtube.py.
+* Regeneración del árbol AST de custom_quiz_elearning y actualización de context/diataxis/explanation_native_slide_duplication_restrictions.md.

@@ -41,6 +41,8 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
   Detalle integral del módulo `cenipa_redinpesca`, modelos ORM de perfiles y currículum, caracterización productiva dinámica (EAV), validación documental, snippets geoespaciales (Leaflet + ArcGIS) y módulos puente con Actividades y SIRENA.
 - **[Onboarding Rápido y Gatekeeper de Ficha del Estudiante](diataxis/explanation_quick_signup_and_student_gatekeeper.md):**
   Arquitectura de registro ágil en `/web/signup` (Nombre, Cédula, Correo, Clave), inscripción libre a cursos e intercepción de acceso a lecciones/evaluaciones hasta completar la Ficha del Estudiante en `/my/student/profile`.
+- **[Restricciones Nativas y Habilitación de Links Repetidos en eLearning (`slide.slide`)](diataxis/explanation_native_slide_duplication_restrictions.md):**
+  Análisis comparativo (Odoo 15.0 vs Odoo 18.0) de `_sql_constraints` en `slide.slide` y sobreescritura de `POST /slides/prepare_preview` en `WebsiteSlidesCustom` para permitir reutilizar links de YouTube en múltiples clases de un mismo curso.
 
 ## Diagramas y Arquitectura
 - **[Plan de Integración CENIPA · Sistema SIRENA](diagrams/cenipa-sirena-integration.html):** Visualización interactiva y flujo de integración entre Odoo CENIPA y el sistema SIRENA.

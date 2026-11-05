@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: cenipa.plan.transformation"
 type: reference
-date: 2026-10-20
+date: 2026-11-05
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---

@@ -352,6 +352,34 @@ class WebsiteSlidesCustom(WebsiteSlides):
             
         return {'success': True}
 
+    @http.route(['/slides/prepare_preview'], type='json', auth='user', methods=['POST'], website=True)
+    def prepare_preview(self, channel_id=None, slide_category=None, url=None, **data):
+        """Permite reutilizar el mismo link de YouTube / URL externa en múltiples clases de un mismo curso.
+
+        Omite la validación bloqueante nativa por (channel_id, document_id) en Odoo 15.0
+        y suprime el aviso de duplicidad 'info' en Odoo 18.0, conservando la validación
+        de formato de URL y la extracción de metadatos externos.
+        """
+        if not url:
+            url = data.get('url')
+        if not url:
+            return {}
+
+        Slide = request.env['slide.slide']
+        if hasattr(Slide, '_find_document_data_from_url') and hasattr(Slide, '_parse_document_url'):
+            unused, document_id = Slide._find_document_data_from_url(url)
+            if not document_id:
+                return {'error': _('Please enter valid youtube or google doc url')}
+            values = Slide._parse_document_url(url, only_preview_fields=True)
+            if values.get('error'):
+                return {'error': values['error']}
+            return values
+
+        res = super(WebsiteSlidesCustom, self).prepare_preview(channel_id, slide_category, url=url)
+        if isinstance(res, dict):
+            res.pop('info', None)
+        return res
+
 class SlideEnrollController(http.Controller):
 
     @http.route(['/slides/request_access/<model("slide.channel"):channel>'], type='http', auth="user", website=True)
