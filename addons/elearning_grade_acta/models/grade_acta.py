@@ -40,7 +40,7 @@ NUMEROS_LETRAS = {
 class SlideGradeActa(models.Model):
     _name = 'slide.grade.acta'
     _description = 'Acta Oficial de Calificaciones eLearning'
-    _inherit = ['mail.thread', 'mail.activity.mixin'] if 'mail.thread' in models.Model._inherit_cache else []
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
     name = fields.Char(

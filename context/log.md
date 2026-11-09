@@ -758,3 +758,11 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * Cálculo automático de métricas de rendimiento (aprobados, reprobados, inasistencias y retirados).
 * Exportación oficial en formato Excel institucional UBV (.xls) con estilos y encabezados completos mediante xlwt.
 * Generación del árbol de conocimiento Diátaxis (module_elearning_grade_acta.md, model_slide_grade_acta.md, model_slide_grade_acta_line.md) y actualización de context/index.md.
+
+
+## [2026-11-09] eLearning & Actas | Corrección de Herencia mail.thread y Desenmascaramiento para Administradores
+* Corrección crítica para permitir la instalación de elearning_grade_acta:
+* Eliminación de la condición dinámica en _inherit de SlideGradeActa que impedía heredar mail.thread y causaba el fallo de validación de los campos de chatter (message_follower_ids, activity_ids, message_ids) en grade_acta_views.xml.
+* Adición explícita de la dependencia 'mail' en el __manifest__.py de elearning_grade_acta.
+* Retiro de asignación forzada de usuarios en group_grade_acta_manager (security.xml) y calificación de IDs de grupos en menu_views.xml.
+* Modificación en addons/web_drivers/models/security.py para omitir la sanitización genérica ('No se pudo completar la solicitud') para administradores y modo depuración, permitiendo ver las trazas reales de error.

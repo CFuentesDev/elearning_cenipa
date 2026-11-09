@@ -6,7 +6,7 @@
                   name="Actas de Calificaciones"
                   web_icon="elearning_grade_acta,static/description/icon.png"
                   sequence="65"
-                  groups="group_grade_acta_user"/>
+                  groups="elearning_grade_acta.group_grade_acta_user"/>
 
         <!-- Submenú de Gestión -->
         <menuitem id="menu_grade_acta_management"
@@ -32,6 +32,6 @@
                   parent="website_slides.website_slides_menu_root"
                   action="action_slide_grade_acta"
                   sequence="40"
-                  groups="group_grade_acta_user"/>
+                  groups="elearning_grade_acta.group_grade_acta_user"/>
     </data>
 </odoo>

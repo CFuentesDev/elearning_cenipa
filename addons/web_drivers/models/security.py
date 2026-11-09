@@ -31,9 +31,16 @@ class IrHttp(models.AbstractModel):
                 data = error.get('data') or {}
                 if not isinstance(data, dict):
                     data = {}
-                safe_names = {'odoo.exceptions.ValidationError', 'odoo.exceptions.UserError', 'odoo.exceptions.AccessDenied', 'odoo.exceptions.AccessError'}
-                message = data.get('message') if data.get('name') in safe_names else 'No se pudo completar la solicitud.'
-                error['message'] = message
-                error['data'] = {'name': data.get('name') if data.get('name') in safe_names else 'odoo.exceptions.UserError', 'message': message, 'arguments': [message]}
-                response.set_data(json.dumps(payload))
+                is_admin = False
+                try:
+                    if request and hasattr(request, 'env') and request.env.user:
+                        is_admin = request.env.user.has_group('base.group_system') or bool(getattr(getattr(request, 'session', None), 'debug', False))
+                except Exception:
+                    pass
+                if not is_admin:
+                    safe_names = {'odoo.exceptions.ValidationError', 'odoo.exceptions.UserError', 'odoo.exceptions.AccessDenied', 'odoo.exceptions.AccessError'}
+                    message = data.get('message') if data.get('name') in safe_names else 'No se pudo completar la solicitud.'
+                    error['message'] = message
+                    error['data'] = {'name': data.get('name') if data.get('name') in safe_names else 'odoo.exceptions.UserError', 'message': message, 'arguments': [message]}
+                    response.set_data(json.dumps(payload))
         return response

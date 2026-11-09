@@ -24,6 +24,7 @@ Características:
     'license': 'LGPL-3',
     'depends': [
         'base',
+        'mail',
         'website_slides',
     ],
     'data': [
