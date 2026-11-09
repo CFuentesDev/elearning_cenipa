@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vista Árbol / List (Odoo 15 usa <tree>) -->
+        <record id="view_slide_grade_acta_tree" model="ir.ui.view">
+            <field name="name">slide.grade.acta.tree</field>
+            <field name="model">slide.grade.acta</field>
+            <field name="arch" type="xml">
+                <tree string="Actas de Calificaciones" decoration-info="state == 'draft'" decoration-success="state == 'done'" decoration-warning="state == 'confirmed'" decoration-muted="state == 'cancel'">
+                    <field name="name"/>
+                    <field name="channel_id"/>
+                    <field name="slide_id"/>
+                    <field name="teacher_name"/>
+                    <field name="date"/>
+                    <field name="count_total"/>
+                    <field name="count_approved"/>
+                    <field name="count_failed"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Vista Formulario -->
+        <record id="view_slide_grade_acta_form" model="ir.ui.view">
+            <field name="name">slide.grade.acta.form</field>
+            <field name="model">slide.grade.acta</field>
+            <field name="arch" type="xml">
+                <form string="Acta de Calificaciones">
+                    <header>
+                        <button name="action_load_students" string="Cargar Estudiantes y Notas" type="object" class="oe_highlight" states="draft,confirmed" icon="fa-users"/>
+                        <button name="action_export_xls" string="Exportar a Excel (.xls)" type="object" class="btn-success" icon="fa-file-excel-o"/>
+                        <button name="action_confirm" string="Confirmar" type="object" states="draft" class="btn-secondary"/>
+                        <button name="action_done" string="Emitir / Bloquear" type="object" states="confirmed" class="btn-primary"/>
+                        <button name="action_draft" string="Volver a Borrador" type="object" states="cancel,confirmed"/>
+                        <button name="action_cancel" string="Cancelar" type="object" states="draft,confirmed"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" icon="fa-users" type="action" attrs="{'invisible': [('count_total', '=', 0)]}">
+                                <field name="count_total" widget="statinfo" string="Inscritos"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-check-circle text-success" type="action" attrs="{'invisible': [('count_total', '=', 0)]}">
+                                <field name="count_approved" widget="statinfo" string="Aprobados"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-times-circle text-danger" type="action" attrs="{'invisible': [('count_total', '=', 0)]}">
+                                <field name="count_failed" widget="statinfo" string="Reprobados"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <span class="o_form_label">Acta Oficial de Calificaciones</span>
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="Selección Académica (eLearning)">
+                                <field name="channel_id" options="{'no_create': True, 'no_open': False}" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="slide_id" options="{'no_create': True, 'no_open': False}" domain="[('channel_id', '=', channel_id)]" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="date" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="min_passing_grade" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                            </group>
+                            <group string="Docente y Régimen Curricular">
+                                <field name="teacher_id" options="{'no_create': True}" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="teacher_name" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="teacher_vat" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="term" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="hours" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="cohort" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="venue" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="uc_type" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                                <field name="credits" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Estudiantes y Calificaciones" name="students_grades">
+                                <field name="line_ids" attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}">
+                                    <tree editable="bottom" decoration-success="status == 'approved'" decoration-danger="status == 'failed'" decoration-warning="status == 'attendance_loss'" decoration-muted="status == 'withdrawn'">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="ci"/>
+                                        <field name="last_name"/>
+                                        <field name="first_name"/>
+                                        <field name="grade_num"/>
+                                        <field name="grade_words"/>
+                                        <field name="status"/>
+                                        <field name="partner_id" optional="hide"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Resumen Oficial" name="summary_stats">
+                                <group>
+                                    <group string="Estadísticas de la Evaluación">
+                                        <field name="count_approved" readonly="1"/>
+                                        <field name="count_failed" readonly="1"/>
+                                        <field name="count_attendance_loss" readonly="1"/>
+                                        <field name="count_withdrawn" readonly="1"/>
+                                        <field name="count_total" readonly="1"/>
+                                    </group>
+                                    <group string="Archivo Generado">
+                                        <field name="export_filename" invisible="1"/>
+                                        <field name="export_file" filename="export_filename" widget="binary"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page string="Datos Institucionales y Firmas" name="institution_data">
+                                <group>
+                                    <group string="Estructura Universitaria">
+                                        <field name="institution"/>
+                                        <field name="general_direction"/>
+                                        <field name="national_coordination"/>
+                                        <field name="regional_coordination"/>
+                                        <field name="program_name"/>
+                                    </group>
+                                    <group string="Autoridades y Firmas">
+                                        <field name="coordinator_name"/>
+                                        <field name="coordinator_eje"/>
+                                        <field name="coordinator_person"/>
+                                        <field name="coordinator_vat"/>
+                                    </group>
+                                </group>
+                                <group string="Nota Legal Oficial (Reglamento de Estudios Avanzados)">
+                                    <field name="legal_note" nolabel="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vista Búsqueda -->
+        <record id="view_slide_grade_acta_search" model="ir.ui.view">
+            <field name="name">slide.grade.acta.search</field>
+            <field name="model">slide.grade.acta</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Actas de Calificaciones">
+                    <field name="name"/>
+                    <field name="channel_id"/>
+                    <field name="slide_id"/>
+                    <field name="teacher_name"/>
+                    <field name="teacher_vat"/>
+                    <filter string="Borradores" name="draft" domain="[('state', '=', 'draft')]"/>
+                    <filter string="Confirmadas" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                    <filter string="Emitidas" name="done" domain="[('state', '=', 'done')]"/>
+                    <separator/>
+                    <group expand="0" string="Agrupar por">
+                        <filter string="Curso / Diplomado" name="group_channel" domain="[]" context="{'group_by': 'channel_id'}"/>
+                        <filter string="Clase / Unidad Curricular" name="group_slide" domain="[]" context="{'group_by': 'slide_id'}"/>
+                        <filter string="Profesor" name="group_teacher" domain="[]" context="{'group_by': 'teacher_name'}"/>
+                        <filter string="Estado" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                        <filter string="Fecha" name="group_date" domain="[]" context="{'group_by': 'date:month'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Acción de Ventana para Actas -->
+        <record id="action_slide_grade_acta" model="ir.actions.act_window">
+            <field name="name">Actas de Calificaciones</field>
+            <field name="res_model">slide.grade.acta</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_slide_grade_acta_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Cree una nueva Acta Oficial de Calificaciones.
+                </p>
+                <p>
+                    Seleccione el curso y la clase correspondiente. Al hacer clic en <b>Cargar Estudiantes y Notas</b>,
+                    se cargarán automáticamente los inscritos con sus notas registradas. Luego podrá exportar el acta
+                    fielmente al formato oficial de Excel (.xls).
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

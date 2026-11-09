@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_slide_grade_acta_manager,slide.grade.acta.manager,model_slide_grade_acta,group_grade_acta_manager,1,1,1,1
+access_slide_grade_acta_user,slide.grade.acta.user,model_slide_grade_acta,group_grade_acta_user,1,1,1,0
+access_slide_grade_acta_internal,slide.grade.acta.internal,model_slide_grade_acta,base.group_user,1,0,0,0
+access_slide_grade_acta_line_manager,slide.grade.acta.line.manager,model_slide_grade_acta_line,group_grade_acta_manager,1,1,1,1
+access_slide_grade_acta_line_user,slide.grade.acta.line.user,model_slide_grade_acta_line,group_grade_acta_user,1,1,1,0
+access_slide_grade_acta_line_internal,slide.grade.acta.line.internal,model_slide_grade_acta_line,base.group_user,1,0,0,0
