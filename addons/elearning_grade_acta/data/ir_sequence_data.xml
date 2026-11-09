@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_slide_grade_acta" model="ir.sequence">
+            <field name="name">Secuencia de Actas de Calificaciones</field>
+            <field name="code">slide.grade.acta</field>
+            <field name="prefix">ACTA-%(range_year)s-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

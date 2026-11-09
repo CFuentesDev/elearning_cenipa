@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_slide_grade_acta_line_tree" model="ir.ui.view">
+            <field name="name">slide.grade.acta.line.tree</field>
+            <field name="model">slide.grade.acta.line</field>
+            <field name="arch" type="xml">
+                <tree string="Detalle de Calificaciones" create="false" edit="false">
+                    <field name="acta_id"/>
+                    <field name="ci"/>
+                    <field name="last_name"/>
+                    <field name="first_name"/>
+                    <field name="grade_num"/>
+                    <field name="grade_words"/>
+                    <field name="status" widget="badge" decoration-success="status == 'approved'" decoration-danger="status == 'failed'" decoration-warning="status == 'attendance_loss'" decoration-muted="status == 'withdrawn'"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_slide_grade_acta_line_search" model="ir.ui.view">
+            <field name="name">slide.grade.acta.line.search</field>
+            <field name="model">slide.grade.acta.line</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Línea de Calificación">
+                    <field name="ci"/>
+                    <field name="last_name"/>
+                    <field name="first_name"/>
+                    <field name="acta_id"/>
+                    <filter string="Aprobados" name="approved" domain="[('status', '=', 'approved')]"/>
+                    <filter string="Reprobados" name="failed" domain="[('status', '=', 'failed')]"/>
+                    <group expand="0" string="Agrupar por">
+                        <filter string="Acta" name="group_acta" domain="[]" context="{'group_by': 'acta_id'}"/>
+                        <filter string="Condición" name="group_status" domain="[]" context="{'group_by': 'status'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_slide_grade_acta_line" model="ir.actions.act_window">
+            <field name="name">Líneas de Calificaciones</field>
+            <field name="res_model">slide.grade.acta.line</field>
+            <field name="view_mode">tree</field>
+            <field name="search_view_id" ref="view_slide_grade_acta_line_search"/>
+        </record>
+    </data>
+</odoo>

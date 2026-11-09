@@ -745,3 +745,16 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * Desactivación de proxy_intercept_errors en config/nginx/snippets/proxy.conf y retiro de error_page en snippets/security.conf para evitar que Nginx enmascare respuestas y errores de Odoo con la pantalla genérica 'No se pudo completar la solicitud'.
 * Eliminación de limit_req en /web/login, /web/signup y /web/session/authenticate en config/nginx/nginx.conf para eliminar bloqueos de reintentos concurrentes.
 * Actualización documental en context/troubleshooting_nginx_solicitud_no_disponible.md.
+
+## [2026-11-09] Árbol Jerárquico | Módulo elearning_grade_acta
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `elearning_grade_acta`.
+
+
+## [2026-11-09] eLearning & Actas | Módulo Oficial de Actas de Calificaciones UBV / CENIPA (elearning_grade_acta)
+* Sistematización y registro formal del nuevo módulo addons/elearning_grade_acta para Odoo 15.
+* Implementación de slide.grade.acta y slide.grade.acta.line para emisión de actas oficiales vinculadas a slide.channel y slide.slide.
+* Carga automatizada de participantes inscritos con notas de quizzes y evaluaciones (slide.quiz.grade).
+* Conversión algorítmica de calificaciones numéricas (0-20) a palabras en español oficial ('DIECIOCHO', 'VEINTE').
+* Cálculo automático de métricas de rendimiento (aprobados, reprobados, inasistencias y retirados).
+* Exportación oficial en formato Excel institucional UBV (.xls) con estilos y encabezados completos mediante xlwt.
+* Generación del árbol de conocimiento Diátaxis (module_elearning_grade_acta.md, model_slide_grade_acta.md, model_slide_grade_acta_line.md) y actualización de context/index.md.
