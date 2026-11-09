@@ -11,21 +11,22 @@ status: active
 > **Raíz del Módulo:** Visión jerárquica macro de modelos ORM y controladores HTTP REST.
 
 ## 📌 Descripción General
-Módulo oficial de Actas de Calificaciones eLearning (UBV / CENIPA) para gestionar y emitir actas oficiales de calificaciones a partir de los cursos (`slide.channel`) y lecciones (`slide.slide`), con cálculo de estadísticas y exportación fiel al formato Excel oficial de la Universidad Bolivariana de Venezuela (.xls).
+Módulo personalizado del ecosistema CENIPA en Odoo 18.
 
 ---
 
 ## 🗄️ Modelos ORM (2)
-* [Modelo `slide.grade.acta`](../models/model_slide_grade_acta.md): Acta Oficial de Calificaciones eLearning
 * [Modelo `slide.grade.acta.line`](../models/model_slide_grade_acta_line.md): Línea de Acta de Calificaciones
+* [Modelo `slide.grade.acta`](../models/model_slide_grade_acta.md): Acta Oficial de Calificaciones eLearning
 
 ---
 
 ## ⚡ Controladores REST (0)
-* Sin controladores registrados.
+* Sin controladores registradas.
 
 ---
 
 ## 🔗 Enlaces Cruzados de Arquitectura
-- [Módulo `custom_quiz_elearning`](module_custom_quiz_elearning.md)
-- [Índice General de Documentación](../../index.md)
+- [Estructura Financiera UAD/UEL y Workflow SIGECOF](../../sigecof_estructura_financiera_uad_uel.md)
+- [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)
+- [Modificaciones Presupuestarias en SIGECOF](../../sigecof_modificaciones_presupuestarias.md)

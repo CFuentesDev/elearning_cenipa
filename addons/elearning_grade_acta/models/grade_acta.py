@@ -270,6 +270,39 @@ class SlideGradeActa(models.Model):
     def action_cancel(self):
         self.write({'state': 'cancel'})
 
+    def action_view_students(self):
+        self.ensure_one()
+        return {
+            'name': _('Estudiantes Inscritos (%s)') % self.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'slide.grade.acta.line',
+            'view_mode': 'tree',
+            'domain': [('acta_id', '=', self.id)],
+            'context': {'default_acta_id': self.id},
+        }
+
+    def action_view_approved(self):
+        self.ensure_one()
+        return {
+            'name': _('Estudiantes Aprobados (%s)') % self.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'slide.grade.acta.line',
+            'view_mode': 'tree',
+            'domain': [('acta_id', '=', self.id), ('status', '=', 'approved')],
+            'context': {'default_acta_id': self.id, 'default_status': 'approved'},
+        }
+
+    def action_view_failed(self):
+        self.ensure_one()
+        return {
+            'name': _('Estudiantes Reprobados (%s)') % self.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'slide.grade.acta.line',
+            'view_mode': 'tree',
+            'domain': [('acta_id', '=', self.id), ('status', '=', 'failed')],
+            'context': {'default_acta_id': self.id, 'default_status': 'failed'},
+        }
+
     # --- Métodos de Utilidad ---
     @api.model
     def _convert_grade_to_words(self, grade_num):

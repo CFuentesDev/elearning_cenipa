@@ -67,6 +67,9 @@ Acta Oficial de Calificaciones eLearning
 | `action_done()` | N/A | `self` |
 | `action_draft()` | N/A | `self` |
 | `action_cancel()` | N/A | `self` |
+| `action_view_students()` | N/A | `self` |
+| `action_view_approved()` | N/A | `self` |
+| `action_view_failed()` | N/A | `self` |
 | `_convert_grade_to_words()` | `@api.model` | `self`, `grade_num` |
 | `_extract_partner_name_ci()` | `@api.model` | `self`, `partner` |
 | `action_load_students()` | N/A | `self` |
@@ -77,6 +80,5 @@ Acta Oficial de Calificaciones eLearning
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo elearning_grade_acta](../modules/module_elearning_grade_acta.md)
-- [Modelo `slide.grade.acta.line`](model_slide_grade_acta_line.md)
-- [Módulo `custom_quiz_elearning`](../modules/module_custom_quiz_elearning.md)
-- [Modelo `slide.quiz.grade`](model_slide_quiz_grade.md)
+- [Gestión de Cuotas de Compromiso y Desembolso](../../sigecof_cuotas_compromiso_desembolso.md)
+- [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)

@@ -766,3 +766,10 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * Adición explícita de la dependencia 'mail' en el __manifest__.py de elearning_grade_acta.
 * Retiro de asignación forzada de usuarios en group_grade_acta_manager (security.xml) y calificación de IDs de grupos en menu_views.xml.
 * Modificación en addons/web_drivers/models/security.py para omitir la sanitización genérica ('No se pudo completar la solicitud') para administradores y modo depuración, permitiendo ver las trazas reales de error.
+
+
+## [2026-11-09] eLearning & Actas | Corrección de Stat Buttons en grade_acta_views.xml
+* Corrección del error ParseError al instalar elearning_grade_acta:
+* Se agregaron atributos name ('action_view_students', 'action_view_approved', 'action_view_failed') y type='object' a los 3 botones de estadísticas en el button_box de la vista formulario de slide.grade.acta.
+* Se implementaron los métodos action_view_students, action_view_approved y action_view_failed en SlideGradeActa para abrir la lista filtrada de líneas de estudiantes al pulsar sobre las estadísticas.
+* Regeneración de la ficha Diátaxis de slide.grade.acta con las nuevas firmas de métodos.

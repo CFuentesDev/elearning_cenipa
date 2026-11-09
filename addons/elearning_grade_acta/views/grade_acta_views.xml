@@ -37,13 +37,13 @@
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
-                            <button class="oe_stat_button" icon="fa-users" type="action" attrs="{'invisible': [('count_total', '=', 0)]}">
+                            <button class="oe_stat_button" icon="fa-users" type="object" name="action_view_students" attrs="{'invisible': [('count_total', '=', 0)]}">
                                 <field name="count_total" widget="statinfo" string="Inscritos"/>
                             </button>
-                            <button class="oe_stat_button" icon="fa-check-circle text-success" type="action" attrs="{'invisible': [('count_total', '=', 0)]}">
+                            <button class="oe_stat_button" icon="fa-check-circle text-success" type="object" name="action_view_approved" attrs="{'invisible': [('count_total', '=', 0)]}">
                                 <field name="count_approved" widget="statinfo" string="Aprobados"/>
                             </button>
-                            <button class="oe_stat_button" icon="fa-times-circle text-danger" type="action" attrs="{'invisible': [('count_total', '=', 0)]}">
+                            <button class="oe_stat_button" icon="fa-times-circle text-danger" type="object" name="action_view_failed" attrs="{'invisible': [('count_total', '=', 0)]}">
                                 <field name="count_failed" widget="statinfo" string="Reprobados"/>
                             </button>
                         </div>

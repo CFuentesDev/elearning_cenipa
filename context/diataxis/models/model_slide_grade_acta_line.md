@@ -42,6 +42,5 @@ Línea de Acta de Calificaciones
 
 ## 🔗 Enlaces Cruzados Relacionados
 - [← Volver al Módulo elearning_grade_acta](../modules/module_elearning_grade_acta.md)
-- [Modelo `slide.grade.acta`](model_slide_grade_acta.md)
-- [Módulo `custom_quiz_elearning`](../modules/module_custom_quiz_elearning.md)
-- [Modelo `slide.quiz.grade`](model_slide_quiz_grade.md)
+- [Gestión de Cuotas de Compromiso y Desembolso](../../sigecof_cuotas_compromiso_desembolso.md)
+- [Sistema Integrado SIGESP y Matriz de Integración](../../sigesp_manual_general_integracion.md)
