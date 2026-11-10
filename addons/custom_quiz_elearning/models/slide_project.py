@@ -439,22 +439,10 @@ class SlideProject(models.Model):
     def _auto_init(self):
         res = super()._auto_init()
         try:
-            with self.env.cr.savepoint():
-                self._cr.execute("UPDATE res_currency SET active = true WHERE name IN ('USD', 'VES');")
-                usd = self.env.ref('base.USD', raise_if_not_found=False)
-                if usd:
-                    self._cr.execute("UPDATE slide_project SET currency_id = %s WHERE currency_id IS NULL;", (usd.id,))
-                if tools.table_exists(self.env.cr, 'cenipa_exchange_rate'):
-                    latest_rate = self.env['cenipa.exchange.rate'].get_rate_for_date()
-                    if latest_rate and latest_rate > 1.0:
-                        self._cr.execute("""
-                            UPDATE slide_project 
-                            SET exchange_rate = %s,
-                                total_amount_ves = COALESCE(total_amount_current_year, 0.0) * %s
-                            WHERE exchange_rate IS NULL OR exchange_rate <= 1.0 OR exchange_rate > 100000.0;
-                        """, (latest_rate, latest_rate))
-                if tools.table_exists(self.env.cr, 'slide_project_form_composite_column'):
-                    self.action_recompute_all_totals()
+            self._cr.execute("UPDATE res_currency SET active = true WHERE name IN ('USD', 'VES');")
+            usd = self.env.ref('base.USD', raise_if_not_found=False)
+            if usd:
+                self._cr.execute("UPDATE slide_project SET currency_id = %s WHERE currency_id IS NULL;", (usd.id,))
         except Exception as e:
             _logger.warning("Fallo secundario en _auto_init de slide.project: %s", str(e))
         return res
