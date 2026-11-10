@@ -21,6 +21,14 @@
         <field name="model">cenipa.exchange.rate</field>
         <field name="arch" type="xml">
             <form string="Tasa de Cambio Oficial (BCV)">
+                <header>
+                    <button name="action_fetch_bcv_rate" 
+                            string="Sincronizar con API BCV" 
+                            type="object" 
+                            class="btn-primary" 
+                            icon="fa-refresh"
+                            title="Consultar y sincronizar automáticamente la tasa oficial del día"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name" class="oe_edit_only"/>

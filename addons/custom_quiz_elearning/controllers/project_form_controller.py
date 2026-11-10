@@ -427,19 +427,25 @@ class ProjectFormController(http.Controller):
                 
             row_data = {'row_id': row.id, 'cells': {}}
             for cell in row.cell_ids:
-                if cell.column_id.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related']:
-                    row_data['cells'][str(cell.column_id.id)] = cell.value_char
+                cid_str = str(cell.column_id.id)
+                cid_int = cell.column_id.id
+                val_resolved = None
+                if cell.column_id.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related', 'computed_sum_horizontal', 'computed_multiply']:
+                    val_resolved = cell.value_char or ""
                 elif cell.column_id.column_type == 'integer':
-                    row_data['cells'][str(cell.column_id.id)] = cell.value_integer
+                    val_resolved = cell.value_integer if cell.value_integer is not False and cell.value_integer is not None else 0
                 elif cell.column_id.column_type == 'float':
-                    row_data['cells'][str(cell.column_id.id)] = cell.value_float
+                    val_resolved = cell.value_float if cell.value_float is not False and cell.value_float is not None else 0.0
                 elif cell.column_id.column_type == 'selection':
-                    row_data['cells'][str(cell.column_id.id)] = cell.value_selection_id.id
+                    val_resolved = cell.value_selection_id.id if cell.value_selection_id else ""
                 elif cell.column_id.column_type == 'many2one':
                     if cell.value_reference:
-                        row_data['cells'][str(cell.column_id.id)] = cell.value_reference.id
+                        val_resolved = cell.value_reference.id
                     else:
-                        row_data['cells'][str(cell.column_id.id)] = False
+                        val_resolved = False
+                
+                row_data['cells'][cid_str] = val_resolved
+                row_data['cells'][cid_int] = val_resolved
             composite_values[f_id].append(row_data)
             composite_feedback[f_id].append({
                 'is_approved': row.is_approved,

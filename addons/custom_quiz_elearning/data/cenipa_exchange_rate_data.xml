@@ -8,5 +8,18 @@
             <field name="source">manual</field>
             <field name="active">True</field>
         </record>
+
+        <!-- Cron de Sincronización Automática de Tasa Oficial BCV -->
+        <record id="ir_cron_sync_bcv_exchange_rate" model="ir.cron">
+            <field name="name">Sincronización Automática de Tasa Oficial BCV</field>
+            <field name="model_id" ref="model_cenipa_exchange_rate"/>
+            <field name="state">code</field>
+            <field name="code">model.action_fetch_bcv_rate()</field>
+            <field name="interval_number">6</field>
+            <field name="interval_type">hours</field>
+            <field name="numbercall">-1</field>
+            <field name="active">True</field>
+            <field name="doall">False</field>
+        </record>
     </data>
 </odoo>

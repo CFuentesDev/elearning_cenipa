@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: ProjectEconomicTest"
 type: reference
-date: 2026-11-05
+date: 2026-11-10
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -28,6 +28,7 @@ Modelo ORM Odoo
 | `setUp()` | N/A | `self` |
 | `test_exchange_rate_lookup_and_ves_computation()` | N/A | `self` |
 | `test_native_data_returns_exchange_rate()` | N/A | `self` |
+| `test_action_fetch_bcv_rate_success()` | N/A | `self` |
 
 
 ---

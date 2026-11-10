@@ -179,9 +179,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                             compositePayload[field.id].forEach(row => {
                                 compCols.forEach(col => {
                                     if (col.type === 'computed_sum_horizontal') {
-                                        row.cells[col.id] = this.getHorizontalSum(row, field);
+                                        const hSum = this.getHorizontalSum(row, field);
+                                        row.cells[col.id] = hSum;
+                                        row.cells[String(col.id)] = hSum;
                                     } else if (col.type === 'computed_multiply') {
-                                        row.cells[col.id] = this.getHorizontalMultiply(row, field);
+                                        const hMul = this.getHorizontalMultiply(row, field);
+                                        row.cells[col.id] = hMul;
+                                        row.cells[String(col.id)] = hMul;
                                     }
                                 });
                             });
@@ -238,7 +242,20 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             if (!this.state.compositeValues[fieldId]) {
                 this.state.compositeValues[fieldId] = [];
             }
-            this.state.compositeValues[fieldId].push({ cells: {} });
+            const field = this.state.schema ? this.state.schema.find(f => f.id === fieldId) : null;
+            const newCells = {};
+            if (field && field.columns) {
+                field.columns.forEach(c => {
+                    if (c.type === 'float' || c.type === 'integer') {
+                        newCells[c.id] = '';
+                        newCells[String(c.id)] = '';
+                    } else if (c.type === 'computed_sum_horizontal' || c.type === 'computed_multiply') {
+                        newCells[c.id] = '0.00';
+                        newCells[String(c.id)] = '0.00';
+                    }
+                });
+            }
+            this.state.compositeValues[fieldId].push({ cells: newCells });
             this.updateAutoSequences(fieldId);
             this.markDirty();
         }
@@ -502,9 +519,13 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
 
         getHorizontalSum(row, field) {
             let sum = 0;
+            if (!row || !row.cells || !field || !field.columns) return "0.00";
             field.columns.forEach(c => {
-                if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id]) {
-                    sum += this.parseNumber(row.cells[c.id]);
+                if (c.type === 'float' || c.type === 'integer') {
+                    const raw = row.cells[c.id] !== undefined ? row.cells[c.id] : row.cells[String(c.id)];
+                    if (raw !== undefined && raw !== null && raw !== '') {
+                        sum += this.parseNumber(raw);
+                    }
                 }
             });
             return sum.toFixed(2);
@@ -513,10 +534,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         getHorizontalMultiply(row, field) {
             let prod = 1;
             let hasNumber = false;
+            if (!row || !row.cells || !field || !field.columns) return "0.00";
             field.columns.forEach(c => {
-                if ((c.type === 'float' || c.type === 'integer') && row.cells[c.id] !== undefined && row.cells[c.id] !== '') {
-                    prod *= this.parseNumber(row.cells[c.id]);
-                    hasNumber = true;
+                if (c.type === 'float' || c.type === 'integer') {
+                    const raw = row.cells[c.id] !== undefined ? row.cells[c.id] : row.cells[String(c.id)];
+                    if (raw !== undefined && raw !== null && raw !== '') {
+                        prod *= this.parseNumber(raw);
+                        hasNumber = true;
+                    }
                 }
             });
             return hasNumber ? prod.toFixed(2) : "0.00";
@@ -538,8 +563,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 if (targetFieldId && this.state.compositeValues[targetFieldId]) {
                     const colId = field.target_column_id;
                     this.state.compositeValues[targetFieldId].forEach(row => {
-                        if (row.cells[colId]) {
-                            sum += this.parseNumber(row.cells[colId]);
+                        const raw = row.cells[colId] !== undefined ? row.cells[colId] : row.cells[String(colId)];
+                        if (raw !== undefined && raw !== null && raw !== '') {
+                            sum += this.parseNumber(raw);
                         }
                     });
                 }
@@ -576,18 +602,49 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
             let sum = 0;
             const rows = this.state.compositeValues[fieldId] || [];
+            const field = this.state.schema ? this.state.schema.find(f => f.id === fieldId) : null;
             rows.forEach(row => {
                 if (col.type === 'computed_sum_horizontal') {
-                    const field = this.state.schema.find(f => f.id === fieldId);
-                    sum += this.parseNumber(this.getHorizontalSum(row, field));
+                    if (field) {
+                        sum += this.parseNumber(this.getHorizontalSum(row, field));
+                    }
                 } else if (col.type === 'computed_multiply') {
-                    const field = this.state.schema.find(f => f.id === fieldId);
-                    sum += this.parseNumber(this.getHorizontalMultiply(row, field));
-                } else if (row.cells[col.id]) {
-                    sum += this.parseNumber(row.cells[col.id]);
+                    if (field) {
+                        sum += this.parseNumber(this.getHorizontalMultiply(row, field));
+                    }
+                } else {
+                    const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
+                    if (raw !== undefined && raw !== null && raw !== '') {
+                        sum += this.parseNumber(raw);
+                    }
                 }
             });
             return sum.toFixed(2);
+        }
+
+        onCompositeCellInput(ev, fieldId, row, col) {
+            const val = ev.target.value;
+            if (!row.cells) {
+                row.cells = {};
+            }
+            row.cells[col.id] = val;
+            row.cells[String(col.id)] = val;
+
+            const field = this.state.schema ? this.state.schema.find(f => f.id === fieldId) : null;
+            if (field && field.columns) {
+                field.columns.forEach(c => {
+                    if (c.type === 'computed_sum_horizontal') {
+                        const hSum = this.getHorizontalSum(row, field);
+                        row.cells[c.id] = hSum;
+                        row.cells[String(c.id)] = hSum;
+                    } else if (c.type === 'computed_multiply') {
+                        const hMul = this.getHorizontalMultiply(row, field);
+                        row.cells[c.id] = hMul;
+                        row.cells[String(c.id)] = hMul;
+                    }
+                });
+            }
+            this.markDirty();
         }
     }
 
@@ -1297,16 +1354,19 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                         <t t-foreach="field.columns" t-as="col" t-key="col.id">
                                                             <td t-if="!col.is_hidden" class="align-middle p-2">
                                                                 <t t-if="col.type === 'char' or col.type === 'integer' or col.type === 'float'">
-                                                                    <input t-att-type="col.type === 'char' ? 'text' : 'number'" 
+                                                                    <input t-att-type="col.type === 'char' ? 'text' : 'number'"
+                                                                           t-att-step="col.type === 'float' ? 'any' : (col.type === 'integer' ? '1' : undefined)"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input"
                                                                            t-att-placeholder="col.name"
                                                                            t-att-disabled="state.isReadonly"
-                                                                           t-model="row.cells[col.id]"/>
+                                                                           t-att-value="row.cells[col.id] !== undefined ? row.cells[col.id] : (row.cells[String(col.id)] !== undefined ? row.cells[String(col.id)] : '')"
+                                                                           t-on-input="(ev) => this.onCompositeCellInput(ev, field.id, row, col)"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'selection'">
                                                                     <select class="form-control form-control-sm border-0 bg-transparent composite-input"
                                                                             t-att-disabled="state.isReadonly"
-                                                                            t-model="row.cells[col.id]">
+                                                                            t-model="row.cells[col.id]"
+                                                                            t-on-change="(ev) => this.onCompositeCellInput(ev, field.id, row, col)">
                                                                         <option value="">...</option>
                                                                         <t t-foreach="col.options" t-as="opt" t-key="opt.id">
                                                                             <option t-att-value="opt.id"><t t-esc="opt.name"/></option>
@@ -1316,7 +1376,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                 <t t-if="col.type === 'correlative_selection'">
                                                                     <select class="form-control form-control-sm border-0 bg-transparent composite-input"
                                                                             t-att-disabled="state.isReadonly"
-                                                                            t-model="row.cells[col.id]">
+                                                                            t-model="row.cells[col.id]"
+                                                                            t-on-change="(ev) => this.onCompositeCellInput(ev, field.id, row, col)">
                                                                         <option value="">...</option>
                                                                         <t t-foreach="getCorrelativeOptions(col)" t-as="opt" t-key="opt.id">
                                                                             <option t-att-value="opt.id"><t t-esc="opt.name"/></option>
@@ -1327,7 +1388,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-muted"
                                                                            disabled="1"
-                                                                           t-model="row.cells[col.id]"/>
+                                                                           t-att-value="row.cells[col.id] !== undefined ? row.cells[col.id] : (row.cells[String(col.id)] !== undefined ? row.cells[String(col.id)] : '')"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'many2one'">
                                                                     <div class="d-flex align-items-center w-100">
@@ -1349,17 +1410,17 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-muted"
                                                                            disabled="1"
-                                                                           t-model="row.cells[col.id]"/>
+                                                                           t-att-value="row.cells[col.id] !== undefined ? row.cells[col.id] : (row.cells[String(col.id)] !== undefined ? row.cells[String(col.id)] : '')"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'computed_sum_horizontal'">
                                                                     <input type="text"
-                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
+                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success text-right"
                                                                            disabled="1"
                                                                            t-att-value="getHorizontalSum(row, field)"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'computed_multiply'">
                                                                     <input type="text"
-                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success"
+                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success text-right"
                                                                            disabled="1"
                                                                            t-att-value="getHorizontalMultiply(row, field)"/>
                                                                 </t>

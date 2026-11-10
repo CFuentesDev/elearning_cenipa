@@ -773,3 +773,14 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * Se agregaron atributos name ('action_view_students', 'action_view_approved', 'action_view_failed') y type='object' a los 3 botones de estadísticas en el button_box de la vista formulario de slide.grade.acta.
 * Se implementaron los métodos action_view_students, action_view_approved y action_view_failed en SlideGradeActa para abrir la lista filtrada de líneas de estudiantes al pulsar sobre las estadísticas.
 * Regeneración de la ficha Diátaxis de slide.grade.acta con las nuevas firmas de métodos.
+
+## [2026-11-10] Árbol Jerárquico | Módulo custom_quiz_elearning
+* Se generó autónomamente el árbol de conocimiento Módulo -> Modelos -> Campos/Métodos para `custom_quiz_elearning`.
+
+
+## [2026-11-10] Sincronización Automática de Tasas BCV y Reparación de Totales en Tablas de Proyectos
+* - Implementado método 'action_fetch_bcv_rate' en 'cenipa.exchange.rate' con consulta multicanal resiliente (DolarAPI Oficial, DolarAPI Lista y BCV portal).
+* - Añadido botón interactivo 'Sincronizar con API BCV' en la vista formulario 'cenipa_exchange_rate_views.xml' y configurado cron desatendido 'ir_cron_sync_bcv_exchange_rate' cada 6 horas en 'cenipa_exchange_rate_data.xml'.
+* - En 'project_form_controller.py': incorporada la carga de celdas 'computed_sum_horizontal' y 'computed_multiply' en 'get_form_schema' garantizando persistencia bidireccional entre backend y cliente OWL.
+* - En 'dynamic_project_form.js': incorporado 'step=any' en inputs numéricos, handler reactivo 'onCompositeCellInput' para recálculo instantáneo al teclear, acceso seguro a celdas por ID numérico o string, y reparación visual de footers y columnas que muestran 'Total'.
+* - Incorporada suite de pruebas en 'test_project_economic.py' verificando la sincronización de tasas y propagación a proyectos.

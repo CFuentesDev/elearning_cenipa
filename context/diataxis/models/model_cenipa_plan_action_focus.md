@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: cenipa.plan.action_focus"
 type: reference
-date: 2026-11-05
+date: 2026-11-10
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---

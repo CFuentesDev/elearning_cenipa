@@ -1,7 +1,7 @@
 ---
 title: "Modelo ORM: cenipa.exchange.rate"
 type: reference
-date: 2026-11-05
+date: 2026-11-10
 tags: [reference, odoo, model, custom_quiz_elearning]
 status: active
 ---
@@ -30,6 +30,8 @@ Tasa de Cambio Oficial (BCV)
 ## 💻 Firmas de Métodos
 | Método | Decoradores | Argumentos |
 |---|---|---|
+| `fetch_current_bcv_rate()` | `@api.model` | `self` |
+| `action_fetch_bcv_rate()` | N/A | `self` |
 | `get_rate_for_date()` | `@api.model` | `self`, `target_date` |
 | `create()` | `@api.model_create_multi` | `self`, `vals_list` |
 | `write()` | N/A | `self`, `vals` |

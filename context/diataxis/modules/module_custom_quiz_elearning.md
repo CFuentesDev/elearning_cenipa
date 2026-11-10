@@ -1,7 +1,7 @@
 ---
 title: "Módulo Odoo: custom_quiz_elearning"
 type: reference
-date: 2026-11-05
+date: 2026-11-10
 tags: [reference, odoo, module, custom_quiz_elearning]
 status: active
 ---
