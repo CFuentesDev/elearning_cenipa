@@ -200,4 +200,15 @@
               action="action_slide_project" 
               sequence="30"
               groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor"/>
+
+    <!-- Acción de Servidor: Recomputar Totales y Campos Calculados -->
+    <record id="action_server_recompute_project_totals" model="ir.actions.server">
+        <field name="name">⚡ Recomputar Totales y Campos Calculados</field>
+        <field name="model_id" ref="model_slide_project"/>
+        <field name="binding_model_id" ref="model_slide_project"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_recompute_all_totals()</field>
+        <field name="groups_id" eval="[(4, ref('base.group_system')), (4, ref('custom_quiz_elearning.group_gestion_participantes_admin'))]"/>
+    </record>
 </odoo>

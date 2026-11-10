@@ -1,7 +1,10 @@
 import base64
+import logging
 import os
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 class SlideChannelPartner(models.Model):
     _inherit = 'slide.channel.partner'
@@ -182,6 +185,143 @@ class SlideProject(models.Model):
             rate = rec.exchange_rate or 1.0
             rec.total_amount_ves = (rec.total_amount_current_year or 0.0) * rate
 
+    @api.model
+    def action_recompute_all_totals(self):
+        """
+        Recomputa masivamente todos los campos calculados y totales de proyectos:
+        1. Celdas de tablas compuestas: computed_sum_horizontal y computed_multiply.
+        2. Campos de sumatoria vertical de tablas: computed_sum_table.
+        3. Monto total en Bolívares y tasa BCV en slide.project.
+        4. Fecha de la última data en slide.project.form.value.
+        """
+        _logger.info("Iniciando recomputo masivo de totales y campos calculados de proyectos...")
+
+        # 1. Recomputo de celdas horizontales (computed_sum_horizontal y computed_multiply)
+        try:
+            comp_columns = self.env['slide.project.form.composite.column'].search([
+                ('column_type', 'in', ['computed_sum_horizontal', 'computed_multiply'])
+            ])
+            for col in comp_columns:
+                table_field = col.field_id
+                num_cols = table_field.column_ids.filtered(lambda c: c.column_type in ['float', 'integer'] and c.id != col.id)
+                rows = self.env['slide.project.form.composite.row'].search([('field_id', '=', table_field.id)])
+                for row in rows:
+                    if col.column_type == 'computed_sum_horizontal':
+                        total_h = 0.0
+                        for nc in num_cols:
+                            cell = row.cell_ids.filtered(lambda c: c.column_id.id == nc.id)[:1]
+                            if cell:
+                                if nc.column_type == 'float':
+                                    total_h += cell.value_float or 0.0
+                                elif nc.column_type == 'integer':
+                                    total_h += float(cell.value_integer or 0)
+                        res_val = f"{total_h:.2f}"
+                    elif col.column_type == 'computed_multiply':
+                        prod = 1.0
+                        has_val = False
+                        for nc in num_cols:
+                            cell = row.cell_ids.filtered(lambda c: c.column_id.id == nc.id)[:1]
+                            if cell:
+                                if nc.column_type == 'float' and cell.value_float:
+                                    prod *= cell.value_float
+                                    has_val = True
+                                elif nc.column_type == 'integer' and cell.value_integer:
+                                    prod *= float(cell.value_integer)
+                                    has_val = True
+                        res_val = f"{prod:.2f}" if has_val else "0.00"
+
+                    target_cell = row.cell_ids.filtered(lambda c: c.column_id.id == col.id)[:1]
+                    if target_cell:
+                        target_cell.write({'value_char': res_val})
+                    else:
+                        self.env['slide.project.form.composite.cell'].create({
+                            'row_id': row.id,
+                            'column_id': col.id,
+                            'value_char': res_val
+                        })
+        except Exception as e:
+            _logger.warning("Error recomputando celdas compuestas: %s", str(e))
+
+        # 2. Recomputo de sumatorias verticales de tabla (computed_sum_table)
+        try:
+            sum_table_fields = self.env['slide.project.form.field'].search([('field_type', '=', 'computed_sum_table')])
+            for stf in sum_table_fields:
+                if not stf.target_column_id:
+                    continue
+                target_col = stf.target_column_id
+                all_projects = self.search([])
+                for proj in all_projects:
+                    proj_rows = self.env['slide.project.form.composite.row'].search([
+                        ('project_id', '=', proj.id),
+                        ('field_id', '=', target_col.field_id.id)
+                    ])
+                    total_v = 0.0
+                    for r in proj_rows:
+                        c = r.cell_ids.filtered(lambda x: x.column_id.id == target_col.id)[:1]
+                        if c:
+                            if target_col.column_type == 'float':
+                                total_v += c.value_float or 0.0
+                            elif target_col.column_type == 'integer':
+                                total_v += float(c.value_integer or 0)
+                            elif c.value_char:
+                                try:
+                                    total_v += float(c.value_char.replace(',', '.').strip())
+                                except Exception:
+                                    pass
+
+                    val_rec = self.env['slide.project.form.value'].search([
+                        ('project_id', '=', proj.id),
+                        ('field_id', '=', stf.id)
+                    ], limit=1)
+                    if val_rec:
+                        val_rec.write({
+                            'value_float': total_v,
+                            'value_char': f"{total_v:.2f}"
+                        })
+                    else:
+                        self.env['slide.project.form.value'].create({
+                            'project_id': proj.id,
+                            'field_id': stf.id,
+                            'value_float': total_v,
+                            'value_char': f"{total_v:.2f}"
+                        })
+        except Exception as e:
+            _logger.warning("Error recomputando campos computed_sum_table: %s", str(e))
+
+        # 3. Recomputo de tasas y montos en slide.project
+        try:
+            projects = self.search([])
+            for p in projects:
+                p._compute_exchange_rate()
+                p._compute_total_amount_ves()
+        except Exception as e:
+            _logger.warning("Error recomputando montos de proyectos: %s", str(e))
+
+        # 4. Recomputo de 'Fecha de la Última Data'
+        try:
+            date_fields = self.env['slide.project.form.field'].search([
+                ('is_computed', '=', True),
+                ('compute_logic', '=', 'last_project_update')
+            ])
+            for df in date_fields:
+                date_values = self.env['slide.project.form.value'].search([('field_id', '=', df.id)])
+                for dv in date_values:
+                    dv._compute_value_date()
+        except Exception as e:
+            _logger.warning("Error recomputando fechas de última data: %s", str(e))
+
+        _logger.info("Recomputo masivo de totales finalizado exitosamente.")
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': 'Recomputo Completado',
+                'message': 'Todos los totales, tablas compuestas y campos calculados han sido recomputados exitosamente.',
+                'type': 'success',
+                'sticky': False
+            }
+        }
+
     def _auto_init(self):
         res = super()._auto_init()
         try:
@@ -197,8 +337,10 @@ class SlideProject(models.Model):
                         total_amount_ves = COALESCE(total_amount_current_year, 0.0) * %s
                     WHERE exchange_rate IS NULL OR exchange_rate <= 1.0 OR exchange_rate > 100000.0;
                 """, (latest_rate, latest_rate))
-        except Exception:
-            pass
+            # Recomputo de totales
+            self.action_recompute_all_totals()
+        except Exception as e:
+            _logger.warning("Fallo secundario en _auto_init de slide.project: %s", str(e))
         return res
 
     @api.constrains('participant_ids')

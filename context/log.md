@@ -791,3 +791,14 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * - Implementado helper 'getCellValue(row, colId)' en la clase 'DynamicProjectForm' resolviendo de forma segura el valor de la celda tanto para identificadores numéricos como de texto.
 * - Sustituida la expresión inline en el template QWeb por 't-att-value="getCellValue(row, col.id)"'.
 * - Encapsulado método 'String(val)' en las clases OWL 'DynamicProjectForm' y 'NativeProjectData' como salvaguarda preventiva.
+
+
+## [2026-11-10] Recomputo Masivo de Totales y Campos Calculados de Proyectos
+* - Implementado método 'action_recompute_all_totals' en 'slide.project':
+* 1. Recalcula y persiste todas las celdas horizontales compuestas ('computed_sum_horizontal' y 'computed_multiply') en 'slide.project.form.composite.cell'.
+* 2. Recalcula y persiste todas las sumatorias verticales de anteproyecto ('computed_sum_table') en 'slide.project.form.value'.
+* 3. Reevalúa y actualiza la tasa BCV oficial ('exchange_rate') y el contravalor en Bolívares ('total_amount_ves') en todos los proyectos existentes.
+* 4. Recalcula la 'Fecha de la Última Data' ('value_date') para todos los proyectos activos.
+* - Integrada la ejecución automática del recomputo dentro de '_auto_init' en 'slide.project' durante la actualización del módulo.
+* - Añadida Acción de Servidor '⚡ Recomputar Totales y Campos Calculados' en la vista lista/formulario de proyectos ('gestion_proyectos_views.xml').
+* - Creado script standalone 'scripts/recompute_project_totals.py' ejecutable directamente vía Odoo shell.

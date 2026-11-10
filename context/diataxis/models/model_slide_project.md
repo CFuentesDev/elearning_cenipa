@@ -64,6 +64,7 @@ Proyecto de Curso
 | `_compute_exchange_rate()` | `@api.depends` | `self` |
 | `action_update_exchange_rate()` | N/A | `self` |
 | `_compute_total_amount_ves()` | `@api.depends` | `self` |
+| `action_recompute_all_totals()` | `@api.model` | `self` |
 | `_auto_init()` | N/A | `self` |
 | `_check_participants_unique_project()` | `@api.constrains` | `self` |
 | `create()` | `@api.model` | `self`, `vals` |
