@@ -646,6 +646,22 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
             this.markDirty();
         }
+
+        getCellValue(row, colId) {
+            if (!row || !row.cells) return '';
+            if (row.cells[colId] !== undefined && row.cells[colId] !== null) {
+                return row.cells[colId];
+            }
+            const strId = '' + colId;
+            if (row.cells[strId] !== undefined && row.cells[strId] !== null) {
+                return row.cells[strId];
+            }
+            return '';
+        }
+
+        String(val) {
+            return '' + (val !== undefined && val !== null ? val : '');
+        }
     }
 
     class NativeProjectData extends Component {
@@ -832,6 +848,10 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             if (val === undefined || val === null || val === '') return 0;
             const num = parseFloat(String(val).replace(',', '.').trim());
             return isNaN(num) ? 0 : num;
+        }
+
+        String(val) {
+            return '' + (val !== undefined && val !== null ? val : '');
         }
 
         async submitNativeData() {
@@ -1359,7 +1379,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input"
                                                                            t-att-placeholder="col.name"
                                                                            t-att-disabled="state.isReadonly"
-                                                                           t-att-value="row.cells[col.id] !== undefined ? row.cells[col.id] : (row.cells[String(col.id)] !== undefined ? row.cells[String(col.id)] : '')"
+                                                                           t-att-value="getCellValue(row, col.id)"
                                                                            t-on-input="(ev) => this.onCompositeCellInput(ev, field.id, row, col)"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'selection'">
@@ -1388,7 +1408,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-muted"
                                                                            disabled="1"
-                                                                           t-att-value="row.cells[col.id] !== undefined ? row.cells[col.id] : (row.cells[String(col.id)] !== undefined ? row.cells[String(col.id)] : '')"/>
+                                                                           t-att-value="getCellValue(row, col.id)"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'many2one'">
                                                                     <div class="d-flex align-items-center w-100">
@@ -1410,7 +1430,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-muted"
                                                                            disabled="1"
-                                                                           t-att-value="row.cells[col.id] !== undefined ? row.cells[col.id] : (row.cells[String(col.id)] !== undefined ? row.cells[String(col.id)] : '')"/>
+                                                                           t-att-value="getCellValue(row, col.id)"/>
                                                                 </t>
                                                                 <t t-if="col.type === 'computed_sum_horizontal'">
                                                                     <input type="text"

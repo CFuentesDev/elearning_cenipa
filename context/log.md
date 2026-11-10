@@ -784,3 +784,10 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * - En 'project_form_controller.py': incorporada la carga de celdas 'computed_sum_horizontal' y 'computed_multiply' en 'get_form_schema' garantizando persistencia bidireccional entre backend y cliente OWL.
 * - En 'dynamic_project_form.js': incorporado 'step=any' en inputs numéricos, handler reactivo 'onCompositeCellInput' para recálculo instantáneo al teclear, acceso seguro a celdas por ID numérico o string, y reparación visual de footers y columnas que muestran 'Total'.
 * - Incorporada suite de pruebas en 'test_project_economic.py' verificando la sincronización de tasas y propagación a proyectos.
+
+
+## [2026-11-10] Corrección de TypeError scope.String en Componente OWL DynamicProjectForm
+* - Causa raíz: En plantillas QWeb compiladas por OWL en Odoo, 'String()' no es una función global del scope del template, arrojando 'TypeError: scope.String is not a function' al evaluar inputs en tablas dinámicas.
+* - Implementado helper 'getCellValue(row, colId)' en la clase 'DynamicProjectForm' resolviendo de forma segura el valor de la celda tanto para identificadores numéricos como de texto.
+* - Sustituida la expresión inline en el template QWeb por 't-att-value="getCellValue(row, col.id)"'.
+* - Encapsulado método 'String(val)' en las clases OWL 'DynamicProjectForm' y 'NativeProjectData' como salvaguarda preventiva.
