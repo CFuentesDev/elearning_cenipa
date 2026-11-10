@@ -815,3 +815,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-11-10] Blindaje universal de calculo de totales en tablas compuestas y fallback para campos de sumatoria
 * Se refactorizo dynamic_project_form.js para extender la deteccion heuristica de columnas de multiplicacion a cualquier tabla compuesta con columnas de cantidad y costo/precio, independientemente del nombre del campo. Se incorporo recuperacion de valores previos de total y fallback automatico en getTableVerticalSum para campos de suma vertical sin target_column_id explicito. Se ampliaron las consultas de _auto_init y action_recompute_all_totals para normalizar a computed_multiply toda columna llamada Total con costo/precio.
+
+
+## [2026-11-10] Blindaje seguro de _default_exchange_rate contra UndefinedTable cenipa_exchange_rate
+* Se agrego verificacion de existencia de tabla cenipa_exchange_rate en information_schema antes de invocar get_rate_for_date en _default_exchange_rate para evitar fallas durante _auto_init o migraciones iniciales.

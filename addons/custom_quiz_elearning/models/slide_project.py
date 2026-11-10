@@ -70,7 +70,13 @@ class SlideProject(models.Model):
     )
 
     def _default_exchange_rate(self):
-        return self.env['cenipa.exchange.rate'].get_rate_for_date()
+        try:
+            self.env.cr.execute("SELECT 1 FROM information_schema.tables WHERE table_name = 'cenipa_exchange_rate' LIMIT 1;")
+            if self.env.cr.fetchone():
+                return self.env['cenipa.exchange.rate'].get_rate_for_date()
+        except Exception:
+            pass
+        return 1.0
 
     total_amount_current_year = fields.Monetary(string='Monto total ($ USD)', currency_field='currency_id')
     exchange_rate = fields.Float(
