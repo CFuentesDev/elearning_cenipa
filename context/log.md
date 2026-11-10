@@ -819,3 +819,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-11-10] Blindaje seguro de _default_exchange_rate contra UndefinedTable cenipa_exchange_rate
 * Se agrego verificacion de existencia de tabla cenipa_exchange_rate en information_schema antes de invocar get_rate_for_date en _default_exchange_rate para evitar fallas durante _auto_init o migraciones iniciales.
+
+
+## [2026-11-10] Creacion permanente de columna Total en Desglose de Gastos y enlace de sumatoria vertical
+* Se identifico que la columna Total de tipo computed_multiply no existia en la tabla Desglose de Gastos por Actividad (field_id 28) en la base de datos de produccion, y que el campo Cantidad total del Proyecto (Monto) (field_id 27) apuntaba a la columna Monto de Actividades en vez de Gastos. Se anadio en slide.project.form.composite.column._auto_init la creacion DDL automatica de la columna Total con secuencia 60 y tipo computed_multiply para tablas de desglose/gastos, y la reasignacion automatica de target_column_id en el campo de sumatoria. En dynamic_project_form.js se incremento CACHE_BUST_ID a 1781600 y se agrego un fallback proactivo en getTableVerticalSum para detectar tablas de gastos con totales positivos si la columna principal suma 0. Se ejecuto la migracion en PostgreSQL de produccion, creandose la columna 56 y reconfigurandose el field 27 hacia la columna 56. Se ejecuto action_recompute_all_totals() en los 4 proyectos y se reinicio cenipa-web-1.
