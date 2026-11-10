@@ -1,6 +1,6 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781500
+    // CACHE_BUST_ID: 1781600
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -652,6 +652,35 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     }
                 });
             }
+
+            // Fallback proactivo: si la suma dio 0, revisar si otra tabla composite en la fase (ej. Desglose de Gastos) tiene totales calculados > 0
+            if (sum === 0 && this.state.schema) {
+                for (const f of this.state.schema) {
+                    if (f.id !== targetFieldId && f.type === 'composite' && f.columns && this.state.compositeValues[f.id] && this.state.compositeValues[f.id].length > 0) {
+                        const compCol = f.columns.find(c => this.isComputedMultiplyColumn(c, f) || this.isComputedSumHorizontalColumn(c, f) || (c.name || '').toLowerCase().includes('total'));
+                        if (compCol) {
+                            let altSum = 0;
+                            this.state.compositeValues[f.id].forEach(row => {
+                                if (this.isComputedMultiplyColumn(compCol, f)) {
+                                    altSum += this.parseNumber(this.getHorizontalMultiply(row, f));
+                                } else if (this.isComputedSumHorizontalColumn(compCol, f)) {
+                                    altSum += this.parseNumber(this.getHorizontalSum(row, f));
+                                } else {
+                                    const raw = row.cells[compCol.id] !== undefined ? row.cells[compCol.id] : row.cells[String(compCol.id)];
+                                    if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+                                        altSum += this.parseNumber(raw);
+                                    }
+                                }
+                            });
+                            if (altSum > 0) {
+                                sum = altSum;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
             return sum.toFixed(2);
         }
 

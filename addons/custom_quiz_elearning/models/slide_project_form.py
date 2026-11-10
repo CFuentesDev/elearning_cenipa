@@ -156,6 +156,40 @@ class SlideProjectFormCompositeColumn(models.Model):
                   AND (LOWER(f.name) LIKE '%distribuci%' OR LOWER(f.name) LIKE '%presupuesto%' OR LOWER(f.name) LIKE '%cronograma%' OR LOWER(f.name) LIKE '%financiera%')
                   AND c.column_type != 'computed_sum_horizontal';
             """)
+
+            # 4. Asegurar que las tablas de Desglose de Gastos tengan la columna "Total" de tipo computed_multiply
+            self._cr.execute("""
+                INSERT INTO slide_project_form_composite_column (
+                    name, field_id, column_type, sequence, required, create_uid, create_date, write_uid, write_date
+                )
+                SELECT 
+                    'Total', f.id, 'computed_multiply', 60, false, 1, NOW(), 1, NOW()
+                FROM slide_project_form_field f
+                WHERE f.field_type = 'composite'
+                  AND (LOWER(f.name) LIKE '%gasto%' OR LOWER(f.name) LIKE '%desglose%')
+                  AND NOT EXISTS (
+                      SELECT 1 FROM slide_project_form_composite_column c
+                      WHERE c.field_id = f.id AND LOWER(c.name) LIKE '%total%'
+                  );
+            """)
+
+            # 5. Asegurar que el campo "Cantidad total del Proyecto (Monto)" esté enlazado a la columna Total de Gastos
+            self._cr.execute("""
+                UPDATE slide_project_form_field tf
+                SET target_column_id = tc.id
+                FROM slide_project_form_field gf
+                JOIN slide_project_form_composite_column tc 
+                  ON tc.field_id = gf.id AND LOWER(tc.name) LIKE '%total%'
+                WHERE tf.field_type = 'computed_sum_table'
+                  AND (LOWER(tf.name) LIKE '%total%' OR LOWER(tf.name) LIKE '%monto%')
+                  AND (LOWER(gf.name) LIKE '%gasto%' OR LOWER(gf.name) LIKE '%desglose%')
+                  AND (
+                      tf.target_column_id IS NULL
+                      OR tf.target_column_id NOT IN (
+                          SELECT id FROM slide_project_form_composite_column WHERE LOWER(name) LIKE '%total%'
+                      )
+                  );
+            """)
         except Exception as e:
             _logger.warning("Fallo en auto-inicialización de slide.project.form.composite.column: %s", str(e))
         return res
