@@ -811,3 +811,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * - Frontend OWL reactivo (dynamic_project_form.js): añadidos helpers isComputedMultiplyColumn, isComputedSumHorizontalColumn e isNumericCol. Detección automática de columnas de multiplicación y suma horizontal independientemente de discrepancias en el schema crudo.
 * - Cálculo en vivo en tiempo real: al ingresar o editar valores en Cantidad y Costo Unitario, la columna Total, el pie de tabla y el total acumulado se actualizan al instante sin demoras ni necesidad de guardar previamente.
 * - Validación de sintaxis exitosa en Python (py_compile) y JavaScript (node -c).
+
+
+## [2026-11-10] Blindaje universal de calculo de totales en tablas compuestas y fallback para campos de sumatoria
+* Se refactorizo dynamic_project_form.js para extender la deteccion heuristica de columnas de multiplicacion a cualquier tabla compuesta con columnas de cantidad y costo/precio, independientemente del nombre del campo. Se incorporo recuperacion de valores previos de total y fallback automatico en getTableVerticalSum para campos de suma vertical sin target_column_id explicito. Se ampliaron las consultas de _auto_init y action_recompute_all_totals para normalizar a computed_multiply toda columna llamada Total con costo/precio.

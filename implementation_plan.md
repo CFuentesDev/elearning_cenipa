@@ -30,16 +30,17 @@
        - Recomputa `exchange_rate`, `total_amount_current_year` y `total_amount_ves`.
 
 ### 2.2. Frontend OWL: `dynamic_project_form.js`
-- **Detección Dinámica de Columnas Calculadas (`isComputedMultiplyColumn` e `isComputedSumHorizontalColumn`):**
-  - Identificar si una columna es de multiplicación no solo por `col.type === 'computed_multiply'`, sino también por heurística de nombre: si el nombre de la columna contiene `total` y la tabla es de desglose de gastos.
-  - Identificar si una columna es de suma horizontal si `col.type === 'computed_sum_horizontal'` o si el nombre contiene `total` en tablas de distribución/cronograma presupuestario.
+- **Detección Dinámica Universal de Columnas Calculadas (`isComputedMultiplyColumn` e `isComputedSumHorizontalColumn`):**
+  - Identificar si una columna es de multiplicación por `col.type === 'computed_multiply'` o si su nombre contiene `total` Y la tabla dispone de columnas de cantidad (`cantida`, `cant`, `unidades`, `meta`) y costo/precio (`costo`, `precio`, `unitario`, `valor`, `monto`), o si el nombre del campo incluye `desglose` o `gasto`.
+  - Identificar si una columna es de suma horizontal si `col.type === 'computed_sum_horizontal'` o si su nombre contiene `total` en tablas de distribución/cronograma/financiera/presupuesto.
 - **Cálculo Robusto en `getHorizontalMultiply(row, field)`:**
-  - Buscar columnas `qtyCol` (nombre con `cant`) y `costCol` (nombre con `costo`, `precio` o `unitario`).
-  - Obtener el valor desde `row.cells[c.id]` o `row.cells[String(c.id)]`.
-  - Parsear robustamente con `this.parseNumber(val)` (admitiendo tanto formato venezolano 1.234,56 como internacional 1234.56).
-  - Retornar `(qty * cost).toFixed(2)` si ambos tienen valor, o `"0.00"`.
-- **Cálculo Dinámico en `getTableVerticalSum(field)`:**
-  - Si la columna objetivo (`target_column_id`) es `computed_multiply` o `computed_sum_horizontal`, evaluar dinámicamente `getHorizontalMultiply(row, targetField)` o `getHorizontalSum(row, targetField)` para que el resumen refleje el total en tiempo real sin requerir guardar previamente.
+  - Buscar columnas `qtyCol` y `costCol`.
+  - Extraer valores admitiendo coma o punto decimal (`1,5` -> `1.5`).
+  - Si ambos tienen valor, retornar `(qty * cost).toFixed(2)`.
+  - Fallback: si no hay cantidad/costo pero hay un valor previo guardado en la celda de total (`row.cells[totalCol.id]`), preservarlo.
+- **Cálculo Resiliente en `getTableVerticalSum(field)`:**
+  - Si `field.target_column_id` está definido, calcular la suma vertical sobre dicha columna.
+  - Fallback automático: si `target_column_id` es falso o nulo (configuración incompleta en Form Builder), buscar en la fase actual alguna tabla `composite` con columna llamada "total", "monto" o de tipo `computed_multiply` para proveer la sumatoria de inmediato.
 - **Cálculo en `getColumnVerticalTotal(fieldId, col)`:**
   - Evaluar la sumatoria vertical invocando `getHorizontalMultiply` o `getHorizontalSum` cuando la columna corresponda a estas fórmulas, sumando fila por fila y retornando con 2 decimales (`toFixed(2)`).
 - **Template QWeb (`DynamicProjectForm.xml`):**
@@ -47,6 +48,8 @@
   - En el pie de tabla (`tfoot`), verificar si la columna es numérica o calculada mediante `isNumericCol(col, field)`. Mostrar la etiqueta "TOTAL:" en la primera columna no numérica y el badge verde con `getColumnVerticalTotal(field.id, col)` en las columnas numéricas y calculadas.
 - **Interacción en Vivo (`onCompositeCellInput`):**
   - Al cambiar cualquier celda de la fila, recalcular inmediatamente las columnas de multiplicación y suma horizontal para que tanto la celda "Total" como el footer "TOTAL" y los campos `computed_sum_table` cambien en tiempo real al escribir.
+- **Invalidación de Caché de Assets:**
+  - Incrementar el identificador de versión / cache buster (`CACHE_BUST_ID`) para forzar a Odoo a recompilar el bundle frontend.
 
 ---
 

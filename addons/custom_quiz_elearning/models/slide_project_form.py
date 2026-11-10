@@ -118,14 +118,22 @@ class SlideProjectFormCompositeColumn(models.Model):
     def _auto_init(self):
         res = super()._auto_init()
         try:
-            # 1. Columnas de Total en tablas de Desglose de Gastos -> computed_multiply
+            # 1. Columnas de Total en tablas de Desglose de Gastos o con Costo/Precio -> computed_multiply
             self._cr.execute("""
                 UPDATE slide_project_form_composite_column c
                 SET column_type = 'computed_multiply'
                 FROM slide_project_form_field f
                 WHERE c.field_id = f.id
                   AND LOWER(c.name) LIKE '%total%'
-                  AND LOWER(f.name) LIKE '%desglose%gasto%'
+                  AND (
+                      LOWER(f.name) LIKE '%gasto%'
+                      OR LOWER(f.name) LIKE '%desglose%'
+                      OR EXISTS (
+                          SELECT 1 FROM slide_project_form_composite_column c2
+                          WHERE c2.field_id = f.id
+                            AND (LOWER(c2.name) LIKE '%costo%' OR LOWER(c2.name) LIKE '%precio%')
+                      )
+                  )
                   AND c.column_type != 'computed_multiply';
             """)
             # 2. Columnas Cantidad y Costo en Desglose de Gastos -> float
@@ -135,17 +143,17 @@ class SlideProjectFormCompositeColumn(models.Model):
                 FROM slide_project_form_field f
                 WHERE c.field_id = f.id
                   AND (LOWER(c.name) LIKE '%cantidad%' OR LOWER(c.name) LIKE '%costo%' OR LOWER(c.name) LIKE '%precio%')
-                  AND LOWER(f.name) LIKE '%desglose%gasto%'
+                  AND (LOWER(f.name) LIKE '%gasto%' OR LOWER(f.name) LIKE '%desglose%')
                   AND c.column_type NOT IN ('float', 'integer');
             """)
-            # 3. Columnas de Total en tablas de Distribución / Presupuesto / Cronograma -> computed_sum_horizontal
+            # 3. Columnas de Total en tablas de Distribución / Presupuesto / Cronograma / Financiera -> computed_sum_horizontal
             self._cr.execute("""
                 UPDATE slide_project_form_composite_column c
                 SET column_type = 'computed_sum_horizontal'
                 FROM slide_project_form_field f
                 WHERE c.field_id = f.id
                   AND LOWER(c.name) LIKE '%total%'
-                  AND (LOWER(f.name) LIKE '%distribuci%presupuesto%' OR LOWER(f.name) LIKE '%cronograma%')
+                  AND (LOWER(f.name) LIKE '%distribuci%' OR LOWER(f.name) LIKE '%presupuesto%' OR LOWER(f.name) LIKE '%cronograma%' OR LOWER(f.name) LIKE '%financiera%')
                   AND c.column_type != 'computed_sum_horizontal';
             """)
         except Exception as e:
