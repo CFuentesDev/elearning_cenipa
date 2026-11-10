@@ -196,48 +196,139 @@ class SlideProject(models.Model):
         """
         _logger.info("Iniciando recomputo masivo de totales y campos calculados de proyectos...")
 
+        # 0. Normalizar tipos de columnas en base de datos primero
+        try:
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column c
+                SET column_type = 'computed_multiply'
+                FROM slide_project_form_field f
+                WHERE c.field_id = f.id
+                  AND LOWER(c.name) LIKE '%total%'
+                  AND LOWER(f.name) LIKE '%desglose%gasto%'
+                  AND c.column_type != 'computed_multiply';
+            """)
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column c
+                SET column_type = 'float'
+                FROM slide_project_form_field f
+                WHERE c.field_id = f.id
+                  AND (LOWER(c.name) LIKE '%cantidad%' OR LOWER(c.name) LIKE '%costo%' OR LOWER(c.name) LIKE '%precio%')
+                  AND LOWER(f.name) LIKE '%desglose%gasto%'
+                  AND c.column_type NOT IN ('float', 'integer');
+            """)
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column c
+                SET column_type = 'computed_sum_horizontal'
+                FROM slide_project_form_field f
+                WHERE c.field_id = f.id
+                  AND LOWER(c.name) LIKE '%total%'
+                  AND (LOWER(f.name) LIKE '%distribuci%presupuesto%' OR LOWER(f.name) LIKE '%cronograma%')
+                  AND c.column_type != 'computed_sum_horizontal';
+            """)
+        except Exception as e:
+            _logger.warning("Fallo en normalización SQL previa: %s", str(e))
+
+        def _parse_num(val):
+            if val is None or val is False or val == '':
+                return None
+            if isinstance(val, (int, float)):
+                return float(val)
+            try:
+                s = str(val).strip()
+                if ',' in s and '.' in s:
+                    if s.rfind(',') > s.rfind('.'):
+                        s = s.replace('.', '').replace(',', '.')
+                    else:
+                        s = s.replace(',', '')
+                elif ',' in s:
+                    s = s.replace(',', '.')
+                return float(s)
+            except Exception:
+                return None
+
         # 1. Recomputo de celdas horizontales (computed_sum_horizontal y computed_multiply)
         try:
             comp_columns = self.env['slide.project.form.composite.column'].search([
-                ('column_type', 'in', ['computed_sum_horizontal', 'computed_multiply'])
+                '|',
+                ('column_type', 'in', ['computed_sum_horizontal', 'computed_multiply']),
+                ('name', 'ilike', 'Total')
             ])
             for col in comp_columns:
                 table_field = col.field_id
-                num_cols = table_field.column_ids.filtered(lambda c: c.column_type in ['float', 'integer'] and c.id != col.id)
+                col_name_lower = (col.name or '').lower()
+                field_name_lower = (table_field.name or '').lower()
+                is_multiply = col.column_type == 'computed_multiply' or ('total' in col_name_lower and 'desglose' in field_name_lower and 'gasto' in field_name_lower)
+                is_sum_h = col.column_type == 'computed_sum_horizontal' or ('total' in col_name_lower and not is_multiply)
+
                 rows = self.env['slide.project.form.composite.row'].search([('field_id', '=', table_field.id)])
                 for row in rows:
-                    if col.column_type == 'computed_sum_horizontal':
+                    if is_multiply:
+                        # Buscar columnas de Cantidad y Costo Unitario
+                        qty_col = table_field.column_ids.filtered(lambda c: 'cantida' in (c.name or '').lower() or (c.name or '').lower() == 'cant')[:1]
+                        cost_col = table_field.column_ids.filtered(lambda c: any(k in (c.name or '').lower() for k in ['costo', 'precio', 'unitario', 'valor']))[:1]
+
+                        def _get_cell_num(col_obj):
+                            if not col_obj:
+                                return None
+                            c_rec = row.cell_ids.filtered(lambda c: c.column_id.id == col_obj.id)[:1]
+                            if not c_rec:
+                                return None
+                            if c_rec.value_float:
+                                return c_rec.value_float
+                            if c_rec.value_integer:
+                                return float(c_rec.value_integer)
+                            return _parse_num(c_rec.value_char)
+
+                        q_val = _get_cell_num(qty_col)
+                        c_val = _get_cell_num(cost_col)
+
+                        if q_val is not None and c_val is not None:
+                            mult = q_val * c_val
+                            res_val = f"{mult:.2f}"
+                            res_num = mult
+                        else:
+                            # Fallback: multiplicar columnas numéricas que no sean de total ni autosecuencia
+                            other_cols = table_field.column_ids.filtered(lambda c: c.id != col.id and 'total' not in (c.name or '').lower() and c.column_type not in ['auto_sequence', 'related'])
+                            prod = 1.0
+                            count = 0
+                            for oc in other_cols:
+                                v = _get_cell_num(oc)
+                                if v is not None:
+                                    prod *= v
+                                    count += 1
+                            if count >= 2:
+                                res_val = f"{prod:.2f}"
+                                res_num = prod
+                            else:
+                                res_val = "0.00"
+                                res_num = 0.0
+
+                    elif is_sum_h:
                         total_h = 0.0
-                        for nc in num_cols:
-                            cell = row.cell_ids.filtered(lambda c: c.column_id.id == nc.id)[:1]
-                            if cell:
-                                if nc.column_type == 'float':
-                                    total_h += cell.value_float or 0.0
-                                elif nc.column_type == 'integer':
-                                    total_h += float(cell.value_integer or 0)
+                        other_cols = table_field.column_ids.filtered(lambda c: c.id != col.id and 'total' not in (c.name or '').lower() and c.column_type not in ['auto_sequence', 'related'])
+                        for oc in other_cols:
+                            c_rec = row.cell_ids.filtered(lambda c: c.column_id.id == oc.id)[:1]
+                            if c_rec:
+                                v = c_rec.value_float or (float(c_rec.value_integer) if c_rec.value_integer else _parse_num(c_rec.value_char))
+                                if v:
+                                    total_h += v
                         res_val = f"{total_h:.2f}"
-                    elif col.column_type == 'computed_multiply':
-                        prod = 1.0
-                        has_val = False
-                        for nc in num_cols:
-                            cell = row.cell_ids.filtered(lambda c: c.column_id.id == nc.id)[:1]
-                            if cell:
-                                if nc.column_type == 'float' and cell.value_float:
-                                    prod *= cell.value_float
-                                    has_val = True
-                                elif nc.column_type == 'integer' and cell.value_integer:
-                                    prod *= float(cell.value_integer)
-                                    has_val = True
-                        res_val = f"{prod:.2f}" if has_val else "0.00"
+                        res_num = total_h
+                    else:
+                        continue
 
                     target_cell = row.cell_ids.filtered(lambda c: c.column_id.id == col.id)[:1]
                     if target_cell:
-                        target_cell.write({'value_char': res_val})
+                        target_cell.write({
+                            'value_char': res_val,
+                            'value_float': res_num
+                        })
                     else:
                         self.env['slide.project.form.composite.cell'].create({
                             'row_id': row.id,
                             'column_id': col.id,
-                            'value_char': res_val
+                            'value_char': res_val,
+                            'value_float': res_num
                         })
         except Exception as e:
             _logger.warning("Error recomputando celdas compuestas: %s", str(e))
@@ -246,9 +337,17 @@ class SlideProject(models.Model):
         try:
             sum_table_fields = self.env['slide.project.form.field'].search([('field_type', '=', 'computed_sum_table')])
             for stf in sum_table_fields:
-                if not stf.target_column_id:
-                    continue
                 target_col = stf.target_column_id
+                if not target_col:
+                    target_col = self.env['slide.project.form.composite.column'].search([
+                        ('field_id.template_id', '=', stf.template_id.id),
+                        '|',
+                        ('name', 'ilike', 'Total'),
+                        ('name', 'ilike', 'Monto')
+                    ], limit=1)
+                if not target_col:
+                    continue
+
                 all_projects = self.search([])
                 for proj in all_projects:
                     proj_rows = self.env['slide.project.form.composite.row'].search([
@@ -259,15 +358,14 @@ class SlideProject(models.Model):
                     for r in proj_rows:
                         c = r.cell_ids.filtered(lambda x: x.column_id.id == target_col.id)[:1]
                         if c:
-                            if target_col.column_type == 'float':
-                                total_v += c.value_float or 0.0
-                            elif target_col.column_type == 'integer':
-                                total_v += float(c.value_integer or 0)
+                            if c.value_float:
+                                total_v += c.value_float
+                            elif c.value_integer:
+                                total_v += float(c.value_integer)
                             elif c.value_char:
-                                try:
-                                    total_v += float(c.value_char.replace(',', '.').strip())
-                                except Exception:
-                                    pass
+                                v = _parse_num(c.value_char)
+                                if v:
+                                    total_v += v
 
                     val_rec = self.env['slide.project.form.value'].search([
                         ('project_id', '=', proj.id),
@@ -285,6 +383,9 @@ class SlideProject(models.Model):
                             'value_float': total_v,
                             'value_char': f"{total_v:.2f}"
                         })
+                    # Sincronizar monto en el proyecto si está vacío o en cero
+                    if not proj.total_amount_current_year and total_v > 0.0:
+                        proj.write({'total_amount_current_year': total_v})
         except Exception as e:
             _logger.warning("Error recomputando campos computed_sum_table: %s", str(e))
 

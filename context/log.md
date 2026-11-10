@@ -802,3 +802,12 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 * - Integrada la ejecución automática del recomputo dentro de '_auto_init' en 'slide.project' durante la actualización del módulo.
 * - Añadida Acción de Servidor '⚡ Recomputar Totales y Campos Calculados' en la vista lista/formulario de proyectos ('gestion_proyectos_views.xml').
 * - Creado script standalone 'scripts/recompute_project_totals.py' ejecutable directamente vía Odoo shell.
+
+
+## [2026-11-10] Plataforma Educativa | Reparación Integral de Totales en Tablas Compuestas y Recomputo de Desglose de Gastos
+* - Resuelto el problema reportado en la tabla 'Desglose de Gastos por Actividad' donde la columna 'Total' y el Total del pie de tabla no reflejaban valores.
+* - Normalización automática en slide_project_form.py: auto-init actualiza columnas 'Total' en Desglose de Gastos a 'computed_multiply', columnas de Cantidad/Costo a 'float', y columnas 'Total' en Distribución a 'computed_sum_horizontal'.
+* - Optimización en slide_project.py: action_recompute_all_totals ahora resuelve Cantidad x Costo de forma resiliente, soporta valores en float/integer/char, persiste tanto en value_char como en value_float, y sincroniza campos de sumatoria vertical computed_sum_table y montos del proyecto.
+* - Frontend OWL reactivo (dynamic_project_form.js): añadidos helpers isComputedMultiplyColumn, isComputedSumHorizontalColumn e isNumericCol. Detección automática de columnas de multiplicación y suma horizontal independientemente de discrepancias en el schema crudo.
+* - Cálculo en vivo en tiempo real: al ingresar o editar valores en Cantidad y Costo Unitario, la columna Total, el pie de tabla y el total acumulado se actualizan al instante sin demoras ni necesidad de guardar previamente.
+* - Validación de sintaxis exitosa en Python (py_compile) y JavaScript (node -c).

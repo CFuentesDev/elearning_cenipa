@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
+import logging
 from odoo import models, fields, api
+
+_logger = logging.getLogger(__name__)
 
 class SlideProjectPhase(models.Model):
     _inherit = 'slide.project.phase'
@@ -111,6 +114,43 @@ class SlideProjectFormCompositeColumn(models.Model):
     
     required = fields.Boolean(string='Obligatorio', default=False)
     option_ids = fields.One2many('slide.project.form.field.option', 'column_id', string='Opciones (Lista)')
+
+    def _auto_init(self):
+        res = super()._auto_init()
+        try:
+            # 1. Columnas de Total en tablas de Desglose de Gastos -> computed_multiply
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column c
+                SET column_type = 'computed_multiply'
+                FROM slide_project_form_field f
+                WHERE c.field_id = f.id
+                  AND LOWER(c.name) LIKE '%total%'
+                  AND LOWER(f.name) LIKE '%desglose%gasto%'
+                  AND c.column_type != 'computed_multiply';
+            """)
+            # 2. Columnas Cantidad y Costo en Desglose de Gastos -> float
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column c
+                SET column_type = 'float'
+                FROM slide_project_form_field f
+                WHERE c.field_id = f.id
+                  AND (LOWER(c.name) LIKE '%cantidad%' OR LOWER(c.name) LIKE '%costo%' OR LOWER(c.name) LIKE '%precio%')
+                  AND LOWER(f.name) LIKE '%desglose%gasto%'
+                  AND c.column_type NOT IN ('float', 'integer');
+            """)
+            # 3. Columnas de Total en tablas de Distribución / Presupuesto / Cronograma -> computed_sum_horizontal
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column c
+                SET column_type = 'computed_sum_horizontal'
+                FROM slide_project_form_field f
+                WHERE c.field_id = f.id
+                  AND LOWER(c.name) LIKE '%total%'
+                  AND (LOWER(f.name) LIKE '%distribuci%presupuesto%' OR LOWER(f.name) LIKE '%cronograma%')
+                  AND c.column_type != 'computed_sum_horizontal';
+            """)
+        except Exception as e:
+            _logger.warning("Fallo en auto-inicialización de slide.project.form.composite.column: %s", str(e))
+        return res
 
 # Modelos para Almacenar Respuestas
 

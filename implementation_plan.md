@@ -1,73 +1,84 @@
-# Plan de Implementación SDD: Sincronización Automática de Tasas BCV y Reparación de Totales en Tablas de Proyectos
+# Plan de Implementación SDD: Sincronización Automática de Tasas BCV y Reparación Integral de Totales en Tablas de Proyectos (Desglose de Gastos y Tablas Compuestas)
 
 ## 1. Propósito, Contexto y Valor de Negocio
-- **Objetivo 1 (Tasas BCV):** Habilitar la sincronización automática y manual de la tasa oficial del dólar (BCV) en el modelo `cenipa.exchange.rate`, incorporando consumo de API externa resiliente (DolarAPI oficial con fallback a BCV), botón interactivo en la vista formulario/lista y acción programada (`ir.cron`) diaria.
-- **Objetivo 2 (Totales en Tablas del Proyecto):** Reparar la renderización, cálculo en tiempo real y persistencia de las columnas y footers que dicen "Total" (`computed_sum_horizontal`, `computed_multiply`, `computed_sum_table` y columnas numéricas de pie de tabla) en el motor de proyectos de `custom_quiz_elearning` (frontend OWL, controlador backend y persistencia ORM).
+- **Objetivo 1 (Tasas BCV):** Habilitar la sincronización automática y manual de la tasa oficial del dólar (BCV) en el modelo `cenipa.exchange.rate`, incorporando consumo de API externa resiliente (DolarAPI oficial con fallback a BCV), botón interactivo en la vista formulario/lista y acción programada (`ir.cron`) periódica.
+- **Objetivo 2 (Totales en Tablas del Proyecto):** Reparar integralmente la renderización, cálculo en tiempo real y persistencia de las columnas y footers que dicen "Total" (específicamente en la tabla "Desglose de Gastos por Actividad" y tablas de distribución presupuestaria), asegurando que tanto la columna "Total" de cada fila (Cantidad x Costo Unitario) como el pie de tabla ("TOTAL") y el campo resumen de sumatoria vertical ("Cantidad total del Proyecto (Monto)") reflejen inmediatamente los valores calculados.
+- **Objetivo 3 (Recomputo Masivo Histórico):** Normalizar a nivel de base de datos (`slide_project_form_composite_column`) los tipos de columnas desalineados (e.g. Total configurado como `char` o `float` en lugar de `computed_multiply` o `computed_sum_horizontal`), y recalcular todos los proyectos existentes mediante script CLI y acción de servidor.
+
+---
 
 ## 2. Especificación Técnica de Modelos y Contratos (SDD)
 
-### 2.1. Backend Odoo 18 / 15: `cenipa.exchange.rate`
-- **Modelo:** `cenipa.exchange.rate`
-- **Nuevos Métodos:**
-  - `@api.model def action_fetch_bcv_rate(self)`:
-    - Consulta `https://ve.dolarapi.com/v1/dolares/oficial` (timeout 10s, sin verificación SSL restrictiva para compatibilidad con entornos gubernamentales).
-    - Extrae `promedio` (tasa en Bs./USD) y `fechaActualizacion`.
-    - Si existe un registro con `date = context_today()`, actualiza `rate`, `name`, `source = 'bcv_api'`.
-    - Si no existe, crea un nuevo registro con `name = 'Tasa Oficial BCV - ' + fecha`, `date = today`, `rate = valor`, `source = 'bcv_api'`, `active = True`.
-    - Llama a `_sync_projects_exchange_rate()` para actualizar proyectos vinculados.
-    - Retorna `ir.actions.client` de tipo `display_notification` con título y mensaje informativo del valor obtenido.
-- **Vistas XML (`cenipa_exchange_rate_views.xml`):**
-  - Añadir `<header>` en `view_cenipa_exchange_rate_form` con botón `<button name="action_fetch_bcv_rate" type="object" string="Sincronizar con API BCV" class="btn-primary" icon="fa-refresh"/>`.
-  - Añadir botón de acción en la vista tree para sincronización rápida.
-- **Datos y Cron (`cenipa_exchange_rate_data.xml`):**
-  - Registro `ir.cron` con id `ir_cron_sync_cenipa_exchange_rate`:
-    - `interval_number = 6`, `interval_type = 'hours'`
-    - `model_id = ref('model_cenipa_exchange_rate')`
-    - `state = 'code'`, `code = 'model.action_fetch_bcv_rate()'`
+### 2.1. Backend Odoo: `slide.project.form.composite.column` y `slide.project`
+- **Normalización Automática en `SlideProjectFormCompositeColumn._auto_init`:**
+  - Columnas llamadas `%Total%` en tablas de campo `%Desglose%Gasto%` se actualizan a `column_type = 'computed_multiply'`.
+  - Columnas llamadas `%Cantidad%`, `%Costo%` o `%Precio%` en `%Desglose%Gasto%` se aseguran como `column_type = 'float'` si estaban como `char`.
+  - Columnas llamadas `%Total%` en tablas de campo `%Distribuci%Presupuesto%` se actualizan a `column_type = 'computed_sum_horizontal'`.
+- **Acción Masiva `action_recompute_all_totals` en `slide.project`:**
+  - 1. Ejecuta la normalización SQL de tipos de columnas.
+  - 2. Para columnas `computed_multiply` (o con nombre 'Total' en tablas de desglose de gastos):
+       - Identifica de forma inteligente las columnas de Cantidad (`cantida`, `cant`) y Costo Unitario (`costo`, `precio`, `unitario`).
+       - Extrae valores numéricos parseando `value_float`, `value_integer` o `value_char` (soporte coma y punto).
+       - Calcula el producto `Cantidad * Costo Unitario` y escribe tanto en `value_char` (`"{:.2f}"`) como en `value_float`.
+  - 3. Para columnas `computed_sum_horizontal`:
+       - Suma todas las columnas numéricas excluyendo la columna de total o autosecuencia.
+       - Escribe en `value_char` y `value_float`.
+  - 4. Para campos `computed_sum_table` (como "Cantidad total del Proyecto (Monto)"):
+       - Acumula los valores de las filas para la columna objetivo. Si la celda objetivo es de tipo `computed_multiply` o `computed_sum_horizontal`, utiliza el valor calculado.
+       - Actualiza `value_float` y `value_char` en `slide.project.form.value`.
+  - 5. Para proyectos `slide.project`:
+       - Recomputa `exchange_rate`, `total_amount_current_year` y `total_amount_ves`.
 
-### 2.2. Controlador Backend: `project_form_controller.py`
-- **Corrección en `get_form_schema` (Línea 430):**
-  - Incluir `'computed_sum_horizontal'` y `'computed_multiply'` en la condición de extracción de celdas:
-    ```python
-    if cell.column_id.column_type in ['char', 'auto_sequence', 'correlative_selection', 'related', 'computed_sum_horizontal', 'computed_multiply']:
-        row_data['cells'][str(cell.column_id.id)] = cell.value_char or ''
-    ```
-  - Blindar la lectura de celdas para que las claves se indexen tanto como string `str(cell.column_id.id)` como numérico en `cells`.
-- **Corrección en guardado de celdas:**
-  - Garantizar que las sumas y multiplicaciones calculadas se guarden siempre en `value_char` de la celda correspondiente y se actualicen los valores de las filas.
+### 2.2. Frontend OWL: `dynamic_project_form.js`
+- **Detección Dinámica de Columnas Calculadas (`isComputedMultiplyColumn` e `isComputedSumHorizontalColumn`):**
+  - Identificar si una columna es de multiplicación no solo por `col.type === 'computed_multiply'`, sino también por heurística de nombre: si el nombre de la columna contiene `total` y la tabla es de desglose de gastos.
+  - Identificar si una columna es de suma horizontal si `col.type === 'computed_sum_horizontal'` o si el nombre contiene `total` en tablas de distribución/cronograma presupuestario.
+- **Cálculo Robusto en `getHorizontalMultiply(row, field)`:**
+  - Buscar columnas `qtyCol` (nombre con `cant`) y `costCol` (nombre con `costo`, `precio` o `unitario`).
+  - Obtener el valor desde `row.cells[c.id]` o `row.cells[String(c.id)]`.
+  - Parsear robustamente con `this.parseNumber(val)` (admitiendo tanto formato venezolano 1.234,56 como internacional 1234.56).
+  - Retornar `(qty * cost).toFixed(2)` si ambos tienen valor, o `"0.00"`.
+- **Cálculo Dinámico en `getTableVerticalSum(field)`:**
+  - Si la columna objetivo (`target_column_id`) es `computed_multiply` o `computed_sum_horizontal`, evaluar dinámicamente `getHorizontalMultiply(row, targetField)` o `getHorizontalSum(row, targetField)` para que el resumen refleje el total en tiempo real sin requerir guardar previamente.
+- **Cálculo en `getColumnVerticalTotal(fieldId, col)`:**
+  - Evaluar la sumatoria vertical invocando `getHorizontalMultiply` o `getHorizontalSum` cuando la columna corresponda a estas fórmulas, sumando fila por fila y retornando con 2 decimales (`toFixed(2)`).
+- **Template QWeb (`DynamicProjectForm.xml`):**
+  - Evaluar `isComputedMultiplyColumn(col, field)` e `isComputedSumHorizontalColumn(col, field)` antes de los inputs genéricos para asegurar que la columna Total siempre sea de solo lectura calculada con estilo `text-success font-weight-bold text-right`.
+  - En el pie de tabla (`tfoot`), verificar si la columna es numérica o calculada mediante `isNumericCol(col, field)`. Mostrar la etiqueta "TOTAL:" en la primera columna no numérica y el badge verde con `getColumnVerticalTotal(field.id, col)` en las columnas numéricas y calculadas.
+- **Interacción en Vivo (`onCompositeCellInput`):**
+  - Al cambiar cualquier celda de la fila, recalcular inmediatamente las columnas de multiplicación y suma horizontal para que tanto la celda "Total" como el footer "TOTAL" y los campos `computed_sum_table` cambien en tiempo real al escribir.
 
-### 2.3. Frontend OWL: `dynamic_project_form.js`
-- **Ergonomía de Inputs en Celdas de Tabla:**
-  - Cambiar inputs numéricos a `<input type="number" step="any" .../>` para admitir decimales en cualquier configuración de teclado y navegador.
-  - Implementar método `onCompositeCellInput(ev, fieldId, row, col)`:
-    - Asigna `row.cells[col.id] = ev.target.value` y `row.cells[String(col.id)] = ev.target.value`.
-    - Recalcula inmediatamente las columnas calculadas de la misma fila (`computed_sum_horizontal` y `computed_multiply`).
-    - Invoca `markDirty()`.
-- **Robustez en `getHorizontalSum`, `getHorizontalMultiply` y `getColumnVerticalTotal`:**
-  - Acceder a `row.cells[col.id] || row.cells[String(col.id)]`.
-  - Parsear correctamente números con comas o puntos.
-  - En `getColumnVerticalTotal`: sumar correctamente tanto columnas `'float'`, `'integer'`, `'computed_sum_horizontal'` como `'computed_multiply'`.
-  - Asegurar que el footer de totales se renderice visiblemente con formato decimal adecuado (`toFixed(2)`).
+---
 
 ## 3. Escenarios de Aceptación Given-When-Then
-- **Escenario 1 (Sincronización BCV):**
-  - DADO QUE el administrador hace clic en "Sincronizar con API BCV" en el formulario de tasas
-  - CUANDO el sistema consulta el endpoint oficial
-  - ENTONCES el registro se actualiza con la tasa vigente (aprox. 899.2705 Bs/$), se notifica en pantalla y se sincroniza a los proyectos sin tasa válida.
-- **Escenario 2 (Totales en Tablas Dinámicas):**
-  - DADO QUE un estudiante o tutor ingresa datos en una tabla con columnas de Total o visualiza el pie de tabla
-  - CUANDO escribe números en las columnas numéricas (ej. Enero..Diciembre o Cantidad x Costo)
-  - ENTONCES la columna "Total" se actualiza al instante con el valor correcto y el pie de tabla ("TOTAL") refleja la sumatoria vertical acumulada sin quedar en blanco.
-- **Escenario 3 (Persistencia de Totales):**
-  - DADO QUE se guardan los datos del proyecto
-  - CUANDO se recarga la página o se descarga el reporte
-  - ENTONCES los valores calculados de las columnas "Total" se mantienen intactos y no desaparecen.
+
+- **Escenario 1 (Cálculo en Vivo de "Desglose de Gastos por Actividad"):**
+  - DADO QUE un usuario abre la tabla "Desglose de Gastos por Actividad" y agrega una fila
+  - CUANDO escribe "5" en la columna "Cantidad" y "20.50" en la columna "Costo Unitario"
+  - ENTONCES la columna "Total" de esa fila refleja automáticamente "102.50"
+  - Y el pie de tabla de la columna "Total" refleja la sumatoria acumulada "102.50"
+  - Y el campo "Cantidad total del Proyecto (Monto)" refleja el mismo total sincronizado.
+
+- **Escenario 2 (Persistencia y Carga de Datos Guardados):**
+  - DADO QUE se guardan las filas de la tabla
+  - CUANDO se recarga la página o se vuelve a consultar el proyecto
+  - ENTONCES la columna "Total" y el pie de tabla continúan mostrando "102.50" sin quedar en blanco.
+
+- **Escenario 3 (Recomputo de Datos Históricos Existentes):**
+  - DADO QUE existen proyectos con celdas de desglose de gastos cargadas en el pasado
+  - CUANDO se ejecuta la acción de recomputo masivo (`action_recompute_all_totals` o `recompute_project_totals.py`)
+  - ENTONCES todas las celdas de la columna Total se calculan y guardan en la base de datos, los campos `computed_sum_table` se actualizan y los montos en Bs. se recalculan con la tasa vigente.
+
+---
 
 ## 4. Plan de Ejecución Inmediato
-1. [ ] Modificar `cenipa_exchange_rate.py` para añadir `action_fetch_bcv_rate()`.
-2. [ ] Modificar `cenipa_exchange_rate_views.xml` para añadir el botón de sincronización en form y tree.
-3. [ ] Modificar `cenipa_exchange_rate_data.xml` para configurar el cron automático.
-4. [ ] Modificar `project_form_controller.py` para cargar celdas `computed_sum_horizontal` y `computed_multiply`.
-5. [ ] Modificar `dynamic_project_form.js` para añadir `step="any"`, `onCompositeCellInput`, robustez de indexación y renderizado en footers/columnas de Total.
-6. [ ] Validar sintaxis Python y JavaScript.
-7. [ ] Actualizar documentación en `/context` y ejecutar `append_log.py`.
+1. [x] Implementar sincronización de tasa BCV en `cenipa_exchange_rate.py`, vistas y cron.
+2. [ ] Mejorar `addons/custom_quiz_elearning/models/slide_project_form.py` con auto-init SQL para normalizar tipos de columna en la base de datos.
+3. [ ] Mejorar `action_recompute_all_totals` en `addons/custom_quiz_elearning/models/slide_project.py` con resolución inteligente de Cantidad x Costo y persistencia dual (`value_char` y `value_float`).
+4. [ ] Refactorizar `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js`:
+   - Añadir helpers `isComputedMultiplyColumn`, `isComputedSumHorizontalColumn`, `isNumericCol`.
+   - Refactorizar `getHorizontalMultiply`, `getHorizontalSum`, `getColumnVerticalTotal`, `getTableVerticalSum`, `onCompositeCellInput`.
+   - Ajustar el template QWeb para usar los helpers y renderizar los badges de pie de tabla y celdas de forma reactiva e infalible.
+5. [ ] Verificar sintaxis Python (`py_compile`) y JavaScript (`node -c`).
+6. [ ] Actualizar documentación y registrar en `context/log.md` mediante `append_log.py`.
+7. [ ] Sincronizar y comitear a ramas `main` y `develop`.
