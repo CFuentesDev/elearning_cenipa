@@ -159,9 +159,57 @@
 1. [x] Demostrar matemáticamente en Node con datos de producción que `recomputeAllFormTotals` genera exactamente `6504.00` para el campo 55 y columna 114.
 2. [x] Refactorizar `dynamic_project_form.js` para desacoplar el template de métodos de instancia y vincularlo al estado reactivo puro.
 3. [x] Verificar compatibilidad estricta de sintaxis JS con Node de producción.
-4. [ ] Subir cambios a Git (`origin/main`).
-5. [ ] Desplegar en servidor de producción `172.17.88.32` (`/home/cfuentes/seminar`).
-6. [ ] Purgar bundles compilados de frontend preservando adjuntos 709 y 738.
-7. [ ] Reiniciar `seminar-web-1` y verificar respuesta HTTP 200 con el bundle `20261111_063000`.
-8. [ ] Asentar en `context/log.md` mediante `append_log.py`.
+4. [x] Subir cambios a Git (`origin/main`).
+5. [x] Desplegar en servidor de producción `172.17.88.32` (`/home/cfuentes/seminar`).
+6. [x] Purgar bundles compilados de frontend preservando adjuntos 709 y 738.
+7. [x] Reiniciar `seminar-web-1` y verificar respuesta HTTP 200 con el bundle `20261111_063000`.
+8. [x] Asentar en `context/log.md` mediante `append_log.py`.
+
+---
+
+## 10. Fase 9: Eliminación Radical de Expresiones JS y Constructores Globales en Plantillas OWL 1 (Cero Invocaciones a String, parseFloat o toLocaleString)
+
+### 10.1. Diagnóstico Definitivo del Error en Odoo 15 OWL 1
+- **Compilador QWeb de OWL 1 (`owl.js`):** El analizador léxico de expresiones de OWL 1 posee una lista cerrada de palabras reservadas (`RESERVED_WORDS`):
+  `true, false, NaN, null, undefined, debugger, console, window, in, instanceof, new, function, return, this, eval, void, Math, RegExp, Array, Object, Date`.
+- **Ausencia de `String` y `parseFloat`:** Los constructores y funciones globales estándar de JavaScript `String(...)` y `parseFloat(...)` **NO** forman parte de `RESERVED_WORDS`.
+- **Transformación de Contexto:** Cuando una plantilla QWeb contiene `String(col.id)` o `parseFloat(state.values[field.id])`, el compilador de OWL 1 las transforma en `context["String"](context["col"].id)` y `context["parseFloat"](...)`.
+- **Fallo Catastrófico en Runtime:** Al no estar definidas en el componente `DynamicProjectForm`, la ejecución arroja silenciosamente `TypeError: context.String is not a function` o `context.parseFloat is not a function`, abortando la renderización de las filas de la tabla y del bloque de contravalor del proyecto, provocando que tanto la celda Total como el input de monto queden en blanco.
+
+### 10.2. Especificación Técnica de Limpieza Radical (100% Declarativa)
+1. **Atributos Booleanos Estáticos en Schema:**
+   - Durante `loadSchema()` y `recomputeAllFormTotals()`:
+     - Cada columna `col` recibe:
+       - `col.is_computed = true/false` (calculado en backend o por heurística).
+       - `col.is_numeric = true/false`.
+     - Cada campo compuesto `field` recibe:
+       - `field.has_numeric_columns = true/false`.
+   - En el template QWeb:
+     - `<t t-if="col.is_computed">`: Cero llamadas a funciones.
+     - `<t t-if="col.is_numeric">`: Cero llamadas a funciones.
+     - `<t t-if="field.has_numeric_columns and state.compositeValues[field.id] and state.compositeValues[field.id].length > 0">`: Cero llamadas a funciones.
+
+2. **Propiedades Preformateadas en el Estado Reactivo (`this.state`):**
+   - `state.sumTableFormatted[field.id]`: Cadena ya formateada a 2 decimales (ej. `"6504.00"`).
+   - `state.sumTableVes[field.id]`: Cadena ya formateada en Bolívares con formato venezolano (ej. `"5.848.851,33"`).
+   - `state.sumTableHasValue[field.id]`: Booleano puro indicando si el total > 0.
+   - `state.formattedBcvRate`: Cadena con la tasa BCV (ej. `"899.27"`).
+   - `state.columnTotals[field.id][col.id]`: Cadena ya formateada a 2 decimales para el footer.
+   - `row.cells[col.id]`: Cadena formateada para la celda de multiplicación de cada fila.
+
+3. **Cero Constructores Globales ni Expresiones Complejas en Template:**
+   - Celda Total: `<t t-esc="row.cells[col.id] || '0.00'"/>`
+   - Footer Total: `<t t-esc="state.columnTotals[field.id][col.id] || '0.00'"/>`
+   - Input Monto Total: `t-att-value="state.sumTableFormatted[field.id] || '0.00'"`
+   - Contravalor Bs: `Bs. <t t-esc="state.sumTableVes[field.id] || '0.00'"/>`
+   - Tasa BCV: `(Tasa BCV: <t t-esc="state.formattedBcvRate"/> Bs/$)`
+
+### 10.3. Plan de Tareas Fase 9
+1. [ ] Modificar `DynamicProjectForm.setup()` para inicializar `sumTableFormatted`, `sumTableVes`, `sumTableHasValue`, `formattedBcvRate`.
+2. [ ] Modificar `loadSchema()` y `recomputeAllFormTotals()` para inyectar `col.is_computed`, `col.is_numeric`, `field.has_numeric_columns` y poblar todas las cadenas formateadas.
+3. [ ] Limpiar `DynamicProjectForm.template` eliminando completamente `isComputedMultiplyColumn`, `isComputedSumHorizontalColumn`, `isNumericCol`, `hasNumericColumn`, `getCellValue`, `String(...)`, `parseFloat(...)`, `.toFixed(...)` y `.toLocaleString(...)`.
+4. [ ] Probar compilación y ejecución matemática en Node.
+5. [ ] Subir a Git, desplegar en producción `172.17.88.32`, purgar assets y reiniciar `seminar-web-1`.
+6. [ ] Validar en producción y asentar en `context/log.md`.
+
 
