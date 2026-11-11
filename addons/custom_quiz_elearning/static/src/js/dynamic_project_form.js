@@ -1,8 +1,8 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1782300
-    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_085500';
-    console.log('[CENIPA] DynamicProjectForm v20261111_085500 initializing...');
+    // CACHE_BUST_ID: 1782400
+    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_091000';
+    console.log('[CENIPA] DynamicProjectForm v20261111_091000 initializing...');
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -681,24 +681,20 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         getCorrelativeOptions(col) {
             const options = [];
             if (!col.correlative_field_id || !col.correlative_column_id) {
-                console.warn("Faltan datos de correlación en columna:", col);
                 return options;
             }
             
             const sourceRows = this.state.compositeValues[col.correlative_field_id];
             if (!sourceRows || sourceRows.length === 0) {
-                console.log("No hay sourceRows para", col.correlative_field_id, "State:", this.state.compositeValues);
                 return options;
             }
             
             sourceRows.forEach((row, idx) => {
                 const val = row.cells[col.correlative_column_id];
-                console.log(`Evaluando sourceRow ${idx}:`, row, "val:", val, "para col", col.correlative_column_id);
                 if (val) {
                     options.push({ id: val, name: val });
                 }
             });
-            console.log("Opciones generadas para col", col.id, ":", options);
             return options;
         }
 
@@ -1677,7 +1673,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                             <td t-if="!col.is_hidden" class="align-middle p-2">
                                                                 <t t-if="col.is_computed">
                                                                     <div class="text-right font-weight-bold text-success py-1 px-2" style="font-size: 0.95rem;">
-                                                                        <t t-esc="(row.cells and (row.cells[col.id] || row.cells[String(col.id)])) || '0.00'"/>
+                                                                        <t t-esc="(row.cells and (row.cells[col.id] || row.cells['' + col.id])) || '0.00'"/>
                                                                     </div>
                                                                 </t>
                                                                 <t t-if="!col.is_computed and (col.type === 'char' or col.type === 'integer' or col.type === 'float')">
@@ -1771,7 +1767,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                         </t>
                                                         <t t-if="col.is_numeric">
                                                             <span class="badge badge-light p-2 border font-weight-bold text-success" style="font-size: 0.9rem;">
-                                                                <t t-esc="(state.columnTotals[field.id] and (state.columnTotals[field.id][col.id] || state.columnTotals[field.id][String(col.id)])) || '0.00'"/>
+                                                                <t t-esc="(state.columnTotals[field.id] and (state.columnTotals[field.id][col.id] || state.columnTotals[field.id]['' + col.id])) || '0.00'"/>
                                                             </span>
                                                         </t>
                                                     </td>
