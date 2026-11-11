@@ -855,3 +855,7 @@ Historial de cambios y actualizaciones en el Wiki / Context de CENIPA.
 
 ## [2026-11-11] Verificación de DOM en vivo y limpieza de logs de renderizado
 * Se verificó mediante Chromium headless contra la sesión real del estudiante en producción que el DOM renderiza de forma óptima: field_55 con value='6504.00', Contravalor estimado en 'Bs. 5.848.855,33' y footers de tabla con '921.00', '1556.50' y '6504.00'. Se silenciaron los logs repetitivos de getCorrelativeOptions que saturaban la consola del navegador y se desplegó el bundle 7363 (v20261111_091000).
+
+
+## [2026-11-11] Corrección de regla CSS destructiva en quiz_styles.css que ocultaba totales
+* Se descubrió que en addons/custom_quiz_elearning/static/src/css/quiz_styles.css existía una regla global '.text-success.font-weight-bold { display: none !important; }' diseñada originalmente para ocultar los puntos XP de los cuestionarios eLearning. Dicha regla colisionaba con los elementos calculados del formulario (.text-success.font-weight-bold), provocando que los nodos HTML existieran en el DOM pero fueran completamente invisibles al usuario. Se acotó la regla a '.o_wslides_js_lesson_quiz_validation .text-success.font-weight-bold', se crearon clases CSS dedicadas con alta especificidad (.cenipa-total-cell, .cenipa-total-badge, .cenipa-ves-amount) en dynamic_form.css y se actualizaron los templates de dynamic_project_form.js. Desplegado en producción con bundle JS 7366 y CSS 7367.
