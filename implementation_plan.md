@@ -100,8 +100,12 @@
 ## 6. Plan de Ejecución Inmediato
 1. [x] Implementar sincronización de tasa BCV en `cenipa_exchange_rate.py`, vistas y cron.
 2. [x] Crear e insertar columna Total en Desglose de Gastos en BD de producción y auto-init.
-3. [ ] Añadir campos `multiply_col1_id` y `multiply_col2_id` en `slide.project.form.composite.column`.
-4. [ ] Agregar los campos a la vista XML en `slide_project_form_views.xml`.
-5. [ ] Exponer los campos en el payload JSON de `project_form_controller.py`.
-6. [ ] Actualizar `dynamic_project_form.js` para usar `multiply_col1_id`/`multiply_col2_id` y forzar reactividad en `onCompositeCellInput`.
-7. [ ] Migrar en producción, reiniciar contenedor y verificar.
+3. [x] Añadir campos `multiply_col1_id` y `multiply_col2_id` en `slide.project.form.composite.column`.
+4. [x] Agregar los campos a la vista XML en `slide_project_form_views.xml`.
+5. [x] Exponer los campos en el payload JSON de `project_form_controller.py`.
+6. [x] Actualizar `dynamic_project_form.js` para usar `multiply_col1_id`/`multiply_col2_id` y forzar reactividad en `onCompositeCellInput`.
+7. [x] Desplegar en servidor real de producción (172.17.88.32 / seminar) y normalizar base de datos.
+8. [ ] Reparar serialización de `values[field.id]` para `computed_sum_table` en `project_form_controller.py`.
+9. [ ] Reemplazar `<input disabled="1">` por elementos de visualización directa `<div><t t-esc="..."/></div>` en celdas de totales de filas en `dynamic_project_form.js`.
+10. [ ] Robustecer `getTableVerticalSum`, `formatVesTableSum` y `getColumnVerticalTotal` con fallback a valores almacenados en celdas.
+11. [ ] Forzar invalidación total de caché en PostgreSQL de producción (`DELETE FROM ir_attachment WHERE name LIKE '%assets_frontend%';`) y reiniciar Odoo/Nginx.

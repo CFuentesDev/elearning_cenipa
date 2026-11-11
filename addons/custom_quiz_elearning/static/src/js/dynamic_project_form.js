@@ -1,6 +1,8 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781700
+    // CACHE_BUST_ID: 1781800
+    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_024000';
+    console.log('[CENIPA] DynamicProjectForm v20261111_024000 initializing...');
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -596,15 +598,15 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     const cost = this.parseNumber(rawCost);
                     return (qty * cost).toFixed(2);
                 }
-                // Si la fila ya cuenta con un total guardado numérico en su celda:
-                const totalCol = col || field.columns.find(c => (c.name || '').toLowerCase().includes('total') || c.type === 'computed_multiply');
-                if (totalCol) {
-                    const savedVal = row.cells[totalCol.id] !== undefined ? row.cells[totalCol.id] : row.cells[String(totalCol.id)];
-                    if (savedVal !== undefined && savedVal !== null && String(savedVal).trim() !== '') {
-                        return this.parseNumber(savedVal).toFixed(2);
-                    }
+            }
+
+            // Prioridad 3: Si la celda de esta fila ya cuenta con un total guardado numérico:
+            const targetCol = col || field.columns.find(c => this.isComputedMultiplyColumn(c, field) || c.type === 'computed_multiply' || (c.name || '').toLowerCase().includes('total'));
+            if (targetCol) {
+                const saved = row.cells[targetCol.id] !== undefined ? row.cells[targetCol.id] : row.cells[String(targetCol.id)];
+                if (saved !== undefined && saved !== null && String(saved).trim() !== '' && this.parseNumber(saved) > 0) {
+                    return this.parseNumber(saved).toFixed(2);
                 }
-                return "0.00";
             }
 
             // Fallback: multiplicar columnas numéricas que no sean de total ni autosecuencia
@@ -657,7 +659,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 const targetField = this.state.schema.find(f => f.id === targetFieldId);
                 this.state.compositeValues[targetFieldId].forEach(row => {
                     if (targetCol && this.isComputedMultiplyColumn(targetCol, targetField)) {
-                        sum += this.parseNumber(this.getHorizontalMultiply(row, targetField));
+                        sum += this.parseNumber(this.getHorizontalMultiply(row, targetField, targetCol));
                     } else if (targetCol && this.isComputedSumHorizontalColumn(targetCol, targetField)) {
                         sum += this.parseNumber(this.getHorizontalSum(row, targetField));
                     } else if (colId) {
@@ -669,7 +671,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 });
             }
 
-            // Fallback proactivo: si la suma dio 0, revisar si otra tabla composite en la fase (ej. Desglose de Gastos) tiene totales calculados > 0
+            // Fallback proactivo 1: si la suma dio 0, revisar si otra tabla composite en la fase (ej. Desglose de Gastos) tiene totales calculados > 0
             if (sum === 0 && this.state.schema) {
                 for (const f of this.state.schema) {
                     if (f.id !== targetFieldId && f.type === 'composite' && f.columns && this.state.compositeValues[f.id] && this.state.compositeValues[f.id].length > 0) {
@@ -678,7 +680,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                             let altSum = 0;
                             this.state.compositeValues[f.id].forEach(row => {
                                 if (this.isComputedMultiplyColumn(compCol, f)) {
-                                    altSum += this.parseNumber(this.getHorizontalMultiply(row, f));
+                                    altSum += this.parseNumber(this.getHorizontalMultiply(row, f, compCol));
                                 } else if (this.isComputedSumHorizontalColumn(compCol, f)) {
                                     altSum += this.parseNumber(this.getHorizontalSum(row, f));
                                 } else {
@@ -697,15 +699,27 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             }
 
+            // Fallback proactivo 2: si aún es 0, verificar si el valor ya viene precargado en state.values
+            if (sum === 0 && field && this.state.values && this.state.values[field.id] && this.parseNumber(this.state.values[field.id]) > 0) {
+                sum = this.parseNumber(this.state.values[field.id]);
+            }
+
             return sum.toFixed(2);
         }
 
         hasValidTableSum(field) {
-            return (this.state.currentRate || 0) > 0 && this.parseNumber(this.getTableVerticalSum(field)) > 0;
+            let sum = this.parseNumber(this.getTableVerticalSum(field));
+            if (sum === 0 && field && this.state.values && this.state.values[field.id]) {
+                sum = this.parseNumber(this.state.values[field.id]);
+            }
+            return (this.state.currentRate || 0) > 0 && sum > 0;
         }
 
         formatVesTableSum(field) {
-            const sum = this.parseNumber(this.getTableVerticalSum(field));
+            let sum = this.parseNumber(this.getTableVerticalSum(field));
+            if (sum === 0 && field && this.state.values && this.state.values[field.id]) {
+                sum = this.parseNumber(this.state.values[field.id]);
+            }
             const rate = this.state.currentRate || 1.0;
             return (sum * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
@@ -736,11 +750,23 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             rows.forEach(row => {
                 if (isMul) {
                     if (field) {
-                        sum += this.parseNumber(this.getHorizontalMultiply(row, field, col));
+                        const mul = this.parseNumber(this.getHorizontalMultiply(row, field, col));
+                        if (mul > 0) {
+                            sum += mul;
+                        } else {
+                            const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
+                            sum += this.parseNumber(raw);
+                        }
                     }
                 } else if (isSumH) {
                     if (field) {
-                        sum += this.parseNumber(this.getHorizontalSum(row, field));
+                        const hSum = this.parseNumber(this.getHorizontalSum(row, field));
+                        if (hSum > 0) {
+                            sum += hSum;
+                        } else {
+                            const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
+                            sum += this.parseNumber(raw);
+                        }
                     }
                 } else {
                     const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
@@ -1442,7 +1468,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                     <input type="text" class="form-control custom-input font-weight-bold text-success"
                                            t-att-id="'field_' + field.id"
                                            disabled="1"
-                                           t-att-value="getTableVerticalSum(field)" />
+                                           t-att-value="getTableVerticalSum(field) || (state.values[field.id] ? parseFloat(state.values[field.id]).toFixed(2) : '0.00')" />
                                 </div>
                                 <div t-if="hasValidTableSum(field)" class="mt-2 p-2 bg-light rounded border small">
                                     <i class="fa fa-calculator text-primary mr-1"></i>
@@ -1508,16 +1534,14 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                         <t t-foreach="field.columns" t-as="col" t-key="col.id">
                                                             <td t-if="!col.is_hidden" class="align-middle p-2">
                                                                 <t t-if="isComputedMultiplyColumn(col, field)">
-                                                                    <input type="text"
-                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success text-right"
-                                                                           disabled="1"
-                                                                           t-att-value="getHorizontalMultiply(row, field, col)"/>
+                                                                    <div class="text-right font-weight-bold text-success py-1 px-2" style="font-size: 0.95rem;">
+                                                                        <t t-esc="getHorizontalMultiply(row, field, col) || getCellValue(row, col.id) || '0.00'"/>
+                                                                    </div>
                                                                 </t>
                                                                 <t t-if="isComputedSumHorizontalColumn(col, field)">
-                                                                    <input type="text"
-                                                                           class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success text-right"
-                                                                           disabled="1"
-                                                                           t-att-value="getHorizontalSum(row, field)"/>
+                                                                    <div class="text-right font-weight-bold text-success py-1 px-2" style="font-size: 0.95rem;">
+                                                                        <t t-esc="getHorizontalSum(row, field) || getCellValue(row, col.id) || '0.00'"/>
+                                                                    </div>
                                                                 </t>
                                                                 <t t-if="!isComputedMultiplyColumn(col, field) and !isComputedSumHorizontalColumn(col, field) and (col.type === 'char' or col.type === 'integer' or col.type === 'float')">
                                                                     <input t-att-type="col.type === 'char' ? 'text' : 'number'"

@@ -376,7 +376,7 @@ class ProjectFormController(http.Controller):
                 values[val.field_id.id] = val.value_text or ''
             elif val.field_id.field_type == 'integer':
                 values[val.field_id.id] = val.value_integer if val.value_integer is not False and val.value_integer is not None else 0
-            elif val.field_id.field_type == 'float':
+            elif val.field_id.field_type in ('float', 'computed_sum_table'):
                 values[val.field_id.id] = val.value_float if val.value_float is not False and val.value_float is not None else 0.0
             elif val.field_id.field_type == 'selection':
                 values[val.field_id.id] = val.value_selection_id.id if val.value_selection_id else ''
@@ -409,8 +409,8 @@ class ProjectFormController(http.Controller):
                                 'field_id': f.id
                             })
                     elif f.id not in values:
-                        if f.field_type in ('integer', 'float'):
-                            values[f.id] = 0
+                        if f.field_type in ('integer', 'float', 'computed_sum_table'):
+                            values[f.id] = 0.0 if f.field_type != 'integer' else 0
                         else:
                             values[f.id] = ''
 
