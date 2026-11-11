@@ -1,8 +1,8 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781950
-    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_031000';
-    console.log('[CENIPA] DynamicProjectForm v20261111_031000 initializing...');
+    // CACHE_BUST_ID: 1782200
+    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_063000';
+    console.log('[CENIPA] DynamicProjectForm v20261111_063000 initializing...');
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -294,6 +294,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 feedback: {},
                 compositeValues: {},
                 compositeFeedback: {},
+                columnTotals: {},
                 phaseName: '',
                 selectedPhaseId: this.props.phaseId || null,
                 phasesStatus: [],
@@ -384,23 +385,8 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     if (this.state.schema) {
                         this.state.schema.filter(f => f.type === 'composite').forEach(f => {
                             this.updateAutoSequences(f.id);
-                            if (this.state.compositeValues[f.id] && f.columns) {
-                                this.state.compositeValues[f.id].forEach(row => {
-                                    if (!row.cells) row.cells = {};
-                                    f.columns.forEach(c => {
-                                        if (isComputedMultiplyColumn(c, f)) {
-                                            const hMul = calculateRowMultiply(row, f, c);
-                                            row.cells[c.id] = hMul;
-                                            row.cells[String(c.id)] = hMul;
-                                        } else if (isComputedSumHorizontalColumn(c, f)) {
-                                            const hSum = calculateRowSum(row, f);
-                                            row.cells[c.id] = hSum;
-                                            row.cells[String(c.id)] = hSum;
-                                        }
-                                    });
-                                });
-                            }
                         });
+                        this.recomputeAllFormTotals();
                     }
                 }
             } catch (error) {
@@ -409,6 +395,79 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             } finally {
                 this.state.loading = false;
             }
+        }
+
+        recomputeAllFormTotals() {
+            if (!this.state.schema) return;
+
+            const newColTotals = {};
+
+            // 1. Recorrer tablas compuestas y computar celdas de fila (multiplicación y suma horizontal)
+            this.state.schema.filter(f => f.type === 'composite').forEach(f => {
+                const rows = this.state.compositeValues[f.id] || [];
+                const colTotals = {};
+                
+                if (f.columns) {
+                    f.columns.forEach(c => {
+                        colTotals[c.id] = 0;
+                        colTotals[String(c.id)] = 0;
+                    });
+                }
+
+                rows.forEach(row => {
+                    if (!row.cells) row.cells = {};
+                    if (f.columns) {
+                        f.columns.forEach(c => {
+                            if (isComputedMultiplyColumn(c, f)) {
+                                const mul = calculateRowMultiply(row, f, c);
+                                row.cells[c.id] = mul;
+                                row.cells[String(c.id)] = mul;
+                            } else if (isComputedSumHorizontalColumn(c, f)) {
+                                const sumH = calculateRowSum(row, f);
+                                row.cells[c.id] = sumH;
+                                row.cells[String(c.id)] = sumH;
+                            }
+
+                            // Acumular verticalmente si es columna numérica o calculada
+                            if (isNumericCol(c, f)) {
+                                const raw = getCellValue(row, c.id);
+                                if (raw !== '') {
+                                    const num = parseNumber(raw);
+                                    colTotals[c.id] = (colTotals[c.id] || 0) + num;
+                                    colTotals[String(c.id)] = colTotals[c.id];
+                                }
+                            }
+                        });
+                    }
+                });
+
+                // Formatear totales verticales de columnas para el footer
+                const formattedColTotals = {};
+                if (f.columns) {
+                    f.columns.forEach(c => {
+                        if (isNumericCol(c, f)) {
+                            formattedColTotals[c.id] = (colTotals[c.id] || 0).toFixed(2);
+                            formattedColTotals[String(c.id)] = formattedColTotals[c.id];
+                        } else {
+                            formattedColTotals[c.id] = '';
+                            formattedColTotals[String(c.id)] = '';
+                        }
+                    });
+                }
+                newColTotals[f.id] = formattedColTotals;
+            });
+            this.state.columnTotals = newColTotals;
+
+            // 2. Recorrer campos computed_sum_table y actualizar state.values[f.id]
+            this.state.schema.filter(f => f.type === 'computed_sum_table').forEach(f => {
+                const total = calculateTableVerticalSum(f, this.state.schema, this.state.compositeValues, this.state.values);
+                this.state.values[f.id] = total;
+                this.state.values[String(f.id)] = total;
+            });
+
+            // 3. Forzar refresco reactivo
+            this.state.compositeValues = Object.assign({}, this.state.compositeValues);
+            this.state.values = Object.assign({}, this.state.values);
         }
 
         async switchPhase(phaseId) {
@@ -548,6 +607,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             }
             this.state.compositeValues[fieldId].push({ cells: newCells });
             this.updateAutoSequences(fieldId);
+            this.recomputeAllFormTotals();
             this.markDirty();
         }
 
@@ -555,6 +615,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             if (this.state.isReadonly) return;
             this.state.compositeValues[fieldId].splice(rowIndex, 1);
             this.updateAutoSequences(fieldId);
+            this.recomputeAllFormTotals();
             this.markDirty();
         }
 
@@ -855,33 +916,12 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             row.cells[col.id] = val;
             row.cells[String(col.id)] = val;
 
-            const field = this.state.schema ? this.state.schema.find(f => f.id === fieldId) : null;
-            if (field && field.columns) {
-                field.columns.forEach(c => {
-                    if (isComputedSumHorizontalColumn(c, field)) {
-                        const hSum = calculateRowSum(row, field);
-                        row.cells[c.id] = hSum;
-                        row.cells[String(c.id)] = hSum;
-                    } else if (isComputedMultiplyColumn(c, field)) {
-                        const hMul = calculateRowMultiply(row, field, c);
-                        row.cells[c.id] = hMul;
-                        row.cells[String(c.id)] = hMul;
-                    }
-                });
-            }
-            if (this.state.compositeValues[fieldId]) {
-                this.state.compositeValues[fieldId] = [...this.state.compositeValues[fieldId]];
-            }
-            this.state.compositeValues = Object.assign({}, this.state.compositeValues);
+            this.recomputeAllFormTotals();
             this.markDirty();
         }
 
         getCellValue(row, colId) {
             return getCellValue(row, colId);
-        }
-
-        String(val) {
-            return '' + (val !== undefined && val !== null ? val : '');
         }
     }
 
@@ -1528,16 +1568,16 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                     <input type="text" class="form-control custom-input font-weight-bold text-success"
                                            t-att-id="'field_' + field.id"
                                            disabled="1"
-                                           t-att-value="getTableVerticalSum(field) || (state.values[field.id] ? parseFloat(state.values[field.id]).toFixed(2) : '0.00')" />
+                                           t-att-value="state.values[field.id] ? parseFloat(state.values[field.id]).toFixed(2) : '0.00'" />
                                 </div>
-                                <div t-if="hasValidTableSum(field)" class="mt-2 p-2 bg-light rounded border small">
+                                <div t-if="state.values[field.id] and parseFloat(state.values[field.id]) &gt; 0" class="mt-2 p-2 bg-light rounded border small">
                                     <i class="fa fa-calculator text-primary mr-1"></i>
                                     <strong>Contravalor estimado: </strong>
                                     <span class="text-success font-weight-bold ml-1">
-                                        Bs. <t t-esc="formatVesTableSum(field)"/>
+                                        Bs. <t t-esc="(parseFloat(state.values[field.id]) * (state.currentRate || 1.0)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })"/>
                                     </span>
                                     <span class="text-muted ml-1" style="font-size: 0.85em;">
-                                        (Tasa BCV: <t t-esc="getFormattedCurrentRate()"/> Bs/$)
+                                        (Tasa BCV: <t t-esc="(state.currentRate || 1.0).toFixed(2)"/> Bs/$)
                                     </span>
                                 </div>
                             </t>
@@ -1593,14 +1633,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                     <tr class="composite-row-anim" t-att-class="state.showFeedback and state.compositeFeedback[field.id] and state.compositeFeedback[field.id][row_index] and !state.compositeFeedback[field.id][row_index].is_approved ? 'table-danger' : (state.showFeedback and state.compositeFeedback[field.id] and state.compositeFeedback[field.id][row_index] and state.compositeFeedback[field.id][row_index].is_approved ? 'table-success' : '')">
                                                         <t t-foreach="field.columns" t-as="col" t-key="col.id">
                                                             <td t-if="!col.is_hidden" class="align-middle p-2">
-                                                                <t t-if="isComputedMultiplyColumn(col, field)">
+                                                                <t t-if="isComputedMultiplyColumn(col, field) or isComputedSumHorizontalColumn(col, field)">
                                                                     <div class="text-right font-weight-bold text-success py-1 px-2" style="font-size: 0.95rem;">
-                                                                        <t t-esc="getHorizontalMultiply(row, field, col) || getCellValue(row, col.id) || '0.00'"/>
-                                                                    </div>
-                                                                </t>
-                                                                <t t-if="isComputedSumHorizontalColumn(col, field)">
-                                                                    <div class="text-right font-weight-bold text-success py-1 px-2" style="font-size: 0.95rem;">
-                                                                        <t t-esc="getHorizontalSum(row, field) || getCellValue(row, col.id) || '0.00'"/>
+                                                                        <t t-esc="(row.cells and (row.cells[col.id] || row.cells[String(col.id)])) || '0.00'"/>
                                                                     </div>
                                                                 </t>
                                                                 <t t-if="!isComputedMultiplyColumn(col, field) and !isComputedSumHorizontalColumn(col, field) and (col.type === 'char' or col.type === 'integer' or col.type === 'float')">
@@ -1694,7 +1729,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                         </t>
                                                         <t t-if="isNumericCol(col, field)">
                                                             <span class="badge badge-light p-2 border font-weight-bold text-success" style="font-size: 0.9rem;">
-                                                                <t t-esc="getColumnVerticalTotal(field.id, col)"/>
+                                                                <t t-esc="(state.columnTotals[field.id] and (state.columnTotals[field.id][col.id] || state.columnTotals[field.id][String(col.id)])) || '0.00'"/>
                                                             </span>
                                                         </t>
                                                     </td>

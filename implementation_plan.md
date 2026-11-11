@@ -132,14 +132,36 @@
 
 ---
 
-## 8. Plan de Ejecución Inmediato (Fase 7)
-1. [x] Demostrar causa raíz de contexto `this` en compilación de expresiones de plantillas OWL 1.
-2. [ ] Escribir e integrar funciones puras de módulo en `dynamic_project_form.js`.
-3. [ ] Proteger métodos de template con `.bind(this)` en `DynamicProjectForm.setup()`.
-4. [ ] Verificar en pruebas estáticas que no existan llamadas a `this.parseNumber` o `this.isComputedMultiplyColumn` que puedan fallar en detached calls.
-5. [ ] Subir cambios a Git (`origin/main`).
-6. [ ] Desplegar en servidor de producción `172.17.88.32` (`/home/cfuentes/seminar`).
-7. [ ] Purgar bundles compilados de frontend respetando adjuntos 709 y 738 y reiniciar contenedor `seminar-web-1`.
-8. [ ] Verificar respuesta HTTP 200 y presencia del nuevo bundle en el servidor.
-9. [ ] Asentar en `context/log.md` mediante `append_log.py`.
+## 8. Fase 8: Migración a Lectura Pura Reactiva de Estado en OWL 1 (Estándar Odoo 15)
+
+### 8.1. Principio Arquitectónico en Odoo 15 OWL 1
+- En OWL 1 (Odoo 15), las plantillas QWeb (`t-esc`, `t-att-value`, `t-if`) están concebidas para la lectura directa e inmutable de propiedades del estado reactivo (`state.values[field.id]`, `state.columnTotals[field.id][col.id]`, `row.cells[col.id]`), **NO** para la evaluación de llamadas a funciones o métodos de instancia con argumentos complejos durante el ciclo de vida del virtual DOM.
+- Cualquier invocación a funciones evaluadas en `<t t-esc="fn(...)"/>` corre el riesgo de fallar en tiempo de renderizado por el compilador de expresiones de QWeb, provocando la pérdida silenciosa de nodos en el DOM.
+
+### 8.2. Especificación Técnica
+- **Estado Reactivo (`this.state`):**
+  - Incorporación de `columnTotals: {}` para almacenar de forma centralizada los totales verticales de cada columna por tabla.
+  - Campos `computed_sum_table` sincronizados directamente en `state.values[field.id]`.
+- **Motor Centralizado de Recomputo (`recomputeAllFormTotals`):**
+  - Recorre tablas compuestas y sus filas, calculando los productos de multiplicación (`Cantidad * Costo Unitario`) y sumas horizontales en `row.cells[col.id]`.
+  - Acumula los totales verticales de cada columna numérica para el footer en `state.columnTotals[field.id][col.id]`.
+  - Calcula la sumatoria vertical para los campos `computed_sum_table` en `state.values[field.id]`.
+  - Se ejecuta en `loadSchema()`, `onCompositeCellInput()`, `addRow()` y `removeRow()`.
+- **Plantilla QWeb Declarativa:**
+  - Celdas de fila: `<t t-esc="(row.cells and (row.cells[col.id] || row.cells[String(col.id)])) || '0.00'"/>`
+  - Footer de tabla: `<t t-esc="(state.columnTotals[field.id] and (state.columnTotals[field.id][col.id] || state.columnTotals[field.id][String(col.id)])) || '0.00'"/>`
+  - Campo `computed_sum_table`: `t-att-value="state.values[field.id] ? parseFloat(state.values[field.id]).toFixed(2) : '0.00'"`
+  - Contravalor estimado en Bs: `Bs. <t t-esc="(parseFloat(state.values[field.id]) * (state.currentRate || 1.0)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })"/>`
+
+---
+
+## 9. Plan de Ejecución Inmediato (Fase 8)
+1. [x] Demostrar matemáticamente en Node con datos de producción que `recomputeAllFormTotals` genera exactamente `6504.00` para el campo 55 y columna 114.
+2. [x] Refactorizar `dynamic_project_form.js` para desacoplar el template de métodos de instancia y vincularlo al estado reactivo puro.
+3. [x] Verificar compatibilidad estricta de sintaxis JS con Node de producción.
+4. [ ] Subir cambios a Git (`origin/main`).
+5. [ ] Desplegar en servidor de producción `172.17.88.32` (`/home/cfuentes/seminar`).
+6. [ ] Purgar bundles compilados de frontend preservando adjuntos 709 y 738.
+7. [ ] Reiniciar `seminar-web-1` y verificar respuesta HTTP 200 con el bundle `20261111_063000`.
+8. [ ] Asentar en `context/log.md` mediante `append_log.py`.
 
