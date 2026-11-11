@@ -1,8 +1,8 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1782400
-    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_091000';
-    console.log('[CENIPA] DynamicProjectForm v20261111_091000 initializing...');
+    // CACHE_BUST_ID: 1782500
+    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_091500';
+    console.log('[CENIPA] DynamicProjectForm v20261111_091500 initializing...');
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -1601,9 +1601,9 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                             <t t-if="field.type === 'computed_sum_table'">
                                 <div class="input-group">
                                     <div class="input-group-prepend">
-                                        <span class="input-group-text font-weight-bold text-success">$</span>
+                                        <span class="input-group-text font-weight-bold" style="color: #16a34a;">$</span>
                                     </div>
-                                    <input type="text" class="form-control custom-input font-weight-bold text-success"
+                                    <input type="text" class="form-control custom-input cenipa-total-cell font-weight-bold"
                                            t-att-id="'field_' + field.id"
                                            disabled="1"
                                            t-att-value="state.sumTableFormatted[field.id] || '0.00'" />
@@ -1611,7 +1611,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                 <div t-if="state.sumTableHasValue[field.id]" class="mt-2 p-2 bg-light rounded border small">
                                     <i class="fa fa-calculator text-primary mr-1"></i>
                                     <strong>Contravalor estimado: </strong>
-                                    <span class="text-success font-weight-bold ml-1">
+                                    <span class="cenipa-ves-amount font-weight-bold ml-1">
                                         Bs. <t t-esc="state.sumTableVes[field.id] || '0.00'"/>
                                     </span>
                                     <span class="text-muted ml-1" style="font-size: 0.85em;">
@@ -1672,7 +1672,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                         <t t-foreach="field.columns" t-as="col" t-key="col.id">
                                                             <td t-if="!col.is_hidden" class="align-middle p-2">
                                                                 <t t-if="col.is_computed">
-                                                                    <div class="text-right font-weight-bold text-success py-1 px-2" style="font-size: 0.95rem;">
+                                                                    <div style="font-size: 0.95rem;" class="text-right cenipa-total-cell py-1 px-2">
                                                                         <t t-esc="(row.cells and (row.cells[col.id] || row.cells['' + col.id])) || '0.00'"/>
                                                                     </div>
                                                                 </t>
@@ -1766,7 +1766,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                             <span class="text-dark font-weight-bold">TOTAL:</span>
                                                         </t>
                                                         <t t-if="col.is_numeric">
-                                                            <span class="badge badge-light p-2 border font-weight-bold text-success" style="font-size: 0.9rem;">
+                                                            <span class="badge cenipa-total-badge p-2 border" style="font-size: 0.9rem;">
                                                                 <t t-esc="(state.columnTotals[field.id] and (state.columnTotals[field.id][col.id] || state.columnTotals[field.id]['' + col.id])) || '0.00'"/>
                                                             </span>
                                                         </t>

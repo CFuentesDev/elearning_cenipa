@@ -64,7 +64,8 @@
     display: none !important;
 }
 
-/* Ocultar cualquier texto verde que diga XP */
-.text-success.font-weight-bold {
+/* Ocultar cualquier texto verde que diga XP en validación de quizzes */
+.o_wslides_js_lesson_quiz_validation .text-success.font-weight-bold,
+.o_wslides_fs_quiz_container .text-success.font-weight-bold {
     display: none !important;
 }

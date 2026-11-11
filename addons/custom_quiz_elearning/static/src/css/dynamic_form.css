@@ -261,3 +261,32 @@
     font-size: 0.9rem;
     max-width: 100%;
 }
+
+/* Estilos explícitos de alta especificidad para celdas y totales calculados */
+.cenipa-total-cell {
+    color: #16a34a !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.cenipa-total-badge {
+    color: #16a34a !important;
+    background-color: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+    font-weight: 700 !important;
+    font-size: 0.9rem !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.cenipa-ves-amount {
+    color: #16a34a !important;
+    font-weight: 700 !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
