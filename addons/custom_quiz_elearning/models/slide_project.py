@@ -688,3 +688,18 @@ class SlideProjectDeliverable(models.Model):
                             break
                             
         return res
+
+
+class ReportSlideProject(models.AbstractModel):
+    _name = 'report.custom_quiz_elearning.report_slide_project'
+    _description = 'Reporte Oficial de Proyecto de Curso (PDF)'
+
+    @api.model
+    def _get_report_values(self, docids, data=None):
+        docs = self.env['slide.project'].sudo().browse(docids)
+        return {
+            'doc_ids': docids,
+            'doc_model': 'slide.project',
+            'docs': docs,
+            'data': data,
+        }

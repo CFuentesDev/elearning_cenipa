@@ -130,6 +130,17 @@
             <field name="perm_unlink" eval="True"/>
         </record>
 
+        <record id="rule_slide_project_portal" model="ir.rule">
+            <field name="name">Ver proyectos propios (Portal)</field>
+            <field name="model_id" ref="model_slide_project"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">['|', ('participant_ids.partner_id', '=', user.partner_id.id), ('leader_id.partner_id', '=', user.partner_id.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
         <!-- ======================================================= -->
         <!-- REGLAS DE SEGURIDAD MULTI-ESTADO: ENTREGABLES (slide.project.deliverable) -->
         <!-- ======================================================= -->
@@ -163,7 +174,18 @@
             <field name="perm_read" eval="True"/>
             <field name="perm_write" eval="True"/>
             <field name="perm_create" eval="True"/>
-            <field name="perm_unlink" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_slide_project_deliverable_portal" model="ir.rule">
+            <field name="name">Ver entregables propios (Portal)</field>
+            <field name="model_id" ref="model_slide_project_deliverable"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">['|', ('project_id.participant_ids.partner_id', '=', user.partner_id.id), ('project_id.leader_id.partner_id', '=', user.partner_id.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
         </record>
     </data>
 </odoo>
