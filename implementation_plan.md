@@ -74,14 +74,34 @@
 
 ---
 
-## 4. Plan de Ejecución Inmediato
+## 5. Especificación y Configuración Explícita de Multiplicación (Col1 x Col2)
+
+### 5.1. Backend Odoo: `slide.project.form.composite.column`
+- **Nuevos Campos Relacionales:**
+  - `multiply_col1_id`: `Many2one('slide.project.form.composite.column', string='Primera Columna (Col1)')`
+  - `multiply_col2_id`: `Many2one('slide.project.form.composite.column', string='Segunda Columna (Col2)')`
+  - Restricción de dominio: Ambas deben pertenecer a la misma tabla (`field_id`).
+- **Vista Formulario (`slide_project_form_views.xml`):**
+  - Campos visibles y obligatorios cuando `column_type == 'computed_multiply'`.
+- **Auto-inicialización SQL (`_auto_init`):**
+  - Si existen columnas `computed_multiply` sin `multiply_col1_id` ni `multiply_col2_id`, vincular automáticamente a la columna de Cantidad y a la columna de Costo Unitario de la misma tabla.
+- **API Controller (`project_form_controller.py`):**
+  - Enviar `multiply_col1_id` y `multiply_col2_id` en el schema serializado hacia el frontend.
+
+### 5.2. Frontend OWL: `dynamic_project_form.js`
+- **Cálculo Directo por ID de Columna:**
+  - `getHorizontalMultiply(row, field, col)`: Si `col.multiply_col1_id` y `col.multiply_col2_id` están presentes, multiplicar los valores de esas dos columnas directamente.
+  - Fallback por heurística si no estuviesen configuradas.
+- **Re-renderizado Reactivo Inmediato en OWL (`onCompositeCellInput`):**
+  - Reasignar inmutablemente el array `this.state.compositeValues[fieldId] = [...this.state.compositeValues[fieldId]]` y el objeto `this.state.compositeValues = Object.assign({}, this.state.compositeValues)` para disparar el proxy reactivo de OWL 1 y refrescar los totales por fila, footers y campos dependientes al teclear.
+
+---
+
+## 6. Plan de Ejecución Inmediato
 1. [x] Implementar sincronización de tasa BCV en `cenipa_exchange_rate.py`, vistas y cron.
-2. [ ] Mejorar `addons/custom_quiz_elearning/models/slide_project_form.py` con auto-init SQL para normalizar tipos de columna en la base de datos.
-3. [ ] Mejorar `action_recompute_all_totals` en `addons/custom_quiz_elearning/models/slide_project.py` con resolución inteligente de Cantidad x Costo y persistencia dual (`value_char` y `value_float`).
-4. [ ] Refactorizar `addons/custom_quiz_elearning/static/src/js/dynamic_project_form.js`:
-   - Añadir helpers `isComputedMultiplyColumn`, `isComputedSumHorizontalColumn`, `isNumericCol`.
-   - Refactorizar `getHorizontalMultiply`, `getHorizontalSum`, `getColumnVerticalTotal`, `getTableVerticalSum`, `onCompositeCellInput`.
-   - Ajustar el template QWeb para usar los helpers y renderizar los badges de pie de tabla y celdas de forma reactiva e infalible.
-5. [ ] Verificar sintaxis Python (`py_compile`) y JavaScript (`node -c`).
-6. [ ] Actualizar documentación y registrar en `context/log.md` mediante `append_log.py`.
-7. [ ] Sincronizar y comitear a ramas `main` y `develop`.
+2. [x] Crear e insertar columna Total en Desglose de Gastos en BD de producción y auto-init.
+3. [ ] Añadir campos `multiply_col1_id` y `multiply_col2_id` en `slide.project.form.composite.column`.
+4. [ ] Agregar los campos a la vista XML en `slide_project_form_views.xml`.
+5. [ ] Exponer los campos en el payload JSON de `project_form_controller.py`.
+6. [ ] Actualizar `dynamic_project_form.js` para usar `multiply_col1_id`/`multiply_col2_id` y forzar reactividad en `onCompositeCellInput`.
+7. [ ] Migrar en producción, reiniciar contenedor y verificar.

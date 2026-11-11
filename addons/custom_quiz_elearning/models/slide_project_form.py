@@ -112,6 +112,19 @@ class SlideProjectFormCompositeColumn(models.Model):
     correlative_field_id = fields.Many2one('slide.project.form.field', string='Tabla Origen (Correlativa)', domain="[('field_type', '=', 'composite')]")
     correlative_column_id = fields.Many2one('slide.project.form.composite.column', string='Columna Origen (Correlativa)', domain="[('field_id', '=', correlative_field_id)]")
     
+    multiply_col1_id = fields.Many2one(
+        'slide.project.form.composite.column', 
+        string='Primera Columna (Col1)', 
+        domain="[('field_id', '=', field_id), ('id', '!=', id)]",
+        help="Primera columna a multiplicar (ej. Cantidad)"
+    )
+    multiply_col2_id = fields.Many2one(
+        'slide.project.form.composite.column', 
+        string='Segunda Columna (Col2)', 
+        domain="[('field_id', '=', field_id), ('id', '!=', id)]",
+        help="Segunda columna a multiplicar (ej. Costo Unitario)"
+    )
+    
     required = fields.Boolean(string='Obligatorio', default=False)
     option_ids = fields.One2many('slide.project.form.field.option', 'column_id', string='Opciones (Lista)')
 
@@ -189,6 +202,28 @@ class SlideProjectFormCompositeColumn(models.Model):
                           SELECT id FROM slide_project_form_composite_column WHERE LOWER(name) LIKE '%total%'
                       )
                   );
+            """)
+
+            # 6. Vincular automáticamente multiply_col1_id y multiply_col2_id en columnas computed_multiply
+            self._cr.execute("""
+                UPDATE slide_project_form_composite_column mul_col
+                SET multiply_col1_id = qty_col.id,
+                    multiply_col2_id = cost_col.id
+                FROM (
+                    SELECT DISTINCT ON (field_id) field_id, id
+                    FROM slide_project_form_composite_column
+                    WHERE LOWER(name) LIKE '%cant%' OR LOWER(name) LIKE '%unidades%' OR LOWER(name) LIKE '%meta%'
+                    ORDER BY field_id, sequence, id
+                ) qty_col
+                JOIN (
+                    SELECT DISTINCT ON (field_id) field_id, id
+                    FROM slide_project_form_composite_column
+                    WHERE LOWER(name) LIKE '%costo%' OR LOWER(name) LIKE '%precio%' OR LOWER(name) LIKE '%unitario%'
+                    ORDER BY field_id, sequence, id
+                ) cost_col ON cost_col.field_id = qty_col.field_id
+                WHERE mul_col.field_id = qty_col.field_id
+                  AND mul_col.column_type = 'computed_multiply'
+                  AND (mul_col.multiply_col1_id IS NULL OR mul_col.multiply_col2_id IS NULL);
             """)
         except Exception as e:
             _logger.warning("Fallo en auto-inicialización de slide.project.form.composite.column: %s", str(e))

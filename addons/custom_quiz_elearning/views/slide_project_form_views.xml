@@ -87,6 +87,8 @@
                                                     <field name="sequence" widget="handle"/>
                                                     <field name="name"/>
                                                     <field name="column_type"/>
+                                                    <field name="multiply_col1_id" optional="show" string="Col 1"/>
+                                                    <field name="multiply_col2_id" optional="show" string="Col 2"/>
                                                 </tree>
                                                 <form>
                                                     <group>
@@ -105,6 +107,8 @@
                                                             <field name="correlative_field_id" attrs="{'invisible': [('column_type', '!=', 'correlative_selection')], 'required': [('column_type', '=', 'correlative_selection')]}"/>
                                                             <field name="correlative_column_id" attrs="{'invisible': [('column_type', '!=', 'correlative_selection')], 'required': [('column_type', '=', 'correlative_selection')]}"/>
                                                             <field name="sequence_format" attrs="{'invisible': [('column_type', '!=', 'auto_sequence')], 'required': [('column_type', '=', 'auto_sequence')]}" placeholder="Ej: Act. {0}"/>
+                                                            <field name="multiply_col1_id" attrs="{'invisible': [('column_type', '!=', 'computed_multiply')], 'required': [('column_type', '=', 'computed_multiply')]}" domain="[('field_id', '=', parent.id)]" options="{'no_create': True}"/>
+                                                            <field name="multiply_col2_id" attrs="{'invisible': [('column_type', '!=', 'computed_multiply')], 'required': [('column_type', '=', 'computed_multiply')]}" domain="[('field_id', '=', parent.id)]" options="{'no_create': True}"/>
                                                         </group>
                                                     </group>
                                                     <notebook>

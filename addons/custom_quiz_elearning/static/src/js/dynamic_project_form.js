@@ -1,6 +1,6 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781600
+    // CACHE_BUST_ID: 1781700
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -564,12 +564,28 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             return sum.toFixed(2);
         }
 
-        getHorizontalMultiply(row, field) {
+        getHorizontalMultiply(row, field, col) {
             if (!row || !row.cells || !field || !field.columns) return "0.00";
             
-            // Buscar columnas específicas de Cantidad y Costo Unitario/Precio
-            const qtyCol = field.columns.find(c => /cantida|cant\b|unidades|meta/i.test(c.name || ''));
-            const costCol = field.columns.find(c => /(costo|precio|unitario|valor)/i.test(c.name || ''));
+            if (!col) {
+                col = field.columns.find(c => this.isComputedMultiplyColumn(c, field) || c.type === 'computed_multiply');
+            }
+
+            // Prioridad 1: Columnas configuradas explícitamente en el backend (multiply_col1_id y multiply_col2_id)
+            if (col && col.multiply_col1_id && col.multiply_col2_id) {
+                const raw1 = row.cells[col.multiply_col1_id] !== undefined ? row.cells[col.multiply_col1_id] : row.cells[String(col.multiply_col1_id)];
+                const raw2 = row.cells[col.multiply_col2_id] !== undefined ? row.cells[col.multiply_col2_id] : row.cells[String(col.multiply_col2_id)];
+                if (raw1 !== undefined && raw1 !== null && String(raw1).trim() !== '' &&
+                    raw2 !== undefined && raw2 !== null && String(raw2).trim() !== '') {
+                    const val1 = this.parseNumber(raw1);
+                    const val2 = this.parseNumber(raw2);
+                    return (val1 * val2).toFixed(2);
+                }
+            }
+
+            // Prioridad 2: Buscar columnas específicas de Cantidad y Costo Unitario/Precio
+            const qtyCol = (col && col.multiply_col1_id) ? field.columns.find(c => c.id === col.multiply_col1_id) : field.columns.find(c => /cantida|cant\b|unidades|meta/i.test(c.name || ''));
+            const costCol = (col && col.multiply_col2_id) ? field.columns.find(c => c.id === col.multiply_col2_id) : field.columns.find(c => /(costo|precio|unitario|valor)/i.test(c.name || ''));
 
             if (qtyCol && costCol) {
                 const rawQty = row.cells[qtyCol.id] !== undefined ? row.cells[qtyCol.id] : row.cells[String(qtyCol.id)];
@@ -581,7 +597,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     return (qty * cost).toFixed(2);
                 }
                 // Si la fila ya cuenta con un total guardado numérico en su celda:
-                const totalCol = field.columns.find(c => (c.name || '').toLowerCase().includes('total') || c.type === 'computed_multiply');
+                const totalCol = col || field.columns.find(c => (c.name || '').toLowerCase().includes('total') || c.type === 'computed_multiply');
                 if (totalCol) {
                     const savedVal = row.cells[totalCol.id] !== undefined ? row.cells[totalCol.id] : row.cells[String(totalCol.id)];
                     if (savedVal !== undefined && savedVal !== null && String(savedVal).trim() !== '') {
@@ -720,7 +736,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             rows.forEach(row => {
                 if (isMul) {
                     if (field) {
-                        sum += this.parseNumber(this.getHorizontalMultiply(row, field));
+                        sum += this.parseNumber(this.getHorizontalMultiply(row, field, col));
                     }
                 } else if (isSumH) {
                     if (field) {
@@ -752,12 +768,16 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                         row.cells[c.id] = hSum;
                         row.cells[String(c.id)] = hSum;
                     } else if (this.isComputedMultiplyColumn(c, field)) {
-                        const hMul = this.getHorizontalMultiply(row, field);
+                        const hMul = this.getHorizontalMultiply(row, field, c);
                         row.cells[c.id] = hMul;
                         row.cells[String(c.id)] = hMul;
                     }
                 });
             }
+            if (this.state.compositeValues[fieldId]) {
+                this.state.compositeValues[fieldId] = [...this.state.compositeValues[fieldId]];
+            }
+            this.state.compositeValues = Object.assign({}, this.state.compositeValues);
             this.markDirty();
         }
 
@@ -1491,7 +1511,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                                                                     <input type="text"
                                                                            class="form-control form-control-sm border-0 bg-transparent composite-input font-weight-bold text-success text-right"
                                                                            disabled="1"
-                                                                           t-att-value="getHorizontalMultiply(row, field)"/>
+                                                                           t-att-value="getHorizontalMultiply(row, field, col)"/>
                                                                 </t>
                                                                 <t t-if="isComputedSumHorizontalColumn(col, field)">
                                                                     <input type="text"

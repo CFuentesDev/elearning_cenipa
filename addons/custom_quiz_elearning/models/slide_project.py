@@ -276,9 +276,9 @@ class SlideProject(models.Model):
                 rows = self.env['slide.project.form.composite.row'].search([('field_id', '=', table_field.id)])
                 for row in rows:
                     if is_multiply:
-                        # Buscar columnas de Cantidad y Costo Unitario
-                        qty_col = table_field.column_ids.filtered(lambda c: 'cantida' in (c.name or '').lower() or (c.name or '').lower() == 'cant')[:1]
-                        cost_col = table_field.column_ids.filtered(lambda c: any(k in (c.name or '').lower() for k in ['costo', 'precio', 'unitario', 'valor']))[:1]
+                        # Prioridad 1: Columnas configuradas explícitamente en el backend
+                        qty_col = col.multiply_col1_id if col.multiply_col1_id else table_field.column_ids.filtered(lambda c: 'cantida' in (c.name or '').lower() or (c.name or '').lower() == 'cant')[:1]
+                        cost_col = col.multiply_col2_id if col.multiply_col2_id else table_field.column_ids.filtered(lambda c: any(k in (c.name or '').lower() for k in ['costo', 'precio', 'unitario', 'valor']))[:1]
 
                         def _get_cell_num(col_obj):
                             if not col_obj:

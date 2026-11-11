@@ -261,7 +261,9 @@ class ProjectFormController(http.Controller):
                         'allow_quick_create': col.allow_quick_create,
                         'is_hidden': col.is_hidden,
                         'parent_column_id': col.parent_column_id.id if col.parent_column_id else False,
-                        'related_field_name': col.related_field_name or ''
+                        'related_field_name': col.related_field_name or '',
+                        'multiply_col1_id': col.multiply_col1_id.id if col.multiply_col1_id else False,
+                        'multiply_col2_id': col.multiply_col2_id.id if col.multiply_col2_id else False,
                     }
                     if col.column_type == 'selection':
                         col_options = request.env['slide.project.form.field.option'].sudo().search([
