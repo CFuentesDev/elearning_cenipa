@@ -97,15 +97,49 @@
 
 ---
 
-## 6. Plan de Ejecución Inmediato
-1. [x] Implementar sincronización de tasa BCV en `cenipa_exchange_rate.py`, vistas y cron.
-2. [x] Crear e insertar columna Total en Desglose de Gastos en BD de producción y auto-init.
-3. [x] Añadir campos `multiply_col1_id` y `multiply_col2_id` en `slide.project.form.composite.column`.
-4. [x] Agregar los campos a la vista XML en `slide_project_form_views.xml`.
-5. [x] Exponer los campos en el payload JSON de `project_form_controller.py`.
-6. [x] Actualizar `dynamic_project_form.js` para usar `multiply_col1_id`/`multiply_col2_id` y forzar reactividad en `onCompositeCellInput`.
-7. [x] Desplegar en servidor real de producción (172.17.88.32 / seminar) y normalizar base de datos.
-8. [ ] Reparar serialización de `values[field.id]` para `computed_sum_table` en `project_form_controller.py`.
-9. [ ] Reemplazar `<input disabled="1">` por elementos de visualización directa `<div><t t-esc="..."/></div>` en celdas de totales de filas en `dynamic_project_form.js`.
-10. [ ] Robustecer `getTableVerticalSum`, `formatVesTableSum` y `getColumnVerticalTotal` con fallback a valores almacenados en celdas.
-11. [ ] Forzar invalidación total de caché en PostgreSQL de producción (`DELETE FROM ir_attachment WHERE name LIKE '%assets_frontend%';`) y reiniciar Odoo/Nginx.
+## 7. Fase 7: Extracción de Funciones Puras Independientes de `this` en OWL (Resolución de TypeError y Renderizado de Totales)
+
+### 7.1. Causa Raíz Demostrada
+- En OWL 1 (Odoo 15), la directiva de compilación de plantillas QWeb (`formatExpression` en `owl.js`) evalúa los métodos invocados como bare calls (`getHorizontalMultiply(row, field, col)`) dentro del scope de renderizado QWeb (`scope`), por lo que el `this` en tiempo de ejecución **NO** es la instancia del componente `DynamicProjectForm`.
+- Cualquier llamada interna a `this.parseNumber(...)`, `this.isComputedMultiplyColumn(...)` o `this.isNumericCol(...)` lanza inmediatamente `TypeError: Cannot read property 'parseNumber' of undefined` o `this.parseNumber is not a function`.
+- Como OWL atrapa silenciosamente los fallos de renderizado en los nodos con error, las celdas de total de cada fila, los badges del pie de tabla y el campo resumen de sumatoria vertical quedan completamente vacíos o no se renderizan.
+
+### 7.2. Especificación Técnica de Funciones Puras (Module-Level Functions)
+- **`parseNumber(val)` (Pura):** Convierte cadenas numéricas con coma o punto decimal (`1,5` o `550.00`) a `float` válido sin invocar ningún miembro de instancia. Retorna `0` si es inválido.
+- **`getCellValue(row, colId)` (Pura):** Obtiene de forma resiliente el valor de una celda desde `row.cells[colId]` o `row.cells[String(colId)]`.
+- **`isComputedMultiplyColumn(col, field)` (Pura):** Determina si una columna es de multiplicación por tipo o nombre (`computed_multiply` o "total" en tablas de gastos).
+- **`isComputedSumHorizontalColumn(col, field)` (Pura):** Determina si una columna es de suma horizontal por tipo o heurística.
+- **`isNumericCol(col, field)` (Pura):** Determina si una columna es numérica para mostrar totales en el pie de tabla.
+- **`calculateRowMultiply(row, field, col)` (Pura):**
+  1. Si `col` tiene `multiply_col1_id` y `multiply_col2_id`, extrae y multiplica sus celdas mediante `parseNumber`.
+  2. Si no, busca columnas heurísticas de cantidad y costo unitario.
+  3. Si la fila ya cuenta con un total guardado numérico > 0 (`row.cells[col.id]`), lo retorna como fallback.
+  4. Si no, multiplica las columnas numéricas que no sean de total ni autosecuencia.
+  5. Retorna siempre una cadena con dos decimales (`"0.00"`).
+- **`calculateRowSum(row, field)` (Pura):** Suma todas las columnas numéricas de la fila.
+- **`calculateTableVerticalSum(field, schema, compositeValues, values)` (Pura):** Acumula la sumatoria vertical para campos `computed_sum_table`, iterando las filas de la tabla objetivo con fallback inteligente y fallback al valor precargado en `values[field.id]`.
+- **`calculateColumnVerticalTotal(fieldId, col, schema, compositeValues)` (Pura):** Calcula el total vertical de cada columna de la tabla para el footer.
+
+### 7.3. Integración en `DynamicProjectForm`
+- En `setup()`: Asignar todas las funciones puras como propiedades de `this` y aplicar `.bind(this)` a los métodos utilizados en la plantilla.
+- En los métodos de la clase: Llamar directamente a las funciones de módulo puras sin depender de `this`.
+- En el template QWeb:
+  - Celdas de fila: `<t t-esc="getHorizontalMultiply(row, field, col) || getCellValue(row, col.id) || '0.00'"/>`
+  - Pie de tabla: `<t t-esc="getColumnVerticalTotal(field.id, col)"/>`
+  - Resumen vertical: `t-att-value="getTableVerticalSum(field) || (state.values[field.id] ? parseFloat(state.values[field.id]).toFixed(2) : '0.00')"`
+  - Contravalor en Bs: `<t t-esc="formatVesTableSum(field)"/>`
+- **Invalidación de Bundles:** Incrementar `CACHE_BUST_ID = '1781900'` y `CENIPA_DYNAMIC_FORM_VERSION = '20261111_030000'`. Purgar bundles de frontend sin tocar adjuntos de usuario (709, 738).
+
+---
+
+## 8. Plan de Ejecución Inmediato (Fase 7)
+1. [x] Demostrar causa raíz de contexto `this` en compilación de expresiones de plantillas OWL 1.
+2. [ ] Escribir e integrar funciones puras de módulo en `dynamic_project_form.js`.
+3. [ ] Proteger métodos de template con `.bind(this)` en `DynamicProjectForm.setup()`.
+4. [ ] Verificar en pruebas estáticas que no existan llamadas a `this.parseNumber` o `this.isComputedMultiplyColumn` que puedan fallar en detached calls.
+5. [ ] Subir cambios a Git (`origin/main`).
+6. [ ] Desplegar en servidor de producción `172.17.88.32` (`/home/cfuentes/seminar`).
+7. [ ] Purgar bundles compilados de frontend respetando adjuntos 709 y 738 y reiniciar contenedor `seminar-web-1`.
+8. [ ] Verificar respuesta HTTP 200 y presencia del nuevo bundle en el servidor.
+9. [ ] Asentar en `context/log.md` mediante `append_log.py`.
+

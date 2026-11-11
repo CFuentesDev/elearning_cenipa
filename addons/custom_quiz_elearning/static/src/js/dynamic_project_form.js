@@ -1,8 +1,8 @@
 odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
     "use strict";
-    // CACHE_BUST_ID: 1781800
-    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_024000';
-    console.log('[CENIPA] DynamicProjectForm v20261111_024000 initializing...');
+    // CACHE_BUST_ID: 1781950
+    window.CENIPA_DYNAMIC_FORM_VERSION = '20261111_031000';
+    console.log('[CENIPA] DynamicProjectForm v20261111_031000 initializing...');
 
     const publicWidget = require('web.public.widget');
     const ajax = require('web.ajax');
@@ -26,6 +26,259 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         } catch (e) {
             return String(err);
         }
+    }
+
+    function parseNumber(val) {
+        if (val === null || val === undefined || val === '') return 0;
+        if (typeof val === 'number') return isNaN(val) ? 0 : val;
+        let str = String(val).trim();
+        if (str.includes(',') && str.includes('.')) {
+            if (str.indexOf('.') < str.indexOf(',')) {
+                str = str.replace(/\./g, '').replace(',', '.');
+            } else {
+                str = str.replace(/,/g, '');
+            }
+        } else if (str.includes(',')) {
+            str = str.replace(',', '.');
+        }
+        const num = parseFloat(str);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function getCellValue(row, colId) {
+        if (!row || !row.cells) return '';
+        const val = row.cells[colId] !== undefined ? row.cells[colId] : row.cells[String(colId)];
+        return (val !== undefined && val !== null) ? val : '';
+    }
+
+    function isComputedMultiplyColumn(col, field) {
+        if (!col) return false;
+        if (col.type === 'computed_multiply') return true;
+        const cName = (col.name || '').toLowerCase();
+        if (cName.includes('total')) {
+            if (field && field.columns) {
+                const hasQty = field.columns.some(c => /cantida|cant\b|unidades|meta/i.test(c.name || ''));
+                const hasCost = field.columns.some(c => /(costo|precio|unitario|valor|monto)/i.test(c.name || ''));
+                if (hasQty && hasCost) return true;
+            }
+            const fName = field ? (field.name || '').toLowerCase() : '';
+            if (fName.includes('desglose') || fName.includes('gasto')) return true;
+        }
+        return false;
+    }
+
+    function isComputedSumHorizontalColumn(col, field) {
+        if (!col) return false;
+        if (col.type === 'computed_sum_horizontal') return true;
+        if (isComputedMultiplyColumn(col, field)) return false;
+        const cName = (col.name || '').toLowerCase();
+        const fName = field ? (field.name || '').toLowerCase() : '';
+        return cName.includes('total') && (fName.includes('distribuci') || fName.includes('presupuesto') || fName.includes('cronograma') || fName.includes('financiera'));
+    }
+
+    function isNumericCol(col, field) {
+        if (!col) return false;
+        if (['float', 'integer', 'computed_multiply', 'computed_sum_horizontal'].includes(col.type)) return true;
+        if (isComputedMultiplyColumn(col, field) || isComputedSumHorizontalColumn(col, field)) return true;
+        const cName = (col.name || '').toLowerCase();
+        return cName.includes('total') || cName.includes('monto') || cName.includes('costo') || cName.includes('precio') || cName.includes('cantidad');
+    }
+
+    function calculateRowMultiply(row, field, col) {
+        if (!row || !row.cells || !field || !field.columns) return "0.00";
+        
+        if (!col) {
+            col = field.columns.find(c => isComputedMultiplyColumn(c, field) || c.type === 'computed_multiply');
+        }
+
+        // Prioridad 1: Columnas configuradas explícitamente en el backend (multiply_col1_id y multiply_col2_id)
+        if (col && col.multiply_col1_id && col.multiply_col2_id) {
+            const raw1 = getCellValue(row, col.multiply_col1_id);
+            const raw2 = getCellValue(row, col.multiply_col2_id);
+            if (raw1 !== '' && raw2 !== '') {
+                const val1 = parseNumber(raw1);
+                const val2 = parseNumber(raw2);
+                return (val1 * val2).toFixed(2);
+            }
+        }
+
+        // Prioridad 2: Buscar columnas específicas de Cantidad y Costo Unitario/Precio
+        const qtyCol = (col && col.multiply_col1_id) ? field.columns.find(c => c.id === col.multiply_col1_id) : field.columns.find(c => /cantida|cant\b|unidades|meta/i.test(c.name || ''));
+        const costCol = (col && col.multiply_col2_id) ? field.columns.find(c => c.id === col.multiply_col2_id) : field.columns.find(c => /(costo|precio|unitario|valor)/i.test(c.name || ''));
+
+        if (qtyCol && costCol) {
+            const rawQty = getCellValue(row, qtyCol.id);
+            const rawCost = getCellValue(row, costCol.id);
+            if (rawQty !== '' && rawCost !== '') {
+                const qty = parseNumber(rawQty);
+                const cost = parseNumber(rawCost);
+                return (qty * cost).toFixed(2);
+            }
+        }
+
+        // Prioridad 3: Si la celda de esta fila ya cuenta con un total guardado numérico:
+        const targetCol = col || field.columns.find(c => isComputedMultiplyColumn(c, field) || c.type === 'computed_multiply' || (c.name || '').toLowerCase().includes('total'));
+        if (targetCol) {
+            const saved = getCellValue(row, targetCol.id);
+            if (saved !== '' && parseNumber(saved) > 0) {
+                return parseNumber(saved).toFixed(2);
+            }
+        }
+
+        // Fallback: multiplicar columnas numéricas que no sean de total ni autosecuencia
+        let prod = 1;
+        let count = 0;
+        field.columns.forEach(c => {
+            if (!isComputedMultiplyColumn(c, field) && !isComputedSumHorizontalColumn(c, field) && !/total/i.test(c.name || '') && c.type !== 'auto_sequence') {
+                const raw = getCellValue(row, c.id);
+                if (raw !== '') {
+                    prod *= parseNumber(raw);
+                    count++;
+                }
+            }
+        });
+        return count >= 2 ? prod.toFixed(2) : "0.00";
+    }
+
+    function calculateRowSum(row, field) {
+        let sum = 0;
+        if (!row || !row.cells || !field || !field.columns) return "0.00";
+        field.columns.forEach(c => {
+            if (!isComputedMultiplyColumn(c, field) && !isComputedSumHorizontalColumn(c, field) && !/total/i.test(c.name || '') && c.type !== 'auto_sequence') {
+                const raw = getCellValue(row, c.id);
+                if (raw !== '') {
+                    sum += parseNumber(raw);
+                }
+            }
+        });
+        return sum.toFixed(2);
+    }
+
+    function calculateTableVerticalSum(field, schema, compositeValues, values) {
+        if (!field) return "0.00";
+        let sum = 0;
+        let targetFieldId = null;
+        let targetCol = null;
+
+        if (field.target_column_id && schema) {
+            for (const f of schema) {
+                if (f.type === 'composite' && f.columns) {
+                    const foundCol = f.columns.find(c => c.id === field.target_column_id);
+                    if (foundCol) {
+                        targetFieldId = f.id;
+                        targetCol = foundCol;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!targetFieldId && schema) {
+            // Fallback inteligente: buscar en la fase actual alguna tabla composite con columna de Total o Monto
+            for (const f of schema) {
+                if (f.type === 'composite' && f.columns) {
+                    const foundCol = f.columns.find(c => (c.name || '').toLowerCase().includes('total') || c.type === 'computed_multiply' || (c.name || '').toLowerCase().includes('monto'));
+                    if (foundCol) {
+                        targetFieldId = f.id;
+                        targetCol = foundCol;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (targetFieldId && compositeValues && compositeValues[targetFieldId]) {
+            const colId = targetCol ? targetCol.id : field.target_column_id;
+            const targetField = schema ? schema.find(f => f.id === targetFieldId) : null;
+            compositeValues[targetFieldId].forEach(row => {
+                if (targetCol && targetField && isComputedMultiplyColumn(targetCol, targetField)) {
+                    sum += parseNumber(calculateRowMultiply(row, targetField, targetCol));
+                } else if (targetCol && targetField && isComputedSumHorizontalColumn(targetCol, targetField)) {
+                    sum += parseNumber(calculateRowSum(row, targetField));
+                } else if (colId) {
+                    const raw = getCellValue(row, colId);
+                    if (raw !== '') {
+                        sum += parseNumber(raw);
+                    }
+                }
+            });
+        }
+
+        // Fallback proactivo 1: si la suma dio 0, revisar si otra tabla composite en la fase (ej. Desglose de Gastos) tiene totales calculados > 0
+        if (sum === 0 && schema && compositeValues) {
+            for (const f of schema) {
+                if (f.id !== targetFieldId && f.type === 'composite' && f.columns && compositeValues[f.id] && compositeValues[f.id].length > 0) {
+                    const compCol = f.columns.find(c => isComputedMultiplyColumn(c, f) || isComputedSumHorizontalColumn(c, f) || (c.name || '').toLowerCase().includes('total'));
+                    if (compCol) {
+                        let altSum = 0;
+                        compositeValues[f.id].forEach(row => {
+                            if (isComputedMultiplyColumn(compCol, f)) {
+                                altSum += parseNumber(calculateRowMultiply(row, f, compCol));
+                            } else if (isComputedSumHorizontalColumn(compCol, f)) {
+                                altSum += parseNumber(calculateRowSum(row, f));
+                            } else {
+                                const raw = getCellValue(row, compCol.id);
+                                if (raw !== '') {
+                                    altSum += parseNumber(raw);
+                                }
+                            }
+                        });
+                        if (altSum > 0) {
+                            sum = altSum;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fallback proactivo 2: si aún es 0, verificar si el valor ya viene precargado en values
+        if (sum === 0 && field && values && values[field.id] && parseNumber(values[field.id]) > 0) {
+            sum = parseNumber(values[field.id]);
+        }
+
+        return sum.toFixed(2);
+    }
+
+    function calculateColumnVerticalTotal(fieldId, col, schema, compositeValues) {
+        const field = schema ? schema.find(f => f.id === fieldId) : null;
+        if (!isNumericCol(col, field)) {
+            return '';
+        }
+        let sum = 0;
+        const rows = (compositeValues && compositeValues[fieldId]) ? compositeValues[fieldId] : [];
+        const isMul = isComputedMultiplyColumn(col, field);
+        const isSumH = isComputedSumHorizontalColumn(col, field);
+
+        rows.forEach(row => {
+            if (isMul) {
+                if (field) {
+                    const mul = parseNumber(calculateRowMultiply(row, field, col));
+                    if (mul > 0) {
+                        sum += mul;
+                    } else {
+                        const raw = getCellValue(row, col.id);
+                        sum += parseNumber(raw);
+                    }
+                }
+            } else if (isSumH) {
+                if (field) {
+                    const hSum = parseNumber(calculateRowSum(row, field));
+                    if (hSum > 0) {
+                        sum += hSum;
+                    } else {
+                        const raw = getCellValue(row, col.id);
+                        sum += parseNumber(raw);
+                    }
+                }
+            } else {
+                const raw = getCellValue(row, col.id);
+                if (raw !== '') {
+                    sum += parseNumber(raw);
+                }
+            }
+        });
+        return sum.toFixed(2);
     }
 
     class DynamicProjectForm extends Component {
@@ -55,6 +308,27 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 uomCategoryOptions: [],
                 currentRate: 1.0
             });
+
+            // Exposición de funciones puras de módulo
+            this.parseNumber = parseNumber;
+            this.getCellValue = getCellValue;
+            this.isComputedMultiplyColumn = isComputedMultiplyColumn;
+            this.isComputedSumHorizontalColumn = isComputedSumHorizontalColumn;
+            this.isNumericCol = isNumericCol;
+            this.calculateRowMultiply = calculateRowMultiply;
+            this.calculateRowSum = calculateRowSum;
+            this.calculateTableVerticalSum = calculateTableVerticalSum;
+            this.calculateColumnVerticalTotal = calculateColumnVerticalTotal;
+
+            // Bindeo de métodos requeridos por el contexto del template QWeb
+            this.getHorizontalMultiply = this.getHorizontalMultiply.bind(this);
+            this.getHorizontalSum = this.getHorizontalSum.bind(this);
+            this.getTableVerticalSum = this.getTableVerticalSum.bind(this);
+            this.hasValidTableSum = this.hasValidTableSum.bind(this);
+            this.formatVesTableSum = this.formatVesTableSum.bind(this);
+            this.getFormattedCurrentRate = this.getFormattedCurrentRate.bind(this);
+            this.getColumnVerticalTotal = this.getColumnVerticalTotal.bind(this);
+            this.hasNumericColumn = this.hasNumericColumn.bind(this);
 
             onWillStart(async () => {
                 await this.loadSchema();
@@ -110,13 +384,28 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                     if (this.state.schema) {
                         this.state.schema.filter(f => f.type === 'composite').forEach(f => {
                             this.updateAutoSequences(f.id);
+                            if (this.state.compositeValues[f.id] && f.columns) {
+                                this.state.compositeValues[f.id].forEach(row => {
+                                    if (!row.cells) row.cells = {};
+                                    f.columns.forEach(c => {
+                                        if (isComputedMultiplyColumn(c, f)) {
+                                            const hMul = calculateRowMultiply(row, f, c);
+                                            row.cells[c.id] = hMul;
+                                            row.cells[String(c.id)] = hMul;
+                                        } else if (isComputedSumHorizontalColumn(c, f)) {
+                                            const hSum = calculateRowSum(row, f);
+                                            row.cells[c.id] = hSum;
+                                            row.cells[String(c.id)] = hSum;
+                                        }
+                                    });
+                                });
+                            }
                         });
                     }
                 }
             } catch (error) {
                 console.error("Error loading schema:", error);
-                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : "Error de conexión al cargar el formulario.");
-                this.state.error = rawMsg;
+                this.state.error = formatErrorMessage(error);
             } finally {
                 this.state.loading = false;
             }
@@ -169,23 +458,23 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             const dataPayload = JSON.parse(JSON.stringify(this.state.values));
             if (this.state.schema) {
                 this.state.schema.filter(f => f.type === 'computed_sum_table').forEach(f => {
-                    dataPayload[f.id] = this.getTableVerticalSum(f);
+                    dataPayload[f.id] = calculateTableVerticalSum(f, this.state.schema, this.state.compositeValues, this.state.values);
                 });
             }
             const compositePayload = JSON.parse(JSON.stringify(this.state.compositeValues));
             if (this.state.schema) {
                 this.state.schema.forEach(field => {
                     if (field.type === 'composite' && field.columns && compositePayload[field.id]) {
-                        const compCols = field.columns.filter(c => this.isComputedSumHorizontalColumn(c, field) || this.isComputedMultiplyColumn(c, field));
+                        const compCols = field.columns.filter(c => isComputedSumHorizontalColumn(c, field) || isComputedMultiplyColumn(c, field));
                         if (compCols.length > 0) {
                             compositePayload[field.id].forEach(row => {
                                 compCols.forEach(col => {
-                                    if (this.isComputedSumHorizontalColumn(col, field)) {
-                                        const hSum = this.getHorizontalSum(row, field);
+                                    if (isComputedSumHorizontalColumn(col, field)) {
+                                        const hSum = calculateRowSum(row, field);
                                         row.cells[col.id] = hSum;
                                         row.cells[String(col.id)] = hSum;
-                                    } else if (this.isComputedMultiplyColumn(col, field)) {
-                                        const hMul = this.getHorizontalMultiply(row, field);
+                                    } else if (isComputedMultiplyColumn(col, field)) {
+                                        const hMul = calculateRowMultiply(row, field, col);
                                         row.cells[col.id] = hMul;
                                         row.cells[String(col.id)] = hMul;
                                     }
@@ -231,7 +520,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error submitting form:", error);
-                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : JSON.stringify(error));
+                const rawMsg = formatErrorMessage(error);
                 this.state.error = rawMsg;
                 alert("Ocurrió un error al guardar: " + rawMsg);
             } finally {
@@ -248,7 +537,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             const newCells = {};
             if (field && field.columns) {
                 field.columns.forEach(c => {
-                    if (this.isComputedSumHorizontalColumn(c, field) || this.isComputedMultiplyColumn(c, field)) {
+                    if (isComputedSumHorizontalColumn(c, field) || isComputedMultiplyColumn(c, field)) {
                         newCells[c.id] = '0.00';
                         newCells[String(c.id)] = '0.00';
                     } else if (c.type === 'float' || c.type === 'integer') {
@@ -395,7 +684,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error creating quick product:", error);
-                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : "Error de conexión al crear el producto.");
+                const rawMsg = formatErrorMessage(error);
                 alert("Error al crear el producto: " + rawMsg);
             } finally {
                 this.state.saving = false;
@@ -503,223 +792,40 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         parseNumber(val) {
-            if (val === null || val === undefined || val === '') return 0;
-            if (typeof val === 'number') return val;
-            let str = String(val).trim();
-            if (str.includes(',') && str.includes('.')) {
-                if (str.indexOf('.') < str.indexOf(',')) {
-                    str = str.replace(/\./g, '').replace(',', '.');
-                } else {
-                    str = str.replace(/,/g, '');
-                }
-            } else if (str.includes(',')) {
-                str = str.replace(',', '.');
-            }
-            const num = parseFloat(str);
-            return isNaN(num) ? 0 : num;
+            return parseNumber(val);
         }
 
         isComputedMultiplyColumn(col, field) {
-            if (!col) return false;
-            if (col.type === 'computed_multiply') return true;
-            const cName = (col.name || '').toLowerCase();
-            if (cName.includes('total')) {
-                if (field && field.columns) {
-                    const hasQty = field.columns.some(c => /cantida|cant\b|unidades|meta/i.test(c.name || ''));
-                    const hasCost = field.columns.some(c => /(costo|precio|unitario|valor|monto)/i.test(c.name || ''));
-                    if (hasQty && hasCost) return true;
-                }
-                const fName = field ? (field.name || '').toLowerCase() : '';
-                if (fName.includes('desglose') || fName.includes('gasto')) return true;
-            }
-            return false;
+            return isComputedMultiplyColumn(col, field);
         }
 
         isComputedSumHorizontalColumn(col, field) {
-            if (!col) return false;
-            if (col.type === 'computed_sum_horizontal') return true;
-            if (this.isComputedMultiplyColumn(col, field)) return false;
-            const cName = (col.name || '').toLowerCase();
-            const fName = field ? (field.name || '').toLowerCase() : '';
-            return cName.includes('total') && (fName.includes('distribuci') || fName.includes('presupuesto') || fName.includes('cronograma') || fName.includes('financiera'));
+            return isComputedSumHorizontalColumn(col, field);
         }
 
         isNumericCol(col, field) {
-            if (!col) return false;
-            if (['float', 'integer', 'computed_multiply', 'computed_sum_horizontal'].includes(col.type)) return true;
-            if (this.isComputedMultiplyColumn(col, field) || this.isComputedSumHorizontalColumn(col, field)) return true;
-            const cName = (col.name || '').toLowerCase();
-            return cName.includes('total') || cName.includes('monto') || cName.includes('costo') || cName.includes('precio') || cName.includes('cantidad');
+            return isNumericCol(col, field);
         }
 
         getHorizontalSum(row, field) {
-            let sum = 0;
-            if (!row || !row.cells || !field || !field.columns) return "0.00";
-            field.columns.forEach(c => {
-                if (!this.isComputedMultiplyColumn(c, field) && !this.isComputedSumHorizontalColumn(c, field) && !/total/i.test(c.name || '') && c.type !== 'auto_sequence') {
-                    const raw = row.cells[c.id] !== undefined ? row.cells[c.id] : row.cells[String(c.id)];
-                    if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
-                        sum += this.parseNumber(raw);
-                    }
-                }
-            });
-            return sum.toFixed(2);
+            return calculateRowSum(row, field);
         }
 
         getHorizontalMultiply(row, field, col) {
-            if (!row || !row.cells || !field || !field.columns) return "0.00";
-            
-            if (!col) {
-                col = field.columns.find(c => this.isComputedMultiplyColumn(c, field) || c.type === 'computed_multiply');
-            }
-
-            // Prioridad 1: Columnas configuradas explícitamente en el backend (multiply_col1_id y multiply_col2_id)
-            if (col && col.multiply_col1_id && col.multiply_col2_id) {
-                const raw1 = row.cells[col.multiply_col1_id] !== undefined ? row.cells[col.multiply_col1_id] : row.cells[String(col.multiply_col1_id)];
-                const raw2 = row.cells[col.multiply_col2_id] !== undefined ? row.cells[col.multiply_col2_id] : row.cells[String(col.multiply_col2_id)];
-                if (raw1 !== undefined && raw1 !== null && String(raw1).trim() !== '' &&
-                    raw2 !== undefined && raw2 !== null && String(raw2).trim() !== '') {
-                    const val1 = this.parseNumber(raw1);
-                    const val2 = this.parseNumber(raw2);
-                    return (val1 * val2).toFixed(2);
-                }
-            }
-
-            // Prioridad 2: Buscar columnas específicas de Cantidad y Costo Unitario/Precio
-            const qtyCol = (col && col.multiply_col1_id) ? field.columns.find(c => c.id === col.multiply_col1_id) : field.columns.find(c => /cantida|cant\b|unidades|meta/i.test(c.name || ''));
-            const costCol = (col && col.multiply_col2_id) ? field.columns.find(c => c.id === col.multiply_col2_id) : field.columns.find(c => /(costo|precio|unitario|valor)/i.test(c.name || ''));
-
-            if (qtyCol && costCol) {
-                const rawQty = row.cells[qtyCol.id] !== undefined ? row.cells[qtyCol.id] : row.cells[String(qtyCol.id)];
-                const rawCost = row.cells[costCol.id] !== undefined ? row.cells[costCol.id] : row.cells[String(costCol.id)];
-                if (rawQty !== undefined && rawQty !== null && String(rawQty).trim() !== '' &&
-                    rawCost !== undefined && rawCost !== null && String(rawCost).trim() !== '') {
-                    const qty = this.parseNumber(rawQty);
-                    const cost = this.parseNumber(rawCost);
-                    return (qty * cost).toFixed(2);
-                }
-            }
-
-            // Prioridad 3: Si la celda de esta fila ya cuenta con un total guardado numérico:
-            const targetCol = col || field.columns.find(c => this.isComputedMultiplyColumn(c, field) || c.type === 'computed_multiply' || (c.name || '').toLowerCase().includes('total'));
-            if (targetCol) {
-                const saved = row.cells[targetCol.id] !== undefined ? row.cells[targetCol.id] : row.cells[String(targetCol.id)];
-                if (saved !== undefined && saved !== null && String(saved).trim() !== '' && this.parseNumber(saved) > 0) {
-                    return this.parseNumber(saved).toFixed(2);
-                }
-            }
-
-            // Fallback: multiplicar columnas numéricas que no sean de total ni autosecuencia
-            let prod = 1;
-            let count = 0;
-            field.columns.forEach(c => {
-                if (!this.isComputedMultiplyColumn(c, field) && !this.isComputedSumHorizontalColumn(c, field) && !/total/i.test(c.name || '') && c.type !== 'auto_sequence') {
-                    const raw = row.cells[c.id] !== undefined ? row.cells[c.id] : row.cells[String(c.id)];
-                    if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
-                        prod *= this.parseNumber(raw);
-                        count++;
-                    }
-                }
-            });
-            return count >= 2 ? prod.toFixed(2) : "0.00";
+            return calculateRowMultiply(row, field, col);
         }
 
         getTableVerticalSum(field) {
-            let sum = 0;
-            let targetFieldId = null;
-            let targetCol = null;
-
-            if (field.target_column_id) {
-                for (const f of this.state.schema) {
-                    if (f.type === 'composite' && f.columns) {
-                        const foundCol = f.columns.find(c => c.id === field.target_column_id);
-                        if (foundCol) {
-                            targetFieldId = f.id;
-                            targetCol = foundCol;
-                            break;
-                        }
-                    }
-                }
-            } else {
-                // Fallback inteligente: buscar en la fase actual alguna tabla composite que contenga columna de Total o Monto
-                for (const f of this.state.schema) {
-                    if (f.type === 'composite' && f.columns) {
-                        const foundCol = f.columns.find(c => (c.name || '').toLowerCase().includes('total') || c.type === 'computed_multiply' || (c.name || '').toLowerCase().includes('monto'));
-                        if (foundCol) {
-                            targetFieldId = f.id;
-                            targetCol = foundCol;
-                            break;
-                        }
-                    }
-                }
-            }
-            
-            if (targetFieldId && this.state.compositeValues[targetFieldId]) {
-                const colId = targetCol ? targetCol.id : field.target_column_id;
-                const targetField = this.state.schema.find(f => f.id === targetFieldId);
-                this.state.compositeValues[targetFieldId].forEach(row => {
-                    if (targetCol && this.isComputedMultiplyColumn(targetCol, targetField)) {
-                        sum += this.parseNumber(this.getHorizontalMultiply(row, targetField, targetCol));
-                    } else if (targetCol && this.isComputedSumHorizontalColumn(targetCol, targetField)) {
-                        sum += this.parseNumber(this.getHorizontalSum(row, targetField));
-                    } else if (colId) {
-                        const raw = row.cells[colId] !== undefined ? row.cells[colId] : row.cells[String(colId)];
-                        if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
-                            sum += this.parseNumber(raw);
-                        }
-                    }
-                });
-            }
-
-            // Fallback proactivo 1: si la suma dio 0, revisar si otra tabla composite en la fase (ej. Desglose de Gastos) tiene totales calculados > 0
-            if (sum === 0 && this.state.schema) {
-                for (const f of this.state.schema) {
-                    if (f.id !== targetFieldId && f.type === 'composite' && f.columns && this.state.compositeValues[f.id] && this.state.compositeValues[f.id].length > 0) {
-                        const compCol = f.columns.find(c => this.isComputedMultiplyColumn(c, f) || this.isComputedSumHorizontalColumn(c, f) || (c.name || '').toLowerCase().includes('total'));
-                        if (compCol) {
-                            let altSum = 0;
-                            this.state.compositeValues[f.id].forEach(row => {
-                                if (this.isComputedMultiplyColumn(compCol, f)) {
-                                    altSum += this.parseNumber(this.getHorizontalMultiply(row, f, compCol));
-                                } else if (this.isComputedSumHorizontalColumn(compCol, f)) {
-                                    altSum += this.parseNumber(this.getHorizontalSum(row, f));
-                                } else {
-                                    const raw = row.cells[compCol.id] !== undefined ? row.cells[compCol.id] : row.cells[String(compCol.id)];
-                                    if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
-                                        altSum += this.parseNumber(raw);
-                                    }
-                                }
-                            });
-                            if (altSum > 0) {
-                                sum = altSum;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Fallback proactivo 2: si aún es 0, verificar si el valor ya viene precargado en state.values
-            if (sum === 0 && field && this.state.values && this.state.values[field.id] && this.parseNumber(this.state.values[field.id]) > 0) {
-                sum = this.parseNumber(this.state.values[field.id]);
-            }
-
-            return sum.toFixed(2);
+            return calculateTableVerticalSum(field, this.state.schema, this.state.compositeValues, this.state.values);
         }
 
         hasValidTableSum(field) {
-            let sum = this.parseNumber(this.getTableVerticalSum(field));
-            if (sum === 0 && field && this.state.values && this.state.values[field.id]) {
-                sum = this.parseNumber(this.state.values[field.id]);
-            }
+            const sum = parseNumber(this.getTableVerticalSum(field));
             return (this.state.currentRate || 0) > 0 && sum > 0;
         }
 
         formatVesTableSum(field) {
-            let sum = this.parseNumber(this.getTableVerticalSum(field));
-            if (sum === 0 && field && this.state.values && this.state.values[field.id]) {
-                sum = this.parseNumber(this.state.values[field.id]);
-            }
+            let sum = parseNumber(this.getTableVerticalSum(field));
             const rate = this.state.currentRate || 1.0;
             return (sum * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
@@ -729,53 +835,16 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         parseFloat(val) {
-            return this.parseNumber(val);
+            return parseNumber(val);
         }
 
         hasNumericColumn(field) {
             if (!field || !field.columns) return false;
-            return field.columns.some(c => this.isNumericCol(c, field));
+            return field.columns.some(c => isNumericCol(c, field));
         }
 
         getColumnVerticalTotal(fieldId, col) {
-            const field = this.state.schema ? this.state.schema.find(f => f.id === fieldId) : null;
-            if (!this.isNumericCol(col, field)) {
-                return '';
-            }
-            let sum = 0;
-            const rows = this.state.compositeValues[fieldId] || [];
-            const isMul = this.isComputedMultiplyColumn(col, field);
-            const isSumH = this.isComputedSumHorizontalColumn(col, field);
-
-            rows.forEach(row => {
-                if (isMul) {
-                    if (field) {
-                        const mul = this.parseNumber(this.getHorizontalMultiply(row, field, col));
-                        if (mul > 0) {
-                            sum += mul;
-                        } else {
-                            const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
-                            sum += this.parseNumber(raw);
-                        }
-                    }
-                } else if (isSumH) {
-                    if (field) {
-                        const hSum = this.parseNumber(this.getHorizontalSum(row, field));
-                        if (hSum > 0) {
-                            sum += hSum;
-                        } else {
-                            const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
-                            sum += this.parseNumber(raw);
-                        }
-                    }
-                } else {
-                    const raw = row.cells[col.id] !== undefined ? row.cells[col.id] : row.cells[String(col.id)];
-                    if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
-                        sum += this.parseNumber(raw);
-                    }
-                }
-            });
-            return sum.toFixed(2);
+            return calculateColumnVerticalTotal(fieldId, col, this.state.schema, this.state.compositeValues);
         }
 
         onCompositeCellInput(ev, fieldId, row, col) {
@@ -789,12 +858,12 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
             const field = this.state.schema ? this.state.schema.find(f => f.id === fieldId) : null;
             if (field && field.columns) {
                 field.columns.forEach(c => {
-                    if (this.isComputedSumHorizontalColumn(c, field)) {
-                        const hSum = this.getHorizontalSum(row, field);
+                    if (isComputedSumHorizontalColumn(c, field)) {
+                        const hSum = calculateRowSum(row, field);
                         row.cells[c.id] = hSum;
                         row.cells[String(c.id)] = hSum;
-                    } else if (this.isComputedMultiplyColumn(c, field)) {
-                        const hMul = this.getHorizontalMultiply(row, field, c);
+                    } else if (isComputedMultiplyColumn(c, field)) {
+                        const hMul = calculateRowMultiply(row, field, c);
                         row.cells[c.id] = hMul;
                         row.cells[String(c.id)] = hMul;
                     }
@@ -808,15 +877,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
         }
 
         getCellValue(row, colId) {
-            if (!row || !row.cells) return '';
-            if (row.cells[colId] !== undefined && row.cells[colId] !== null) {
-                return row.cells[colId];
-            }
-            const strId = '' + colId;
-            if (row.cells[strId] !== undefined && row.cells[strId] !== null) {
-                return row.cells[strId];
-            }
-            return '';
+            return getCellValue(row, colId);
         }
 
         String(val) {
@@ -1034,8 +1095,7 @@ odoo.define('custom_quiz_elearning.dynamic_project_form', function (require) {
                 }
             } catch (error) {
                 console.error("Error saving native data:", error);
-                const rawMsg = error?.data?.message || error?.message?.message || error?.message || (typeof error === 'string' ? error : "Error de conexión.");
-                this.state.error = rawMsg;
+                this.state.error = formatErrorMessage(error);
             } finally {
                 this.state.saving = false;
             }
