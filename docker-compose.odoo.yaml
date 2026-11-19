@@ -1,6 +1,6 @@
 services:
   nginx:
-    image: nginx:1.28-alpine
+    image: nginx:stable-alpine-slim
     restart: always
     depends_on:
       - web
