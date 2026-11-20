@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Programas Académicos -->
+    <record id="view_academic_program_list" model="ir.ui.view">
+        <field name="name">academic.program.list</field>
+        <field name="model">academic.program</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="level_id"/>
+                <field name="min_passing_grade"/>
+                <field name="total_required_credits"/>
+                <field name="active_curriculum_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_academic_program_form" model="ir.ui.view">
+        <field name="name">academic.program.form</field>
+        <field name="model">academic.program</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="faculty_id"/>
+                            <field name="level_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="grading_scale_id"/>
+                            <field name="min_passing_grade"/>
+                            <field name="total_required_credits"/>
+                            <field name="modality_ids" widget="many2many_tags"/>
+                            <field name="campus_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Planes de Estudio (Pensum)">
+                            <field name="curriculum_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="version"/>
+                                    <field name="effective_date"/>
+                                    <field name="total_subjects"/>
+                                    <field name="total_credits"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Perfil de Egreso">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_academic_program" model="ir.actions.act_window">
+        <field name="name">Programas / Carreras</field>
+        <field name="res_model">academic.program</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Pensum Versionado -->
+    <record id="view_academic_curriculum_list" model="ir.ui.view">
+        <field name="name">academic.curriculum.list</field>
+        <field name="model">academic.curriculum</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="program_id"/>
+                <field name="version"/>
+                <field name="total_subjects"/>
+                <field name="total_credits"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-info="state == 'draft'" decoration-muted="state == 'archived'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_academic_curriculum_form" model="ir.ui.view">
+        <field name="name">academic.curriculum.form</field>
+        <field name="model">academic.curriculum</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" string="Activar Pensum" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_archive_curriculum" string="Archivar" type="object" invisible="state != 'active'"/>
+                    <button name="action_draft" string="Volver a Borrador" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,archived"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="program_id"/>
+                        </group>
+                        <group>
+                            <field name="version"/>
+                            <field name="effective_date"/>
+                            <field name="total_subjects"/>
+                            <field name="total_credits"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Malla Curricular y Prelaciones">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="term_number"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="subject_id"/>
+                                    <field name="subject_type"/>
+                                    <field name="credits"/>
+                                    <field name="total_hours"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="prerequisite_ids" widget="many2many_tags"/>
+                                    <field name="corequisite_ids" widget="many2many_tags"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_academic_curriculum" model="ir.actions.act_window">
+        <field name="name">Planes de Estudio (Pensum)</field>
+        <field name="res_model">academic.curriculum</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
+

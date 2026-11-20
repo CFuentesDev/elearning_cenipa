@@ -1,0 +1,57 @@
+name: cenipa_campus_v18
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "${HTTP_PORT:-9169}:80"
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/nginx/snippets:/etc/nginx/snippets:ro
+      - ./config/nginx/admin-networks.conf:/etc/nginx/admin-networks.conf:ro
+      - ./config/nginx/trusted-proxies.conf:/etc/nginx/trusted-proxies.conf:ro
+
+  web:
+    image: ${ODOO_IMAGE:-odoo:18.0}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    expose:
+      - "8069"
+      - "8072"
+    entrypoint: ["python3", "/opt/cenipa/start-odoo.py"]
+    environment:
+      - HOST=db
+      - USER=${DB_USER:?Set DB_USER in .env}
+      - PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      - ODOO_MASTER_PASSWORD=${ODOO_MASTER_PASSWORD:-}
+    volumes:
+      - ./scripts/start-odoo.py:/opt/cenipa/start-odoo.py:ro
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./addons:/mnt/extra-addons:ro
+      - cenipa18_odoo_data:/var/lib/odoo
+
+  db:
+    image: postgres:17.4
+    restart: unless-stopped
+    shm_size: 1gb
+    command: postgres -c 'max_connections=200'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-odoo} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - cenipa18_pg_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=${DB_USER:?Set DB_USER in .env}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in .env}
+
+volumes:
+  cenipa18_pg_data:
+  cenipa18_odoo_data:

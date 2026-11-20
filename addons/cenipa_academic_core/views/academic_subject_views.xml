@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Materias / Unidades Curriculares -->
+    <record id="view_academic_subject_list" model="ir.ui.view">
+        <field name="name">academic.subject.list</field>
+        <field name="model">academic.subject</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <field name="subject_type"/>
+                <field name="credits"/>
+                <field name="total_hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_academic_subject_form" model="ir.ui.view">
+        <field name="name">academic.subject.form</field>
+        <field name="model">academic.subject</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="faculty_id"/>
+                            <field name="subject_type"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="credits"/>
+                            <field name="theory_hours"/>
+                            <field name="practice_hours"/>
+                            <field name="total_hours"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Contenidos Mínimos">
+                            <field name="description"/>
+                        </page>
+                        <page string="Equivalencias">
+                            <field name="equivalence_ids">
+                                <list editable="bottom">
+                                    <field name="equivalent_subject_id"/>
+                                    <field name="program_id"/>
+                                    <field name="is_bidirectional"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_academic_subject_search" model="ir.ui.view">
+        <field name="name">academic.subject.search</field>
+        <field name="model">academic.subject</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="faculty_id"/>
+                <filter string="Obligatorias" name="mandatory" domain="[('subject_type', '=', 'mandatory')]"/>
+                <filter string="Electivas" name="elective" domain="[('subject_type', '=', 'elective')]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Facultad" name="group_faculty" context="{'group_by': 'faculty_id'}"/>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'subject_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_academic_subject" model="ir.actions.act_window">
+        <field name="name">Materias / Unidades Curriculares</field>
+        <field name="res_model">academic.subject</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Equivalencias -->
+    <record id="view_academic_subject_equivalence_list" model="ir.ui.view">
+        <field name="name">academic.subject.equivalence.list</field>
+        <field name="model">academic.subject.equivalence</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="subject_id"/>
+                <field name="equivalent_subject_id"/>
+                <field name="program_id"/>
+                <field name="is_bidirectional"/>
+                <field name="notes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_academic_subject_equivalence" model="ir.actions.act_window">
+        <field name="name">Equivalencias y Convalidaciones</field>
+        <field name="res_model">academic.subject.equivalence</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
+

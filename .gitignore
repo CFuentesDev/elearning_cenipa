@@ -1,0 +1,14 @@
+.env
+*.pyc
+__pycache__/
+*.log
+*.dump
+*.zip
+*.xlsx
+*.har
+.DS_Store
+.vscode/
+.agents/
+pg-data/
+odoo-web-data/
+

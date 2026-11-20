@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Modalidades de Estudio -->
+        <record id="modality_presencial" model="academic.modality">
+            <field name="name">Presencial</field>
+            <field name="code">PRES</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="modality_semipresencial" model="academic.modality">
+            <field name="name">Semipresencial</field>
+            <field name="code">SEMI</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="modality_virtual" model="academic.modality">
+            <field name="name">Virtual / A Distancia</field>
+            <field name="code">VIRT</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <!-- Niveles Académicos -->
+        <record id="level_extension" model="academic.level">
+            <field name="name">Extensión / Curso</field>
+            <field name="code">EXT</field>
+            <field name="sequence">10</field>
+            <field name="default_min_passing_grade">10.0</field>
+        </record>
+        <record id="level_diplomado" model="academic.level">
+            <field name="name">Diplomado</field>
+            <field name="code">DIPL</field>
+            <field name="sequence">20</field>
+            <field name="default_min_passing_grade">10.0</field>
+        </record>
+        <record id="level_pregrado" model="academic.level">
+            <field name="name">Pregrado</field>
+            <field name="code">PREG</field>
+            <field name="sequence">30</field>
+            <field name="default_min_passing_grade">10.0</field>
+        </record>
+        <record id="level_especializacion" model="academic.level">
+            <field name="name">Especialización</field>
+            <field name="code">ESP</field>
+            <field name="sequence">40</field>
+            <field name="default_min_passing_grade">14.0</field>
+        </record>
+        <record id="level_maestria" model="academic.level">
+            <field name="name">Maestría</field>
+            <field name="code">MAES</field>
+            <field name="sequence">50</field>
+            <field name="default_min_passing_grade">14.0</field>
+        </record>
+        <record id="level_doctorado" model="academic.level">
+            <field name="name">Doctorado</field>
+            <field name="code">DOCT</field>
+            <field name="sequence">60</field>
+            <field name="default_min_passing_grade">14.0</field>
+        </record>
+
+        <!-- Escalas de Calificación (0-20) -->
+        <record id="scale_ve_0_20_min10" model="academic.grading.scale">
+            <field name="name">Escala 0–20 (Pregrado / Diplomado — Mín. 10)</field>
+            <field name="code">VE_20_10</field>
+            <field name="min_grade">0.0</field>
+            <field name="max_grade">20.0</field>
+            <field name="passing_grade">10.0</field>
+            <field name="rounding_precision">2</field>
+        </record>
+        <record id="scale_ve_0_20_min14" model="academic.grading.scale">
+            <field name="name">Escala 0–20 (Postgrado — Mín. 14)</field>
+            <field name="code">VE_20_14</field>
+            <field name="min_grade">0.0</field>
+            <field name="max_grade">20.0</field>
+            <field name="passing_grade">14.0</field>
+            <field name="rounding_precision">2</field>
+        </record>
+    </data>
+</odoo>
+

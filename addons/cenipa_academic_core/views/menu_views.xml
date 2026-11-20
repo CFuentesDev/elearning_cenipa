@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_campus_root"
+              name="Campus Universitario"
+              sequence="15"/>
+
+    <menuitem id="menu_campus_catalog"
+              name="Catálogo Académico"
+              parent="menu_campus_root"
+              sequence="10"/>
+
+    <menuitem id="menu_academic_program"
+              name="Programas / Carreras"
+              parent="menu_campus_catalog"
+              action="action_academic_program"
+              sequence="10"/>
+
+    <menuitem id="menu_academic_curriculum"
+              name="Planes de Estudio (Pensum)"
+              parent="menu_campus_catalog"
+              action="action_academic_curriculum"
+              sequence="20"/>
+
+    <menuitem id="menu_academic_subject"
+              name="Materias / Unidades Curriculares"
+              parent="menu_campus_catalog"
+              action="action_academic_subject"
+              sequence="30"/>
+
+    <menuitem id="menu_academic_subject_equivalence"
+              name="Equivalencias"
+              parent="menu_campus_catalog"
+              action="action_academic_subject_equivalence"
+              sequence="40"/>
+
+    <menuitem id="menu_campus_config"
+              name="Estructura Institucional"
+              parent="menu_campus_root"
+              sequence="90"
+              groups="group_campus_control_estudios"/>
+
+    <menuitem id="menu_academic_campus"
+              name="Sedes / Núcleos"
+              parent="menu_campus_config"
+              action="action_academic_campus"
+              sequence="10"/>
+
+    <menuitem id="menu_academic_faculty"
+              name="Facultades / Coordinaciones"
+              parent="menu_campus_config"
+              action="action_academic_faculty"
+              sequence="20"/>
+
+    <menuitem id="menu_academic_modality"
+              name="Modalidades"
+              parent="menu_campus_config"
+              action="action_academic_modality"
+              sequence="30"/>
+
+    <menuitem id="menu_academic_level"
+              name="Niveles Académicos"
+              parent="menu_campus_config"
+              action="action_academic_level"
+              sequence="40"/>
+
+    <menuitem id="menu_academic_grading_scale"
+              name="Escalas de Calificación"
+              parent="menu_campus_config"
+              action="action_academic_grading_scale"
+              sequence="50"/>
+</odoo>
+
