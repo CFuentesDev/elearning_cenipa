@@ -11,3 +11,7 @@
   * Modelos curriculares: `academic.subject`, `academic.subject.equivalence`, `academic.program`, `academic.curriculum`, `academic.curriculum.line`.
   * Servicio puro desacoplado `services/curriculum_validator.py` para detección de ciclos en grafos de prelaciones, validación de tramos y verificación de elegibilidad de materias.
   * Datos semilla venezolanos (modalidades, niveles académicos y escala `0–20`) y suite de pruebas unitarias (`tests/test_curriculum_validator.py`) + pruebas ORM Odoo (`addons/cenipa_academic_core/tests/test_academic_core.py`).
+
+
+## [2026-11-19] Inyección de reglas y skill de verificación en .agents + guardrails automáticos
+* Adaptado .agents/AGENTS.md y reglas SDD/Wiki a Odoo 18 Campus (v18/develop), eliminando reglas ajenas de Flutter y cenipa_actividades; creada .agents/rules/campus-engineering-guardrails.md y skill cenipa-campus-verify; agregado context/engineering_rules.md y tests/test_architecture_guardrails.py.

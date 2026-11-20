@@ -5,6 +5,7 @@ Arquitectura modular de Campus Universitario (SIS + LMS) sobre **Odoo 18**, sepa
 
 ## Mapa de Documentación
 * [Reglas de Negocio Académicas](business_rules.md) — Escalas, UC, prelaciones, períodos, matrícula y egreso.
+* [Reglas de Ingeniería y Calidad](engineering_rules.md) — Capas, límites de tamaño, seguridad, Odoo 18 estricto y guardrails automáticos.
 * [Arquitectura y Roadmap por Fases](architecture.md) — Diagramas ER, capas (`models/` vs `services/` vs `controllers/`) y estado de implementación.
 * [Variables de Entorno de Ejemplo](../.env.example) — Referencia de configuración de contenedores.
 * [Registro de Cambios](log.md) — Historial técnico de la rama `v18/develop`.

@@ -21,3 +21,6 @@
 1. **Capa de Servicios (`services/`):** Las validaciones algorítmicas puras (detección de ciclos en grafos de prelaciones, evaluación de elegibilidad de inscripción, cálculo de índices) se implementan como funciones/clases Python puras desacopladas del ORM para permitir pruebas unitarias rápidas.
 2. **Controladores finos y RBAC explícito:** Prohibido resolver reglas de negocio o escrituras masivas con `.sudo()` en controladores HTTP. Los permisos se gobiernan mediante grupos e `ir.rule` en `security/`.
 3. **Seguridad de entorno:** Sin credenciales en código ni puertos de PostgreSQL expuestos en el host.
+
+---
+Ver también: [Índice Principal](index.md) · [Arquitectura](architecture.md) · [Reglas de Ingeniería](engineering_rules.md)

@@ -42,3 +42,6 @@ flowchart LR
     F1 --> F2 --> F3 --> F4 --> F5 --> F6 --> F7
 ```
 
+---
+Ver también: [Índice Principal](index.md) · [Reglas de Negocio](business_rules.md) · [Reglas de Ingeniería](engineering_rules.md)
+
