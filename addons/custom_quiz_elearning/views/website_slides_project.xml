@@ -31,7 +31,8 @@
 
                 
                 <div class="container py-4">
-                    <t t-set="my_partner" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    <t t-set="my_partners" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    <t t-set="my_partner" t-value="(my_partners.filtered(lambda p: p.project_id) or my_partners)[:1]"/>
                     
                     <t t-if="my_partner and my_partner.project_id and my_partner.project_state == 'pending'">
                         <div class="card shadow-sm border-0">
@@ -157,7 +158,8 @@
 
             <div t-att-class="'tab-pane fade %s' % ('show active' if active_tab == 'project_basic' else '')" id="course_project_basic" role="tabpanel" aria-labelledby="project-basic-tab">
                 <div class="container py-4">
-                    <t t-set="my_partner" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    <t t-set="my_partners" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    <t t-set="my_partner" t-value="(my_partners.filtered(lambda p: p.project_id) or my_partners)[:1]"/>
                     <t t-if="my_partner and my_partner.project_id and my_partner.project_state == 'confirmed'">
                         <t t-set="project" t-value="my_partner.project_id"/>
                         
@@ -169,7 +171,8 @@
             
             <div t-att-class="'tab-pane fade %s' % ('show active' if active_tab == 'project_phases' else '')" id="course_project_phases" role="tabpanel" aria-labelledby="project-phases-tab">
                 <div class="container py-4">
-                    <t t-set="my_partner" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    <t t-set="my_partners" t-value="channel.sudo().channel_partner_ids.filtered(lambda p: p.partner_id == env.user.partner_id)"/>
+                    <t t-set="my_partner" t-value="(my_partners.filtered(lambda p: p.project_id) or my_partners)[:1]"/>
                     <t t-if="my_partner and my_partner.project_id and my_partner.project_state == 'confirmed'">
                         <t t-set="project" t-value="my_partner.project_id"/>
                         <h4 class="mb-3 mt-2 text-secondary border-bottom pb-2">Historial de Fases y Revisiones</h4>
