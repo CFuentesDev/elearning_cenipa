@@ -199,7 +199,7 @@
               parent="menu_gestion_participantes_root" 
               action="action_slide_project" 
               sequence="30"
-              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor"/>
+              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor,custom_quiz_elearning.group_project_viewer"/>
 
     <!-- Acción de Servidor: Recomputar Totales y Campos Calculados -->
     <record id="action_server_recompute_project_totals" model="ir.actions.server">
@@ -210,5 +210,16 @@
         <field name="state">code</field>
         <field name="code">action = model.action_recompute_all_totals()</field>
         <field name="groups_id" eval="[(4, ref('base.group_system')), (4, ref('custom_quiz_elearning.group_gestion_participantes_admin'))]"/>
+    </record>
+
+    <!-- Acción de Servidor: Descargar Proyectos en PDF por Estado (ZIP) -->
+    <record id="action_server_download_projects_zip_by_state" model="ir.actions.server">
+        <field name="name">📦 Descargar Proyectos en PDF por Estado (ZIP)</field>
+        <field name="model_id" ref="model_slide_project"/>
+        <field name="binding_model_id" ref="model_slide_project"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_download_projects_zip_by_state()</field>
+        <field name="groups_id" eval="[(4, ref('base.group_system')), (4, ref('custom_quiz_elearning.group_gestion_participantes_admin')), (4, ref('custom_quiz_elearning.group_gestion_participantes_regional')), (4, ref('custom_quiz_elearning.group_gestion_participantes_tutor')), (4, ref('custom_quiz_elearning.group_project_viewer'))]"/>
     </record>
 </odoo>

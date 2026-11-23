@@ -91,3 +91,6 @@ access_cenipa_exchange_rate_tutor,cenipa.exchange.rate.tutor,model_cenipa_exchan
 access_cenipa_exchange_rate_user,cenipa.exchange.rate.user,model_cenipa_exchange_rate,base.group_user,1,0,0,0
 access_cenipa_exchange_rate_portal,cenipa.exchange.rate.portal,model_cenipa_exchange_rate,base.group_portal,1,0,0,0
 access_cenipa_exchange_rate_public,cenipa.exchange.rate.public,model_cenipa_exchange_rate,base.group_public,1,0,0,0
+access_slide_project_viewer,slide.project.viewer,model_slide_project,custom_quiz_elearning.group_project_viewer,1,0,0,0
+access_slide_project_deliverable_viewer,slide.project.deliverable.viewer,model_slide_project_deliverable,custom_quiz_elearning.group_project_viewer,1,0,0,0
+access_slide_channel_partner_project_viewer,slide.channel.partner.project.viewer,website_slides.model_slide_channel_partner,custom_quiz_elearning.group_project_viewer,1,0,0,0

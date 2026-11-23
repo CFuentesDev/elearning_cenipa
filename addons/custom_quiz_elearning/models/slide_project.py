@@ -1,8 +1,12 @@
 import base64
+import io
 import logging
 import os
-from odoo import api, fields, models, tools
-from odoo.exceptions import ValidationError
+import re
+import zipfile
+from datetime import datetime
+from odoo import api, fields, models, tools, _
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -183,6 +187,51 @@ class SlideProject(models.Model):
         latest_rate = self.env['cenipa.exchange.rate'].get_rate_for_date()
         for rec in self:
             rec.write({'exchange_rate': latest_rate})
+
+    def action_download_projects_zip_by_state(self):
+        """Genera la descarga masiva en ZIP de los proyectos seleccionados en PDF organizados por Estado."""
+        if not self:
+            raise ValidationError(_('Debe seleccionar al menos un proyecto para descargar.'))
+        project_ids = ','.join(str(p.id) for p in self)
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/project/report/pdf/zip?project_ids={project_ids}',
+            'target': 'self',
+        }
+
+    @staticmethod
+    def _sanitize_zip_segment(name, fallback='desconocido'):
+        if not name:
+            return fallback
+        clean = re.sub(r'[\\/*?:"<>|]', '_', str(name).strip())
+        clean = re.sub(r'\s+', ' ', clean).strip('. ')
+        return clean or fallback
+
+    def _build_projects_pdf_zip_by_state(self):
+        """Genera un ZIP en memoria con los PDFs de self organizados en carpetas por Estado."""
+        if not self:
+            raise UserError(_('No hay proyectos disponibles para exportar.'))
+
+        report_action = self.env.ref('custom_quiz_elearning.action_report_slide_project', raise_if_not_found=False)
+        if not report_action:
+            report_action = self.env['ir.actions.report']._get_report_from_name(
+                'custom_quiz_elearning.report_slide_project'
+            )
+        if not report_action:
+            raise UserError(_('No se encontró la acción del reporte oficial de proyecto.'))
+
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
+            for project in self:
+                state_name = project.state_id.name or project.leader_state_id.name or 'Sin Estado'
+                state_folder = self._sanitize_zip_segment(state_name, 'Sin Estado')
+                project_name = self._sanitize_zip_segment(project.name, f'Proyecto_{project.id}')
+                pdf_filename = f'{project_name}_{project.id}.pdf'
+                pdf_content, _unused = report_action._render_qweb_pdf([project.id])
+                zip_file.writestr(f'{state_folder}/{pdf_filename}', pdf_content)
+
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        return zip_buffer.getvalue(), f'Proyectos_por_Estado_{timestamp}.zip'
 
     @api.depends('total_amount_current_year', 'exchange_rate')
     def _compute_total_amount_ves(self):

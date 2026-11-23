@@ -151,12 +151,15 @@ class ProjectFormController(http.Controller):
             err_msg = str(e).strip() if str(e).strip() else 'Revise el formato, la longitud y las opciones de los campos del formulario.'
             raise ValidationError(err_msg) from None
 
-    def _check_project_access(self, project):
+    def _check_project_access(self, project, require_write=False):
         user = request.env.user
         if not user or user._is_public():
             return False, 'Debes iniciar sesión para realizar esta acción'
         
         if user.has_group('base.group_system') or user.has_group('custom_quiz_elearning.group_gestion_participantes_admin'):
+            return True, None
+
+        if not require_write and user.has_group('custom_quiz_elearning.group_project_viewer'):
             return True, None
 
         if project.leader_id and project.leader_id.partner_id and user.partner_id == project.leader_id.partner_id:
@@ -500,7 +503,7 @@ class ProjectFormController(http.Controller):
         if not project.exists():
             return {'success': False, 'error': 'Proyecto no encontrado'}
 
-        has_access, err_msg = self._check_project_access(project)
+        has_access, err_msg = self._check_project_access(project, require_write=True)
         if not has_access:
             return {'success': False, 'error': err_msg}
 
@@ -745,7 +748,7 @@ class ProjectFormController(http.Controller):
         if not project.exists():
             return {'success': False, 'error': 'Proyecto no encontrado'}
             
-        has_access, err_msg = self._check_project_access(project)
+        has_access, err_msg = self._check_project_access(project, require_write=True)
         if not has_access:
             return {'success': False, 'error': err_msg}
 
@@ -971,7 +974,7 @@ class ProjectFormController(http.Controller):
     @http.route('/project/native/submit', type='json', auth='user', website=True)
     def submit_native_data(self, project_id, data):
         project = request.env['slide.project'].sudo().browse(int(project_id))
-        has_access, error = self._check_project_access(project)
+        has_access, error = self._check_project_access(project, require_write=True)
         if not has_access:
             return {'success': False, 'error': error}
         if not project.exists():

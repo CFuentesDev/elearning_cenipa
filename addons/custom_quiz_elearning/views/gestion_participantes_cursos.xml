@@ -162,7 +162,7 @@
 
     <menuitem id="menu_gestion_participantes_root"
               name="Gestión de Participantes"
-              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor"
+              groups="custom_quiz_elearning.group_gestion_participantes_regional,custom_quiz_elearning.group_gestion_participantes_admin,custom_quiz_elearning.group_gestion_participantes_tutor,custom_quiz_elearning.group_project_viewer"
               sequence="50"/>
 
     <menuitem id="menu_gestion_participantes"
