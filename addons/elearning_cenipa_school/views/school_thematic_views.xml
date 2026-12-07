@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_cenipa_school_thematic_line_tree" model="ir.ui.view">
+            <field name="name">cenipa.school.thematic.line.tree</field>
+            <field name="model">cenipa.school.thematic.line</field>
+            <field name="arch" type="xml">
+                <tree string="Líneas Temáticas">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="topic_count"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_cenipa_school_thematic_line_form" model="ir.ui.view">
+            <field name="name">cenipa.school.thematic.line.form</field>
+            <field name="model">cenipa.school.thematic.line</field>
+            <field name="arch" type="xml">
+                <form string="Línea Temática">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="code"/>
+                            </group>
+                            <group>
+                                <field name="topic_count" readonly="1"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <group string="Descripción">
+                            <field name="description" nolabel="1"/>
+                        </group>
+                        <notebook>
+                            <page string="Temas (Visitas Programadas)" name="topics">
+                                <field name="topic_ids">
+                                    <tree editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="description"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cenipa_school_thematic_line" model="ir.actions.act_window">
+            <field name="name">Líneas Temáticas</field>
+            <field name="res_model">cenipa.school.thematic.line</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+    </data>
+</odoo>

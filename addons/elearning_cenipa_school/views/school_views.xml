@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vista Kanban Principal de Escuelas -->
+        <record id="view_cenipa_school_kanban" model="ir.ui.view">
+            <field name="name">cenipa.school.kanban</field>
+            <field name="model">cenipa.school</field>
+            <field name="arch" type="xml">
+                <kanban string="Escuelas" js_class="cenipa_school_kanban">
+                    <field name="name"/>
+                    <field name="rif"/>
+                    <field name="dea_code"/>
+                    <field name="school_level_type"/>
+                    <field name="state_id"/>
+                    <field name="municipality_id"/>
+                    <field name="grade_count"/>
+                    <field name="pending_visit_count"/>
+                    <field name="has_pending_visits"/>
+                    <field name="is_unassigned"/>
+                    <field name="total_students"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_card_manage">
+                                <div class="o_kanban_record_top mb-2">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                        <div class="text-muted small">
+                                            DEA: <field name="dea_code"/> | RIF: <field name="rif"/>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span t-if="record.has_pending_visits.raw_value" class="badge badge-danger">
+                                            <field name="pending_visit_count"/> visitas pend.
+                                        </span>
+                                        <span t-elif="record.grade_count.raw_value &gt; 0" class="badge badge-success">
+                                            Al día
+                                        </span>
+                                        <span t-if="record.is_unassigned.raw_value" class="badge badge-warning ml-1">
+                                            Sin asignar
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_body small">
+                                    <div><strong>Plantel:</strong> <field name="school_level_type"/></div>
+                                    <div><strong>Ubicación:</strong> <field name="state_id"/> / <field name="municipality_id"/></div>
+                                    <div><strong>Grados:</strong> <field name="grade_count"/> | <strong>Alumnos:</strong> <field name="total_students"/></div>
+                                </div>
+                                <div class="o_kanban_record_bottom mt-2">
+                                    <div class="oe_kanban_bottom_left text-muted small">
+                                        <field name="facilitator_ids" widget="many2many_tags"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Vista Lista de Escuelas -->
+        <record id="view_cenipa_school_tree" model="ir.ui.view">
+            <field name="name">cenipa.school.tree</field>
+            <field name="model">cenipa.school</field>
+            <field name="arch" type="xml">
+                <tree string="Escuelas" js_class="cenipa_school_list" decoration-danger="has_pending_visits" decoration-success="not has_pending_visits and grade_count &gt; 0">
+                    <field name="has_pending_visits" invisible="1"/>
+                    <field name="name"/>
+                    <field name="rif"/>
+                    <field name="dea_code"/>
+                    <field name="school_level_type"/>
+                    <field name="state_id"/>
+                    <field name="municipality_id"/>
+                    <field name="school_circuit"/>
+                    <field name="grade_count"/>
+                    <field name="total_students"/>
+                    <field name="pending_visit_count"/>
+                    <field name="facilitator_ids" widget="many2many_tags"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Vista Formulario de Escuela: Ficha arriba + Lista de Grados en Rojo/Verde abajo -->
+        <record id="view_cenipa_school_form" model="ir.ui.view">
+            <field name="name">cenipa.school.form</field>
+            <field name="model">cenipa.school</field>
+            <field name="arch" type="xml">
+                <form string="Ficha de Escuela">
+                    <header>
+                        <button name="action_self_assign" string="Autoasignarme esta Escuela" type="object" class="oe_highlight" attrs="{'invisible': [('can_self_assign', '=', False)]}" icon="fa-user-plus"/>
+                    </header>
+                    <sheet>
+                        <field name="can_self_assign" invisible="1"/>
+                        <field name="is_school_manager" invisible="1"/>
+                        <field name="is_unassigned" invisible="1"/>
+                        <field name="has_pending_visits" invisible="1"/>
+
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" icon="fa-graduation-cap" type="object" name="action_view_grades">
+                                <field name="grade_count" widget="statinfo" string="Grados"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-users" type="object" name="action_view_students">
+                                <field name="total_students" widget="statinfo" string="Alumnos"/>
+                            </button>
+                            <button class="oe_stat_button" icon="fa-calendar-check-o" type="object" name="action_view_pending_visits">
+                                <field name="pending_visit_count" widget="statinfo" string="Visitas Pend."/>
+                            </button>
+                        </div>
+
+                        <div class="oe_title">
+                            <span class="o_form_label">Institución Educativa</span>
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+
+                        <!-- Parte superior: Ficha con todos los datos de la escuela -->
+                        <group>
+                            <group string="Identificación y Plantel">
+                                <field name="rif"/>
+                                <field name="dea_code"/>
+                                <field name="school_circuit"/>
+                                <field name="school_level_type"/>
+                                <field name="partner_id" readonly="1" groups="elearning_cenipa_school.group_school_manager"/>
+                            </group>
+                            <group string="Ubicación y Facilitadores">
+                                <field name="country_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="state_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="municipality_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="parish_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="facilitator_ids" widget="many2many_tags" options="{'no_create': True}" attrs="{'readonly': [('is_school_manager', '=', False)]}"/>
+                            </group>
+                        </group>
+
+                        <!-- Parte inferior: Lista de grados (Rojo: visitas pendientes, Verde: al día) -->
+                        <notebook>
+                            <page string="Grados y Visitas" name="grades">
+                                <field name="grade_ids" context="{'default_school_id': active_id}">
+                                    <tree string="Grados de la Escuela" decoration-danger="has_pending_visits" decoration-success="not has_pending_visits and visit_count &gt; 0">
+                                        <field name="has_pending_visits" invisible="1"/>
+                                        <field name="visit_count" invisible="1"/>
+                                        <field name="name"/>
+                                        <field name="teacher_name"/>
+                                        <field name="boys_count"/>
+                                        <field name="girls_count"/>
+                                        <field name="students_count"/>
+                                        <field name="thematic_line_id"/>
+                                        <field name="next_visit_date"/>
+                                        <field name="pending_visits_count"/>
+                                        <field name="visit_status_label"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vista de Búsqueda -->
+        <record id="view_cenipa_school_search" model="ir.ui.view">
+            <field name="name">cenipa.school.search</field>
+            <field name="model">cenipa.school</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Escuelas">
+                    <field name="name"/>
+                    <field name="rif"/>
+                    <field name="dea_code"/>
+                    <field name="school_circuit"/>
+                    <field name="state_id"/>
+                    <field name="municipality_id"/>
+                    <filter string="Con Visitas Pendientes" name="pending_visits" domain="[('has_pending_visits', '=', True)]"/>
+                    <filter string="Sin Facilitador Asignado" name="unassigned" domain="[('is_unassigned', '=', True)]"/>
+                    <filter string="Mis Escuelas" name="my_schools" domain="[('facilitator_ids', 'in', [uid])]"/>
+                    <group expand="0" string="Agrupar por">
+                        <filter string="Estado" name="group_state" domain="[]" context="{'group_by': 'state_id'}"/>
+                        <filter string="Municipio" name="group_municipality" domain="[]" context="{'group_by': 'municipality_id'}"/>
+                        <filter string="Tipo de Plantel" name="group_level" domain="[]" context="{'group_by': 'school_level_type'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_cenipa_school" model="ir.actions.act_window">
+            <field name="name">Escuelas</field>
+            <field name="res_model">cenipa.school</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="search_view_id" ref="view_cenipa_school_search"/>
+        </record>
+    </data>
+</odoo>

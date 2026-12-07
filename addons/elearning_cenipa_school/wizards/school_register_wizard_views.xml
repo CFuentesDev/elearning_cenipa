@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_cenipa_school_register_wizard_form" model="ir.ui.view">
+            <field name="name">cenipa.school.register.wizard.form</field>
+            <field name="model">cenipa.school.register.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Registrar Escuela">
+                    <group>
+                        <group string="Datos del Plantel">
+                            <field name="name" placeholder="Ej. U.E.N. Simón Bolívar"/>
+                            <field name="rif" placeholder="Ej. J-12345678-9"/>
+                            <field name="dea_code" placeholder="10 caracteres (ej. OD12340101)"/>
+                            <field name="school_circuit" placeholder="Ej. Circuito Escolar 04"/>
+                            <field name="school_level_type"/>
+                        </group>
+                        <group string="Ubicación Geográfica">
+                            <field name="country_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="state_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="municipality_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="parish_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="facilitator_ids" widget="many2many_tags" groups="elearning_cenipa_school.group_school_manager" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button name="action_register_school" string="Registrar Escuela" type="object" class="btn-primary"/>
+                        <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_cenipa_school_register_wizard" model="ir.actions.act_window">
+            <field name="name">Registrar Escuela</field>
+            <field name="res_model">cenipa.school.register.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>
