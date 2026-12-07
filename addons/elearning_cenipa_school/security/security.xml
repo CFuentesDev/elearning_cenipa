@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_cenipa_school" model="ir.module.category">
+            <field name="name">Escuelas CENIPA</field>
+            <field name="description">Niveles de acceso independientes para gestión de escuelas, grados y visitas.</field>
+            <field name="sequence">55</field>
+        </record>
+
+        <record id="group_school_facilitator" model="res.groups">
+            <field name="name">Usuario Facilitador/Docente</field>
+            <field name="category_id" ref="module_category_cenipa_school"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Puede ver sus escuelas asignadas y las escuelas sin asignar de su estado, autoasignarse, crear grados, editar alumnos y confirmar visitas.</field>
+        </record>
+
+        <record id="group_school_manager" model="res.groups">
+            <field name="name">Usuario Administrador</field>
+            <field name="category_id" ref="module_category_cenipa_school"/>
+            <field name="implied_ids" eval="[(4, ref('group_school_facilitator'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">Puede visualizar todo, asignar facilitadores a escuelas y configurar catálogos de grados y líneas temáticas.</field>
+        </record>
+
+        <!-- Reglas de registro para Escuelas -->
+        <record id="rule_cenipa_school_facilitator" model="ir.rule">
+            <field name="name">Escuelas: Facilitador ve asignadas y sin asignar de su estado</field>
+            <field name="model_id" ref="model_cenipa_school"/>
+            <field name="groups" eval="[(4, ref('group_school_facilitator'))]"/>
+            <field name="domain_force">['|', ('facilitator_ids', 'in', [user.id]), '&amp;', ('is_unassigned', '=', True), ('state_id', 'in', (user.custom_state_id | user.secondary_state_ids).ids)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_cenipa_school_manager" model="ir.rule">
+            <field name="name">Escuelas: Administrador ve todo</field>
+            <field name="model_id" ref="model_cenipa_school"/>
+            <field name="groups" eval="[(4, ref('group_school_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Reglas de registro para Grados -->
+        <record id="rule_cenipa_school_grade_facilitator" model="ir.rule">
+            <field name="name">Grados: Facilitador solo en escuelas asignadas</field>
+            <field name="model_id" ref="model_cenipa_school_grade"/>
+            <field name="groups" eval="[(4, ref('group_school_facilitator'))]"/>
+            <field name="domain_force">[('school_id.facilitator_ids', 'in', [user.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_cenipa_school_grade_manager" model="ir.rule">
+            <field name="name">Grados: Administrador ve todo</field>
+            <field name="model_id" ref="model_cenipa_school_grade"/>
+            <field name="groups" eval="[(4, ref('group_school_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Reglas de registro para Alumnos -->
+        <record id="rule_cenipa_school_student_facilitator" model="ir.rule">
+            <field name="name">Alumnos: Facilitador solo en escuelas asignadas</field>
+            <field name="model_id" ref="model_cenipa_school_student"/>
+            <field name="groups" eval="[(4, ref('group_school_facilitator'))]"/>
+            <field name="domain_force">[('grade_id.school_id.facilitator_ids', 'in', [user.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="rule_cenipa_school_student_manager" model="ir.rule">
+            <field name="name">Alumnos: Administrador ve todo</field>
+            <field name="model_id" ref="model_cenipa_school_student"/>
+            <field name="groups" eval="[(4, ref('group_school_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- Reglas de registro para Visitas y Evidencias -->
+        <record id="rule_cenipa_school_visit_facilitator" model="ir.rule">
+            <field name="name">Visitas: Facilitador solo en escuelas asignadas</field>
+            <field name="model_id" ref="model_cenipa_school_visit"/>
+            <field name="groups" eval="[(4, ref('group_school_facilitator'))]"/>
+            <field name="domain_force">[('school_id.facilitator_ids', 'in', [user.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_cenipa_school_visit_manager" model="ir.rule">
+            <field name="name">Visitas: Administrador ve todo</field>
+            <field name="model_id" ref="model_cenipa_school_visit"/>
+            <field name="groups" eval="[(4, ref('group_school_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="rule_cenipa_school_visit_evidence_facilitator" model="ir.rule">
+            <field name="name">Evidencias: Facilitador solo en escuelas asignadas</field>
+            <field name="model_id" ref="model_cenipa_school_visit_evidence"/>
+            <field name="groups" eval="[(4, ref('group_school_facilitator'))]"/>
+            <field name="domain_force">[('visit_id.school_id.facilitator_ids', 'in', [user.id])]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="rule_cenipa_school_visit_evidence_manager" model="ir.rule">
+            <field name="name">Evidencias: Administrador ve todo</field>
+            <field name="model_id" ref="model_cenipa_school_visit_evidence"/>
+            <field name="groups" eval="[(4, ref('group_school_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+    </data>
+</odoo>

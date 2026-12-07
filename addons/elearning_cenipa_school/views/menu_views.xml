@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="menu_cenipa_school_root"
+                  name="Escuelas CENIPA"
+                  sequence="60"
+                  groups="elearning_cenipa_school.group_school_facilitator"/>
+
+        <menuitem id="menu_cenipa_school_list"
+                  name="Escuelas"
+                  parent="menu_cenipa_school_root"
+                  action="action_cenipa_school"
+                  sequence="10"/>
+
+        <menuitem id="menu_cenipa_school_register"
+                  name="Registrar Escuela"
+                  parent="menu_cenipa_school_root"
+                  action="action_cenipa_school_register_wizard"
+                  sequence="15"/>
+
+        <menuitem id="menu_cenipa_school_visits"
+                  name="Visitas Pendientes"
+                  parent="menu_cenipa_school_root"
+                  action="action_cenipa_school_visits_pending"
+                  sequence="20"/>
+
+        <menuitem id="menu_cenipa_school_config"
+                  name="Configuración"
+                  parent="menu_cenipa_school_root"
+                  sequence="90"
+                  groups="elearning_cenipa_school.group_school_manager"/>
+
+        <menuitem id="menu_cenipa_school_thematic_lines"
+                  name="Líneas Temáticas"
+                  parent="menu_cenipa_school_config"
+                  action="action_cenipa_school_thematic_line"
+                  sequence="10"/>
+
+        <menuitem id="menu_cenipa_school_grade_catalog"
+                  name="Catálogo de Grados"
+                  parent="menu_cenipa_school_config"
+                  action="action_cenipa_school_grade_catalog"
+                  sequence="20"/>
+    </data>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="CenipaSchool.KanbanButtons">
+        <div>
+            <button type="button" class="btn btn-primary o_cenipa_register_school_btn">
+                <i class="fa fa-plus mr-1"/> Registrar Escuela
+            </button>
+        </div>
+    </t>
+    <t t-name="CenipaSchool.ListButtons">
+        <div class="o_list_buttons d-flex" role="toolbar" aria-label="Main actions">
+            <button type="button" class="btn btn-primary o_cenipa_register_school_btn">
+                <i class="fa fa-plus mr-1"/> Registrar Escuela
+            </button>
+        </div>
+    </t>
+</templates>
