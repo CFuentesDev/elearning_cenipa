@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api, _
+from odoo import models, fields, api, exceptions, _
 
 
 class SlideGradeActaLine(models.Model):
@@ -37,7 +37,7 @@ class SlideGradeActaLine(models.Model):
     )
     grade_num = fields.Float(
         string="Nota Definitiva (en números)",
-        digits=(4, 2),
+        digits=(4, 0),
         default=0.0,
     )
     grade_words = fields.Char(
@@ -50,14 +50,48 @@ class SlideGradeActaLine(models.Model):
         ('withdrawn', 'Retirado'),
     ], string="Condición", default='approved', required=True)
 
+    @api.constrains('grade_num')
+    def _check_grade_range(self):
+        """Valida que la calificación esté en la escala reglamentaria (0 a 20 puntos)."""
+        for line in self:
+            if line.grade_num < 0.0 or line.grade_num > 20.0:
+                raise exceptions.ValidationError(
+                    _("La calificación debe estar comprendida entre 0 y 20 puntos (valor recibido: %s).") % line.grade_num
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        acta_model = self.env['slide.grade.acta']
+        for vals in vals_list:
+            if 'grade_num' in vals and vals['grade_num'] is not None:
+                rounded = acta_model._round_grade(vals['grade_num'])
+                vals['grade_num'] = float(rounded)
+                if not vals.get('grade_words'):
+                    status = vals.get('status', 'approved')
+                    vals['grade_words'] = '' if (status in ('attendance_loss', 'withdrawn') and rounded == 0) else acta_model._convert_grade_to_words(rounded)
+        return super(SlideGradeActaLine, self).create(vals_list)
+
+    def write(self, vals):
+        if 'grade_num' in vals and vals['grade_num'] is not None:
+            rounded = self.env['slide.grade.acta']._round_grade(vals['grade_num'])
+            vals['grade_num'] = float(rounded)
+            if 'grade_words' not in vals:
+                vals['grade_words'] = self.env['slide.grade.acta']._convert_grade_to_words(rounded)
+        return super(SlideGradeActaLine, self).write(vals)
+
     @api.onchange('grade_num')
     def _onchange_grade_num(self):
+        acta_model = self.env['slide.grade.acta']
         for line in self:
+            rounded = acta_model._round_grade(line.grade_num)
+            line.grade_num = float(rounded)
             min_grade = line.acta_id.min_passing_grade or 10.0
-            if line.acta_id:
-                line.grade_words = line.acta_id._convert_grade_to_words(line.grade_num)
+            if line.status in ('attendance_loss', 'withdrawn') and rounded == 0:
+                line.grade_words = ''
+            else:
+                line.grade_words = acta_model._convert_grade_to_words(rounded)
             if line.status not in ('attendance_loss', 'withdrawn'):
-                line.status = 'approved' if line.grade_num >= min_grade else 'failed'
+                line.status = 'approved' if rounded >= min_grade else 'failed'
 
     @api.onchange('partner_id')
     def _onchange_partner_id(self):

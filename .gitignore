@@ -17,3 +17,10 @@ respaldos/
 addons/scratch/
 config/nginx/tls/
 graficos_estados/*
+
+# Entorno local de pruebas Docker
+docker-compose.local.yaml
+config/odoo.local.conf
+scripts/seed_local_demo.py
+local-pg-data/
+local-odoo-data/
