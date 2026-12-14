@@ -189,7 +189,9 @@ class CenipaSchoolGrade(models.Model):
                     _('No se puede cambiar la línea temática del grado "%s" porque ya tiene visitas confirmadas.')
                     % grade.name
                 )
-            grade.visit_ids.filtered(lambda v: v.state == 'pending').unlink()
+            # Eleva sudo() porque el facilitador no tiene permiso de borrado directo en visitas,
+            # pero ya se validó arriba que no existan visitas confirmadas.
+            grade.visit_ids.filtered(lambda v: v.state == 'pending').sudo().unlink()
             topics = grade.thematic_line_id.topic_ids.sorted(key=lambda t: (t.sequence, t.id))
             if not topics:
                 raise ValidationError(
