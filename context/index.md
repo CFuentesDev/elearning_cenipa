@@ -16,6 +16,7 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 ## Módulos del Sistema
 - [Custom Quiz E-Learning](file:///home/cfuentesdev/Documents/cenipa/addons/custom_quiz_elearning)
 - [Auto Certification](file:///home/cfuentesdev/Documents/cenipa/addons/auto_certification)
+- [Gestión Escolar CENIPA (`elearning_cenipa_school`)](file:///home/cfuentesdev/Documentos/cenipa/addons/elearning_cenipa_school)
 
 - **[Especificación Técnica: Plantilla Oficial y Formato Base de Proyectos](project_template_specification.md):**
   Detalle integral de la estructura base (`slide.project`), las 5 fases dinámicas de la Plantilla Oficial, tablas compuestas, sumatorias automáticas y flujo de entregables/evaluación.
@@ -59,3 +60,5 @@ Documentación técnica centralizada del sistema Odoo CENIPA (E-learning, Proyec
 * [Módulo Odoo: web_drivers](diataxis/modules/module_web_drivers.md): Árbol jerárquico de modelos y controladores.
 
 * [Módulo Odoo: elearning_grade_acta](diataxis/modules/module_elearning_grade_acta.md): Árbol jerárquico de modelos y controladores.
+
+* **Módulo Odoo: `elearning_cenipa_school` (`addons/elearning_cenipa_school`):** Gestión escolar CENIPA (escuelas con `res.partner` `type='school'`, grados/secciones, matrícula por género, líneas temáticas y visitas secuenciales con evidencia fotográfica).

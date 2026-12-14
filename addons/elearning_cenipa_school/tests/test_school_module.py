@@ -242,3 +242,39 @@ class TestCenipaSchoolModule(TransactionCase):
         self.assertFalse(grade_a.has_pending_visits)
         self.assertFalse(school.has_pending_visits)
         self.assertEqual(len(grade_a.visit_ids.mapped('evidence_ids')), 4)
+
+    def test_04_facilitator_can_change_thematic_line_with_pending_visits(self):
+        """Un facilitador puede cambiar la línea temática si aún no hay visitas confirmadas."""
+        school = self.env['cenipa.school'].with_user(self.manager).create({
+            'name': 'Escuela Cambio Línea',
+            'rif': 'J-55555555-5',
+            'dea_code': 'DEA0000005',
+            'school_circuit': 'C-5',
+            'school_level_type': 'primary',
+            'country_id': self.ve.id,
+            'state_id': self.state_a.id,
+            'municipality_id': self.mun_a.id,
+            'parish_id': self.par_a.id,
+            'facilitator_ids': [(6, 0, [self.fac_a.id])],
+        })
+        other_line = self.env['cenipa.school.thematic.line'].sudo().create({
+            'name': 'Pesca Responsable',
+            'code': 'PES-02',
+            'topic_ids': [
+                (0, 0, {'sequence': 10, 'name': 'Tema A: Artes de Pesca'}),
+                (0, 0, {'sequence': 20, 'name': 'Tema B: Veda y Conservación'}),
+            ],
+        })
+        grade_1ro = self.env.ref('elearning_cenipa_school.grade_catalog_primary_1')
+        grade = self.env['cenipa.school.grade'].with_user(self.fac_a).create({
+            'school_id': school.id,
+            'grade_catalog_id': grade_1ro.id,
+            'section': 'A',
+            'teacher_name': 'Prof. Carlos',
+            'thematic_line_id': self.thematic_line.id,
+        })
+        self.assertEqual(len(grade.visit_ids), 4)
+
+        grade.write({'thematic_line_id': other_line.id})
+        self.assertEqual(len(grade.visit_ids), 2)
+        self.assertEqual(grade.visit_ids.mapped('name'), ['Tema A: Artes de Pesca', 'Tema B: Veda y Conservación'])
