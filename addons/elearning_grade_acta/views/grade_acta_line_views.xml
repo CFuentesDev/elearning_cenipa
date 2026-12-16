@@ -12,6 +12,7 @@
                     <field name="first_name"/>
                     <field name="grade_num"/>
                     <field name="grade_words"/>
+                    <field name="state_id" optional="show"/>
                     <field name="status" widget="badge" decoration-success="status == 'approved'" decoration-danger="status == 'failed'" decoration-warning="status == 'attendance_loss'" decoration-muted="status == 'withdrawn'"/>
                 </tree>
             </field>
@@ -25,11 +26,13 @@
                     <field name="ci"/>
                     <field name="last_name"/>
                     <field name="first_name"/>
+                    <field name="state_id"/>
                     <field name="acta_id"/>
                     <filter string="Aprobados" name="approved" domain="[('status', '=', 'approved')]"/>
                     <filter string="Reprobados" name="failed" domain="[('status', '=', 'failed')]"/>
                     <group expand="0" string="Agrupar por">
                         <filter string="Acta" name="group_acta" domain="[]" context="{'group_by': 'acta_id'}"/>
+                        <filter string="Estado" name="group_state_id" domain="[]" context="{'group_by': 'state_id'}"/>
                         <filter string="Condición" name="group_status" domain="[]" context="{'group_by': 'status'}"/>
                     </group>
                 </search>

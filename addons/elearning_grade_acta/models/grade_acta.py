@@ -133,7 +133,7 @@ class SlideGradeActa(models.Model):
     )
     hours = fields.Float(
         string="Nº de Horas",
-        default=32.0,
+        default=16.0,
     )
     cohort = fields.Char(
         string="Cohorte",
@@ -150,7 +150,7 @@ class SlideGradeActa(models.Model):
     ], string="Tipo de Unidad Curricular", default='mandatory')
     credits = fields.Float(
         string="Unidades Crédito",
-        default=2.0,
+        default=0.0,
     )
     min_passing_grade = fields.Float(
         string="Nota Mínima Aprobatoria",
@@ -404,6 +404,33 @@ class SlideGradeActa(models.Model):
         return ci, last_name, first_name
 
     @api.model
+    def _format_ci_dots(self, ci):
+        """Formatea la cédula sin prefijo (ej. V-) y con separador de miles por punto (ej. 31.191.353)."""
+        if not ci:
+            return ''
+        text = str(ci).strip()
+        # Quitar prefijos comunes de nacionalidad/documento (V-, E-, J-, P-, etc.)
+        no_prefix = re.sub(r'^[VEJPvejp][-\s]*', '', text)
+        clean_digits = re.sub(r'[\s.]', '', no_prefix)
+        if clean_digits.isdigit():
+            return f"{int(clean_digits):,}".replace(',', '.')
+        return no_prefix or text
+
+    @api.model
+    def _get_partner_state(self, partner):
+        """Obtiene el estado (res.country.state) del participante desde web_drivers o campos estándar."""
+        if not partner:
+            return self.env['res.country.state']
+        if hasattr(partner, 'user_state_id') and partner.user_state_id:
+            return partner.user_state_id
+        if partner.state_id:
+            return partner.state_id
+        for u in partner.user_ids:
+            if hasattr(u, 'custom_state_id') and u.custom_state_id:
+                return u.custom_state_id
+        return self.env['res.country.state']
+
+    @api.model
     def _normalize_ci_key(self, ci):
         """Normaliza la cédula para deduplicar registros equivalentes (ej. 'V-30203222' y '30203222')."""
         if not ci:
@@ -542,13 +569,15 @@ class SlideGradeActa(models.Model):
             grade = self._round_grade(item['grade'])
             words = self._convert_grade_to_words(grade)
             status = 'approved' if grade >= min_grade else 'failed'
+            state_rec = self._get_partner_state(p)
 
             lines_data.append((0, 0, {
                 'sequence': seq,
                 'partner_id': p.id,
-                'ci': item['ci'],
-                'last_name': item['last_name'] or '-',
-                'first_name': item['first_name'] or '-',
+                'state_id': state_rec.id if state_rec else False,
+                'ci': self._format_ci_dots(item['ci']),
+                'last_name': (item['last_name'] or '-').strip().upper(),
+                'first_name': (item['first_name'] or '-').strip().upper(),
                 'grade_num': float(grade),
                 'grade_words': words,
                 'status': status,
@@ -594,20 +623,22 @@ class SlideGradeActa(models.Model):
             _logger.warning("No se pudo procesar imagen para el acta Excel: %s", exc)
             return None, 0, 0
 
-    # --- Generación y Exportación de Excel (.xlsx) ---
-    def action_export_xls(self):
-        """Genera el archivo Excel (.xlsx) fiel a la plantilla institucional UBV con logos e imágenes compatibles."""
-        self.ensure_one()
-        if not xlsxwriter:
-            raise exceptions.UserError(_("La librería 'xlsxwriter' no está instalada en el servidor."))
+    @api.model
+    def _sanitize_sheet_name(self, name, used_names):
+        """Sanitiza y recorta el nombre de la pestaña Excel (máx. 31 caracteres, sin caracteres prohibidos)."""
+        clean = re.sub(r'[:\\/?*\[\]]', ' ', (name or 'Hoja')).strip()
+        clean = re.sub(r'\s+', ' ', clean) or 'Hoja'
+        candidate = clean[:31]
+        idx = 2
+        while candidate.lower() in used_names:
+            suffix = f" ({idx})"
+            candidate = f"{clean[:31 - len(suffix)]}{suffix}"
+            idx += 1
+        used_names.add(candidate.lower())
+        return candidate
 
-        def _clean_text(val):
-            return (val or '').replace('\xa0', ' ').strip()
-
-        fp = io.BytesIO()
-        wb = xlsxwriter.Workbook(fp, {'in_memory': True})
-        ws = wb.add_worksheet('Hoja2')
-
+    def _write_acta_worksheet(self, ws, lines, formats, logo_png_data, cintillo_png_data, clean_text):
+        """Escribe una hoja completa del acta UBV con los estudiantes indicados."""
         # Configuración de impresión fiel al formato UBV (Carta, vertical, ajustar al ancho)
         ws.set_paper(1)  # US Letter (Carta)
         ws.set_portrait()
@@ -618,82 +649,6 @@ class SlideGradeActa(models.Model):
         for idx, width in enumerate(col_widths):
             ws.set_column(idx, idx, width)
 
-        # Estilos (Fuentes, bordes y alineaciones)
-        font_cg = 'Century Gothic'
-        font_th = 'Tahoma'
-        font_cal = 'Calibri'
-
-        fmt_univ = wb.add_format({
-            'font_name': font_cg, 'font_size': 14, 'bold': True,
-            'align': 'center', 'valign': 'vcenter',
-            'top': 1, 'left': 1, 'right': 1,
-        })
-        fmt_dir = wb.add_format({
-            'font_name': font_cg, 'font_size': 11, 'bold': False,
-            'align': 'center', 'valign': 'vcenter',
-            'left': 1, 'right': 1,
-        })
-        fmt_title = wb.add_format({
-            'font_name': font_cg, 'font_size': 16, 'bold': True,
-            'align': 'center', 'valign': 'vcenter',
-            'left': 1, 'right': 1, 'bottom': 1,
-        })
-        fmt_meta = wb.add_format({
-            'font_name': font_cg, 'font_size': 12, 'bold': True,
-            'align': 'left', 'valign': 'vcenter', 'text_wrap': True,
-            'border': 1,
-        })
-        fmt_logo_box = wb.add_format({
-            'border': 1, 'align': 'center', 'valign': 'vcenter',
-        })
-        fmt_blank = wb.add_format({})
-
-        fmt_th = wb.add_format({
-            'font_name': font_th, 'font_size': 11, 'bold': True,
-            'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
-            'bg_color': '#DCE6F1',
-            'left': 1, 'right': 1, 'top': 2, 'bottom': 1,
-        })
-        fmt_td_center = wb.add_format({
-            'font_name': font_th, 'font_size': 11, 'bold': False,
-            'align': 'center', 'valign': 'vcenter',
-            'border': 1,
-        })
-        fmt_td_int = wb.add_format({
-            'font_name': font_th, 'font_size': 11, 'bold': False,
-            'align': 'center', 'valign': 'vcenter',
-            'num_format': '0',
-            'border': 1,
-        })
-        fmt_td_left = wb.add_format({
-            'font_name': font_th, 'font_size': 11, 'bold': False,
-            'align': 'left', 'valign': 'vcenter',
-            'border': 1,
-        })
-        fmt_summary_label = wb.add_format({
-            'font_name': font_cg, 'font_size': 11, 'bold': True,
-            'align': 'left', 'valign': 'vcenter',
-            'border': 1,
-        })
-        fmt_summary_val = wb.add_format({
-            'font_name': font_cal, 'font_size': 12, 'bold': False,
-            'align': 'center', 'valign': 'vcenter',
-            'num_format': '0',
-            'border': 1,
-        })
-        fmt_sign_bold = wb.add_format({
-            'font_name': font_cg, 'font_size': 11, 'bold': True,
-            'align': 'center', 'valign': 'vcenter',
-        })
-        fmt_sign_norm = wb.add_format({
-            'font_name': font_cg, 'font_size': 10, 'bold': False,
-            'align': 'center', 'valign': 'vcenter',
-        })
-        fmt_legal = wb.add_format({
-            'font_name': font_cg, 'font_size': 9, 'bold': True,
-            'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
-        })
-
         # Alturas de filas del encabezado (en puntos)
         header_row_heights = {
             0: 18.0, 1: 18.6, 2: 18.6, 3: 19.15, 4: 20.45, 5: 24.0,
@@ -703,60 +658,45 @@ class SlideGradeActa(models.Model):
             ws.set_row(r_idx, h_val)
 
         # Área combinada para logo institucional (A1:B10) y separador (A11:F11)
-        ws.merge_range(0, 0, 9, 1, '', fmt_logo_box)
-        ws.merge_range(10, 0, 10, 5, '', fmt_blank)
+        ws.merge_range(0, 0, 9, 1, '', formats['logo_box'])
+        ws.merge_range(10, 0, 10, 5, '', formats['blank'])
 
-        # Logo superior izquierdo dinámico (desde header_logo o fallback estático)
-        img_dir = os.path.join(os.path.dirname(__file__), '..', 'static', 'src', 'img')
-        raw_logo = None
-        if self.header_logo:
-            raw_logo = base64.b64decode(self.header_logo)
-        else:
-            for fname in ('logo_ubv.jpg', 'logo_ubv.png', 'logo_ubv.bmp'):
-                fpath = os.path.join(img_dir, fname)
-                if os.path.exists(fpath):
-                    with open(fpath, 'rb') as f:
-                        raw_logo = f.read()
-                    break
-
-        if raw_logo:
-            logo_buf, logo_w, logo_h = self._prepare_excel_png_bytes(raw_logo, 175, 175)
-            if logo_buf:
-                # Centrar dentro de A1:B10 (~208 px ancho x ~282 px alto)
-                x_off = max(8, (208 - logo_w) // 2)
-                y_off = max(8, (282 - logo_h) // 2)
-                ws.insert_image(0, 0, 'logo_institucional.png', {
-                    'image_data': logo_buf,
-                    'x_offset': x_off,
-                    'y_offset': y_off,
-                    'object_position': 1,
-                })
+        if logo_png_data:
+            logo_bytes, logo_w, logo_h = logo_png_data
+            x_off = max(8, (208 - logo_w) // 2)
+            y_off = max(8, (282 - logo_h) // 2)
+            ws.insert_image(0, 0, 'logo_institucional.png', {
+                'image_data': io.BytesIO(logo_bytes),
+                'x_offset': x_off,
+                'y_offset': y_off,
+                'object_position': 1,
+            })
 
         # 1. ENCABEZADO INSTITUCIONAL (Filas 0 a 5)
-        ws.merge_range(0, 2, 0, 5, _clean_text(self.institution), fmt_univ)
-        ws.merge_range(1, 2, 1, 5, _clean_text(self.general_direction), fmt_dir)
-        ws.merge_range(2, 2, 2, 5, _clean_text(self.national_coordination), fmt_dir)
-        ws.merge_range(3, 2, 3, 5, _clean_text(self.regional_coordination), fmt_dir)
-        ws.merge_range(4, 2, 4, 5, _clean_text(self.program_name), fmt_dir)
-        ws.merge_range(5, 2, 5, 5, 'ACTA DE CALIFICACIONES', fmt_title)
+        ws.merge_range(0, 2, 0, 5, clean_text(self.institution), formats['univ'])
+        ws.merge_range(1, 2, 1, 5, clean_text(self.general_direction), formats['dir'])
+        ws.merge_range(2, 2, 2, 5, clean_text(self.national_coordination), formats['dir'])
+        ws.merge_range(3, 2, 3, 5, clean_text(self.regional_coordination), formats['dir'])
+        ws.merge_range(4, 2, 4, 5, clean_text(self.program_name), formats['dir'])
+        ws.merge_range(5, 2, 5, 5, 'ACTA DE CALIFICACIONES', formats['title'])
 
         # 2. METADATOS DEL CURSO Y PROFESOR (Filas 6 a 9)
-        prof_text = f"PROFESOR (A): {_clean_text(self.teacher_name or self.teacher_id.name)}"
-        prof_ci_text = f"C.I.: {_clean_text(self.teacher_vat)}"
-        ws.merge_range(6, 2, 6, 3, prof_text, fmt_meta)
-        ws.merge_range(6, 4, 6, 5, prof_ci_text, fmt_meta)
+        prof_text = f"PROFESOR (A): {clean_text(self.teacher_name or self.teacher_id.name)}"
+        prof_ci_text = f"C.I.: {clean_text(self.teacher_vat)}"
+        ws.merge_range(6, 2, 6, 3, prof_text, formats['meta'])
+        ws.merge_range(6, 4, 6, 5, prof_ci_text, formats['meta'])
 
-        uc_text = f"UNIDAD CURRICULAR: {_clean_text(self.slide_id.name)}"
-        ws.merge_range(7, 2, 7, 5, uc_text, fmt_meta)
+        uc_text = f"UNIDAD CURRICULAR: {clean_text(self.slide_id.name)}"
+        ws.merge_range(7, 2, 7, 5, uc_text, formats['meta'])
 
-        tramo_text = f"TRAMO: {_clean_text(self.term)}"
+        tramo_text = f"TRAMO: {clean_text(self.term)}"
         horas_text = f"No. de Horas: {int(self.hours) if self.hours.is_integer() else self.hours}"
-        cohorte_text = f"COHORTE: {_clean_text(self.cohort)}"
-        sede_text = f"Sede:  {_clean_text(self.venue)}"
-        ws.write(8, 2, tramo_text, fmt_meta)
-        ws.write(8, 3, horas_text, fmt_meta)
-        ws.write(8, 4, cohorte_text, fmt_meta)
-        ws.write(8, 5, sede_text, fmt_meta)
+        cohorte_text = f"COHORTE: {clean_text(self.cohort)}"
+        sede_text = f"Sede:  {clean_text(self.venue)}"
+        ws.write(8, 2, tramo_text, formats['meta'])
+        ws.write(8, 3, horas_text, formats['meta'])
+        ws.write(8, 4, cohorte_text, formats['meta'])
+        ws.write(8, 5, sede_text, formats['meta'])
 
         # Tipo de Unidad Curricular
         tipo_label = "Obligatoria____ Espec. ___ Abierta F.____"
@@ -768,8 +708,8 @@ class SlideGradeActa(models.Model):
             tipo_label = "Obligatoria____ Espec. ___ Abierta F._X__"
         tipo_uc_text = f"TIPO DE UNIDAD CURRICULAR:  {tipo_label}"
         uc_creditos_text = f"Unidades Crédito: {int(self.credits) if self.credits.is_integer() else self.credits}"
-        ws.merge_range(9, 2, 9, 4, tipo_uc_text, fmt_meta)
-        ws.write(9, 5, uc_creditos_text, fmt_meta)
+        ws.merge_range(9, 2, 9, 4, tipo_uc_text, formats['meta'])
+        ws.write(9, 5, uc_creditos_text, formats['meta'])
 
         # 3. CABECERA DE TABLA DE ESTUDIANTES (Fila 11)
         headers = [
@@ -782,11 +722,10 @@ class SlideGradeActa(models.Model):
         ]
         ws.set_row(11, 28.0)
         for col_idx, h_text in enumerate(headers):
-            ws.write(11, col_idx, h_text, fmt_th)
+            ws.write(11, col_idx, h_text, formats['th'])
 
         # 4. CUERPO DE LA TABLA (A partir de la Fila 12)
         current_row = 12
-        lines = self.line_ids.sorted(key=lambda l: (l.sequence, l.id))
         total_slots = max(len(lines), 19)
 
         for i in range(total_slots):
@@ -795,95 +734,239 @@ class SlideGradeActa(models.Model):
 
             if i < len(lines):
                 line = lines[i]
-                ws.write(r, 0, int(line.sequence or (i + 1)), fmt_td_int)
-                ws.write(r, 1, line.ci or '', fmt_td_center)
-                ws.write(r, 2, line.last_name or '', fmt_td_left)
-                ws.write(r, 3, line.first_name or '', fmt_td_left)
+                ws.write(r, 0, int(i + 1), formats['td_int'])
+                ws.write(r, 1, self._format_ci_dots(line.ci), formats['td_center'])
+                ws.write(r, 2, clean_text(line.last_name).upper(), formats['td_left'])
+                ws.write(r, 3, clean_text(line.first_name).upper(), formats['td_left'])
 
                 rounded_grade = self._round_grade(line.grade_num)
                 if line.status in ('attendance_loss', 'withdrawn') and rounded_grade == 0:
-                    ws.write(r, 4, '', fmt_td_center)
-                    ws.write(r, 5, '', fmt_td_center)
+                    ws.write(r, 4, '', formats['td_center'])
+                    ws.write(r, 5, '', formats['td_center'])
                 else:
-                    ws.write(r, 4, int(rounded_grade), fmt_td_int)
+                    ws.write(r, 4, int(rounded_grade), formats['td_int'])
                     words_display = self._convert_grade_to_words(rounded_grade)
-                    ws.write(r, 5, words_display, fmt_td_center)
+                    ws.write(r, 5, words_display, formats['td_center'])
             else:
-                ws.write(r, 0, int(i + 1), fmt_td_int)
-                ws.write(r, 1, '', fmt_td_center)
-                ws.write(r, 2, '', fmt_td_left)
-                ws.write(r, 3, '', fmt_td_left)
-                ws.write(r, 4, '', fmt_td_center)
-                ws.write(r, 5, '', fmt_td_center)
+                ws.write(r, 0, int(i + 1), formats['td_int'])
+                ws.write(r, 1, '', formats['td_center'])
+                ws.write(r, 2, '', formats['td_left'])
+                ws.write(r, 3, '', formats['td_left'])
+                ws.write(r, 4, '', formats['td_center'])
+                ws.write(r, 5, '', formats['td_center'])
 
         current_row += total_slots
 
-        # 5. RESUMEN OFICIAL
+        # 5. RESUMEN OFICIAL (calculado para los estudiantes de esta pestaña)
+        sheet_approved = sum(1 for l in lines if l.status == 'approved')
+        sheet_failed = sum(1 for l in lines if l.status == 'failed')
+        sheet_attendance_loss = sum(1 for l in lines if l.status == 'attendance_loss')
+        sheet_withdrawn = sum(1 for l in lines if l.status == 'withdrawn')
+
         current_row += 1
         summary_items = [
-            ('Nº DE ESTUDIANTES APROBADOS', int(self.count_approved)),
-            ('Nº DE ESTUDIANTES REPROBADOS', int(self.count_failed)),
-            ('Nº DE ESTUDIANTES CON U.C. PERDIDAS POR INASISTENCIAS', int(self.count_attendance_loss)),
-            ('Nº de Estudiantes Retirados', int(self.count_withdrawn) if self.count_withdrawn else ' '),
+            ('Nº DE ESTUDIANTES APROBADOS', int(sheet_approved)),
+            ('Nº DE ESTUDIANTES REPROBADOS', int(sheet_failed)),
+            ('Nº DE ESTUDIANTES CON U.C. PERDIDAS POR INASISTENCIAS', int(sheet_attendance_loss)),
+            ('Nº de Estudiantes Retirados', int(sheet_withdrawn) if sheet_withdrawn else ' '),
         ]
         for label, val in summary_items:
             ws.set_row(current_row, 20.0)
-            ws.merge_range(current_row, 1, current_row, 4, label, fmt_summary_label)
-            ws.write(current_row, 5, val, fmt_summary_val if isinstance(val, int) else fmt_td_center)
+            ws.merge_range(current_row, 1, current_row, 4, label, formats['summary_label'])
+            ws.write(current_row, 5, val, formats['summary_val'] if isinstance(val, int) else formats['td_center'])
             current_row += 1
 
         # 6. FIRMAS
         current_row += 5
-        ws.merge_range(current_row, 2, current_row, 3, 'Profesor (a) de la U.C.', fmt_sign_bold)
-        ws.merge_range(current_row, 4, current_row, 5, _clean_text(self.coordinator_name) or 'Coordinador (a) Producción y Recreación de Saberes', fmt_sign_bold)
+        ws.merge_range(current_row, 2, current_row, 3, 'Profesor (a) de la U.C.', formats['sign_bold'])
+        ws.merge_range(current_row, 4, current_row, 5, clean_text(self.coordinator_name) or 'Coordinador (a) Producción y Recreación de Saberes', formats['sign_bold'])
         current_row += 1
 
-        prof_name_line = _clean_text(self.teacher_name or self.teacher_id.name)
-        coord_person_line = _clean_text(self.coordinator_person)
+        prof_name_line = clean_text(self.teacher_name or self.teacher_id.name)
+        coord_person_line = clean_text(self.coordinator_person)
         if prof_name_line or coord_person_line:
-            ws.merge_range(current_row, 2, current_row, 3, prof_name_line, fmt_sign_norm)
-            ws.merge_range(current_row, 4, current_row, 5, coord_person_line, fmt_sign_norm)
+            ws.merge_range(current_row, 2, current_row, 3, prof_name_line, formats['sign_norm'])
+            ws.merge_range(current_row, 4, current_row, 5, coord_person_line, formats['sign_norm'])
             current_row += 1
 
-        prof_ci_line = f"C.I.  {_clean_text(self.teacher_vat)}"
-        ws.merge_range(current_row, 2, current_row, 3, prof_ci_line, fmt_sign_norm)
-        ws.merge_range(current_row, 4, current_row, 5, _clean_text(self.coordinator_eje) or 'Eje Geopolítico Regional Cacique Guaicaipuro', fmt_sign_norm)
+        prof_ci_line = f"C.I.  {clean_text(self.teacher_vat)}"
+        ws.merge_range(current_row, 2, current_row, 3, prof_ci_line, formats['sign_norm'])
+        ws.merge_range(current_row, 4, current_row, 5, clean_text(self.coordinator_eje) or 'Eje Geopolítico Regional Cacique Guaicaipuro', formats['sign_norm'])
         current_row += 1
 
-        coord_ci_line = f"C.I.: {_clean_text(self.coordinator_vat)}"
-        ws.merge_range(current_row, 4, current_row, 5, coord_ci_line, fmt_sign_norm)
+        coord_ci_line = f"C.I.: {clean_text(self.coordinator_vat)}"
+        ws.merge_range(current_row, 4, current_row, 5, coord_ci_line, formats['sign_norm'])
         current_row += 2
 
         fecha_str = self.date.strftime('%d/%m/%Y') if self.date else ''
         fecha_line = f"Fecha  : {fecha_str}"
-        ws.merge_range(current_row, 4, current_row, 5, fecha_line, fmt_sign_norm)
+        ws.merge_range(current_row, 4, current_row, 5, fecha_line, formats['sign_norm'])
         current_row += 2
 
         # 7. NOTA LEGAL Y CINTILLO INFERIOR
         ws.set_row(current_row, 42.75)
-        ws.merge_range(current_row, 0, current_row, 5, _clean_text(self.legal_note), fmt_legal)
+        ws.merge_range(current_row, 0, current_row, 5, clean_text(self.legal_note), formats['legal'])
 
-        cintillo_path = None
-        for fname in ('cintillo_pie.png', 'cintillo_pie.bmp'):
-            fpath = os.path.join(img_dir, fname)
-            if os.path.exists(fpath):
-                cintillo_path = fpath
-                break
-
-        if cintillo_path:
+        if cintillo_png_data:
             footer_row = current_row + 1
             for r_off in range(4):
                 ws.set_row(footer_row + r_off, 16.0)
-            ws.merge_range(footer_row, 0, footer_row + 3, 5, '', fmt_blank)
-            with open(cintillo_path, 'rb') as f:
-                cintillo_buf, _, _ = self._prepare_excel_png_bytes(f.read(), 1240, 65)
-            if cintillo_buf:
-                ws.insert_image(footer_row, 0, 'cintillo_pie.png', {
-                    'image_data': cintillo_buf,
-                    'x_offset': 15,
-                    'y_offset': 6,
-                    'object_position': 1,
-                })
+            ws.merge_range(footer_row, 0, footer_row + 3, 5, '', formats['blank'])
+            ws.insert_image(footer_row, 0, 'cintillo_pie.png', {
+                'image_data': io.BytesIO(cintillo_png_data),
+                'x_offset': 15,
+                'y_offset': 6,
+                'object_position': 1,
+            })
+
+    # --- Generación y Exportación de Excel (.xlsx) ---
+    def action_export_xls(self):
+        """Genera el archivo Excel (.xlsx) fiel a la plantilla institucional UBV con una pestaña por estado."""
+        self.ensure_one()
+        if not xlsxwriter:
+            raise exceptions.UserError(_("La librería 'xlsxwriter' no está instalada en el servidor."))
+
+        def _clean_text(val):
+            return (val or '').replace('\xa0', ' ').strip()
+
+        fp = io.BytesIO()
+        wb = xlsxwriter.Workbook(fp, {'in_memory': True})
+
+        # Estilos compartidos del libro
+        font_cg = 'Century Gothic'
+        font_th = 'Tahoma'
+        font_cal = 'Calibri'
+
+        formats = {
+            'univ': wb.add_format({
+                'font_name': font_cg, 'font_size': 14, 'bold': True,
+                'align': 'center', 'valign': 'vcenter',
+                'top': 1, 'left': 1, 'right': 1,
+            }),
+            'dir': wb.add_format({
+                'font_name': font_cg, 'font_size': 11, 'bold': False,
+                'align': 'center', 'valign': 'vcenter',
+                'left': 1, 'right': 1,
+            }),
+            'title': wb.add_format({
+                'font_name': font_cg, 'font_size': 16, 'bold': True,
+                'align': 'center', 'valign': 'vcenter',
+                'left': 1, 'right': 1, 'bottom': 1,
+            }),
+            'meta': wb.add_format({
+                'font_name': font_cg, 'font_size': 12, 'bold': True,
+                'align': 'left', 'valign': 'vcenter', 'text_wrap': True,
+                'border': 1,
+            }),
+            'logo_box': wb.add_format({
+                'border': 1, 'align': 'center', 'valign': 'vcenter',
+            }),
+            'blank': wb.add_format({}),
+            'th': wb.add_format({
+                'font_name': font_th, 'font_size': 11, 'bold': True,
+                'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
+                'bg_color': '#DCE6F1',
+                'left': 1, 'right': 1, 'top': 2, 'bottom': 1,
+            }),
+            'td_center': wb.add_format({
+                'font_name': font_th, 'font_size': 11, 'bold': False,
+                'align': 'center', 'valign': 'vcenter',
+                'border': 1,
+            }),
+            'td_int': wb.add_format({
+                'font_name': font_th, 'font_size': 11, 'bold': False,
+                'align': 'center', 'valign': 'vcenter',
+                'num_format': '0',
+                'border': 1,
+            }),
+            'td_left': wb.add_format({
+                'font_name': font_th, 'font_size': 11, 'bold': False,
+                'align': 'left', 'valign': 'vcenter',
+                'border': 1,
+            }),
+            'summary_label': wb.add_format({
+                'font_name': font_cg, 'font_size': 11, 'bold': True,
+                'align': 'left', 'valign': 'vcenter',
+                'border': 1,
+            }),
+            'summary_val': wb.add_format({
+                'font_name': font_cal, 'font_size': 12, 'bold': False,
+                'align': 'center', 'valign': 'vcenter',
+                'num_format': '0',
+                'border': 1,
+            }),
+            'sign_bold': wb.add_format({
+                'font_name': font_cg, 'font_size': 11, 'bold': True,
+                'align': 'center', 'valign': 'vcenter',
+            }),
+            'sign_norm': wb.add_format({
+                'font_name': font_cg, 'font_size': 10, 'bold': False,
+                'align': 'center', 'valign': 'vcenter',
+            }),
+            'legal': wb.add_format({
+                'font_name': font_cg, 'font_size': 9, 'bold': True,
+                'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
+            }),
+        }
+
+        # Preparar imágenes una sola vez en memoria para reutilizarlas en cada pestaña
+        img_dir = os.path.join(os.path.dirname(__file__), '..', 'static', 'src', 'img')
+        raw_logo = None
+        if self.header_logo:
+            raw_logo = base64.b64decode(self.header_logo)
+        else:
+            for fname in ('logo_ubv.jpg', 'logo_ubv.png', 'logo_ubv.bmp'):
+                fpath = os.path.join(img_dir, fname)
+                if os.path.exists(fpath):
+                    with open(fpath, 'rb') as f:
+                        raw_logo = f.read()
+                    break
+
+        logo_png_data = None
+        if raw_logo:
+            logo_buf, logo_w, logo_h = self._prepare_excel_png_bytes(raw_logo, 175, 175)
+            if logo_buf:
+                logo_png_data = (logo_buf.getvalue(), logo_w, logo_h)
+
+        cintillo_png_data = None
+        for fname in ('cintillo_pie.png', 'cintillo_pie.bmp'):
+            fpath = os.path.join(img_dir, fname)
+            if os.path.exists(fpath):
+                with open(fpath, 'rb') as f:
+                    cintillo_buf, _, _ = self._prepare_excel_png_bytes(f.read(), 1240, 65)
+                if cintillo_buf:
+                    cintillo_png_data = cintillo_buf.getvalue()
+                break
+
+        # Agrupar líneas por estado de Venezuela (respetando el orden secuencial dentro de cada estado)
+        all_lines = self.line_ids.sorted(key=lambda l: (l.sequence, l.id))
+        grouped = {}
+        display_names = {}
+        for line in all_lines:
+            state_rec = line.state_id or self._get_partner_state(line.partner_id)
+            state_name = _clean_text(state_rec.name) if state_rec else ''
+            key = state_name.upper() if state_name else '__NO_STATE__'
+            if key not in grouped:
+                grouped[key] = []
+                display_names[key] = state_name or 'Sin Estado'
+            grouped[key].append(line)
+
+        used_sheet_names = set()
+        if not grouped:
+            ws = wb.add_worksheet(self._sanitize_sheet_name('Hoja2', used_sheet_names))
+            self._write_acta_worksheet(ws, [], formats, logo_png_data, cintillo_png_data, _clean_text)
+        else:
+            sorted_keys = sorted(
+                [k for k in grouped if k != '__NO_STATE__'],
+                key=lambda k: display_names[k].lower(),
+            )
+            if '__NO_STATE__' in grouped:
+                sorted_keys.append('__NO_STATE__')
+
+            for key in sorted_keys:
+                sheet_name = self._sanitize_sheet_name(display_names[key], used_sheet_names)
+                ws = wb.add_worksheet(sheet_name)
+                self._write_acta_worksheet(ws, grouped[key], formats, logo_png_data, cintillo_png_data, _clean_text)
 
         wb.close()
         fp.seek(0)

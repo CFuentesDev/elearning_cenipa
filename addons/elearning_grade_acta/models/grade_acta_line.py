@@ -23,6 +23,11 @@ class SlideGradeActaLine(models.Model):
         string="Participante",
         index=True,
     )
+    state_id = fields.Many2one(
+        'res.country.state',
+        string="Estado",
+        index=True,
+    )
     ci = fields.Char(
         string="C.I.",
         help="Cédula de Identidad del Estudiante",
@@ -69,6 +74,17 @@ class SlideGradeActaLine(models.Model):
     def create(self, vals_list):
         acta_model = self.env['slide.grade.acta']
         for vals in vals_list:
+            if vals.get('ci'):
+                vals['ci'] = acta_model._format_ci_dots(vals['ci'])
+            if vals.get('last_name'):
+                vals['last_name'] = vals['last_name'].strip().upper()
+            if vals.get('first_name'):
+                vals['first_name'] = vals['first_name'].strip().upper()
+            if vals.get('partner_id') and not vals.get('state_id'):
+                partner = self.env['res.partner'].browse(vals['partner_id'])
+                state_rec = acta_model._get_partner_state(partner)
+                if state_rec:
+                    vals['state_id'] = state_rec.id
             if 'grade_num' in vals and vals['grade_num'] is not None:
                 rounded = acta_model._round_grade(vals['grade_num'])
                 vals['grade_num'] = float(rounded)
@@ -78,8 +94,15 @@ class SlideGradeActaLine(models.Model):
         return super(SlideGradeActaLine, self).create(vals_list)
 
     def write(self, vals):
+        acta_model = self.env['slide.grade.acta']
+        if vals.get('ci'):
+            vals['ci'] = acta_model._format_ci_dots(vals['ci'])
+        if vals.get('last_name'):
+            vals['last_name'] = vals['last_name'].strip().upper()
+        if vals.get('first_name'):
+            vals['first_name'] = vals['first_name'].strip().upper()
         if 'grade_num' in vals and vals['grade_num'] is not None:
-            rounded = self.env['slide.grade.acta']._round_grade(vals['grade_num'])
+            rounded = acta_model._round_grade(vals['grade_num'])
             vals['grade_num'] = float(rounded)
             if 'grade_words' not in vals:
                 if 'status' in vals:
@@ -104,11 +127,29 @@ class SlideGradeActaLine(models.Model):
             if line.status not in ('attendance_loss', 'withdrawn'):
                 line.status = 'approved' if rounded >= min_grade else 'failed'
 
+    @api.onchange('ci')
+    def _onchange_ci(self):
+        acta_model = self.env['slide.grade.acta']
+        for line in self:
+            if line.ci:
+                line.ci = acta_model._format_ci_dots(line.ci)
+
+    @api.onchange('last_name', 'first_name')
+    def _onchange_names_upper(self):
+        for line in self:
+            if line.last_name:
+                line.last_name = line.last_name.strip().upper()
+            if line.first_name:
+                line.first_name = line.first_name.strip().upper()
+
     @api.onchange('partner_id')
     def _onchange_partner_id(self):
+        acta_model = self.env['slide.grade.acta']
         for line in self:
-            if line.partner_id and line.acta_id:
-                ci, last_name, first_name = line.acta_id._extract_partner_name_ci(line.partner_id)
-                line.ci = ci
-                line.last_name = last_name
-                line.first_name = first_name
+            if line.partner_id:
+                ci, last_name, first_name = acta_model._extract_partner_name_ci(line.partner_id)
+                line.ci = acta_model._format_ci_dots(ci)
+                line.last_name = (last_name or '').strip().upper()
+                line.first_name = (first_name or '').strip().upper()
+                state_rec = acta_model._get_partner_state(line.partner_id)
+                line.state_id = state_rec.id if state_rec else False

@@ -85,6 +85,7 @@
                                         <field name="grade_num"/>
                                         <field name="grade_words"/>
                                         <field name="status"/>
+                                        <field name="state_id" options="{'no_create': True}" optional="show"/>
                                         <field name="partner_id" optional="hide"/>
                                     </tree>
                                 </field>
